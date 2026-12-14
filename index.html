@@ -18,7 +18,7 @@
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#2e1f14;--ink:#f5ecdf;--mute:#c9b39a;--line:#5a4130;--card:#3b2a1d;--card2:#4a3524;--hdr:#24170e;--acc:#8fc0ff;--gold:#d8b25a;--bad:#ff7a6e;--ok:#6fd49a;
 --W:#f1e8c8;--U:#2f86d6;--B:#a993b3;--R:#e2513a;--G:#35a866;--M:#d8b25a;--vc:var(--W);--vci:#1b1710;--band:var(--vc)}
-body[data-v=keywords]{--vc:var(--U);--vci:#fff}body[data-v=rules]{--vc:var(--B);--vci:#140f17}body[data-v=stack]{--vc:var(--R);--vci:#fff}body[data-v=brackets]{--vc:var(--G);--vci:#fff}body[data-v=ask]{--vc:var(--M);--vci:#1b1505}
+body[data-v=game]{--vc:var(--U);--vci:#fff}body[data-v=rules]{--vc:var(--B);--vci:#140f17}body[data-v=stack]{--vc:var(--R);--vci:#fff}body[data-v=brackets]{--vc:var(--G);--vci:#fff}body[data-v=ask]{--vc:var(--M);--vci:#1b1505}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -48,12 +48,13 @@ header h1{font-size:26px;letter-spacing:.5px;color:var(--W);white-space:nowrap}
 .sbox{margin-top:12px;position:relative}
 .sbox input{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 44px 0 16px;font-size:17px;background:var(--card);color:var(--ink);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
 .sbox input:focus{border-color:var(--vc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--vc) 35%,transparent)}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .sbox button{position:absolute;right:4px;top:3px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);display:none}
 .sbox.has button{display:block}
 </style>
 <header>
   <div class="wrap">
-    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.6.1</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
+    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.7.0</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
     <div class="sbox" id="sbox"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Search rules, keywords, cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
     <span id="status" role="status">Loading rules…</span>
   </div>
@@ -122,6 +123,10 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.7.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: Game tab: a table-side tracker for 2–6 players with life, poison, commander damage (partners counted separately, and it also takes away life), monarch, initiative, whose turn it is, undo, and losses flagged with their rule. Saved on your phone, and the screen stays on while it's open.</p>
+        <p><b>Changed</b>: one search bar: the Keywords and Game Changers filter boxes are gone, and top-bar search now lists up to 40 keywords · Keywords moved into the Rules tab as a second panel; the Keywords tab is now Game.</p>
+        <p><b>Fixed</b>: the search bar showed two clear (×) buttons.</p>
         <p><b>v0.6.1</b> · Dec 14, 2026</p>
         <p><b>Fixed</b>: keyword tile summaries no longer spill out of their boxes · the Keywords label fits the tab bar on small phones · stack example tabs wrap instead of running off the screen.</p>
         <p><b>v0.6.0</b> · Dec 14, 2026</p>
@@ -155,22 +160,27 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   </div>
 </section>
 
-<section class="view" id="v-keywords">
-  <h2 style="font-size:28px;margin-bottom:10px">Keywords</h2>
-  <div class="seg" role="group" aria-label="Keyword type">
+
+
+<section class="view" id="v-rules">
+  <h2 style="font-size:28px;margin-bottom:10px">Comprehensive Rules</h2>
+  <div class="seg" id="rseg" role="group" aria-label="Rules view">
+    <button data-rs="sections" aria-pressed="true">Sections</button>
+    <button data-rs="keywords" aria-pressed="false">Keywords</button>
+  </div>
+  <div id="rp-sections">
+    <p class="small mute" id="rinfo"></p>
+    <div id="rtree"></div>
+  </div>
+  <div id="rp-keywords" hidden>
+  <div class="seg" id="kseg" role="group" aria-label="Keyword type">
     <button data-k="kwAbilities" aria-pressed="true">Abilities</button>
     <button data-k="kwActions" aria-pressed="false">Actions</button>
     <button data-k="abilityWords" aria-pressed="false">Ability words</button>
   </div>
-  <input class="filter" id="kf" type="search" placeholder="Filter keywords" aria-label="Filter keywords">
   <p class="small mute" id="kinfo"></p>
   <ul class="list" id="klist"></ul>
-</section>
-
-<section class="view" id="v-rules">
-  <h2 style="font-size:28px;margin-bottom:6px">Comprehensive Rules</h2>
-  <p class="small mute" id="rinfo"></p>
-  <div id="rtree"></div>
+  </div>
 </section>
 
 <style>
@@ -209,7 +219,6 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   <dl class="defs" id="bdefs"></dl>
   <p class="sec" id="gctitle">Game Changers</p>
   <p id="gcabout" class="small"></p>
-  <input class="filter" id="gf" type="search" placeholder="Filter Game Changers" aria-label="Filter Game Changers">
   <div id="gclist"></div>
   <p class="sec">Removed from the list on Dec 14, 2026</p>
   <div class="gcards" id="gcrem"></div>
@@ -331,6 +340,66 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 </section>
 
 <style>
+.ghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ghead h2{flex:1}
+.gturn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.gturn .t{flex:1;min-width:150px}.gturn b{color:var(--ink)}
+.gplayers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.pl{position:relative;border-radius:16px;background:color-mix(in srgb,var(--pc) 22%,var(--card));border:1px solid color-mix(in srgb,var(--pc) 45%,var(--line));border-top:5px solid var(--pc);padding:10px;display:flex;flex-direction:column;gap:8px}
+.pl.active{box-shadow:0 0 0 2px var(--pc),0 0 18px color-mix(in srgb,var(--pc) 45%,transparent)}
+.pl.out{opacity:.55;filter:grayscale(.6)}
+.plh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700;min-height:24px}
+.plh .pn{flex:1;overflow-wrap:anywhere}
+.gtag{font:700 11px Inter,sans-serif;padding:2px 7px;border-radius:999px;background:var(--gold);color:#1a1205}
+.gtag.ini{background:#b9a5ff;color:#160f2b}
+.life{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+.life b{font:700 clamp(36px,11vw,52px)/1 Inter,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.pl button.lb{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:22px;font-weight:700}
+.lq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.lq button{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:600}
+.delta{font:700 13px Inter,sans-serif;color:var(--ink);background:var(--card2);border-radius:999px;padding:1px 8px}
+.ctr{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;column-gap:4px;row-gap:2px;font-size:14px}
+.ctr span{grid-column:1/-1;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.ctr button{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:700}
+.ctr b{text-align:center;font-variant-numeric:tabular-nums}
+.ctr.hot b{color:var(--bad)}
+.pl details summary{cursor:pointer;font-size:13px;color:var(--mute);min-height:32px;display:flex;align-items:center}
+.pl .why{font-size:13px;font-weight:600;color:var(--bad)}
+.gtok{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 4px}
+.gtok span{font-weight:600;min-width:80px}
+.gtok button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.gtok button[aria-pressed=true]{background:var(--gold);color:#1a1205;border-color:transparent}
+#gsetup .lab label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.gnames{display:grid;gap:8px}
+.gname{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center}
+.gname i{width:24px;height:24px;border-radius:50%;background:var(--pc)}
+.gname .field{height:42px}
+.gname label{display:flex!important;align-items:center;gap:6px;margin:0!important;white-space:nowrap}
+.gname input[type=checkbox]{width:20px;height:20px}
+@media (max-width:359px){.gplayers{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-game">
+  <div class="ghead"><h2 style="font-size:28px">Game</h2><button class="btn" id="gundo" disabled>Undo</button><button class="btn" id="gnew">New game</button></div>
+  <div id="gsetup" hidden>
+    <div class="lab">
+      <label>Players</label>
+      <div class="seg" id="gcount" role="group" aria-label="Players"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4" aria-pressed="true">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
+      <label>Starting life</label>
+      <div class="seg" id="glife" role="group" aria-label="Starting life"><button data-l="20">20</button><button data-l="30">30</button><button data-l="40" aria-pressed="true">40 (Commander)</button></div>
+      <label>Names, in turn order (tick Partner for two commanders)</label>
+      <div class="gnames" id="gnames"></div>
+      <div class="btns"><button class="btn pri" id="gstart">Start game</button><button class="btn" id="gcancel" hidden>Back to game</button></div>
+    </div>
+  </div>
+  <div id="gboard" hidden>
+    <div class="gturn"><span class="t" id="gturntext"></span><button class="btn pri" id="gnext">Next turn</button></div>
+    <div class="gplayers" id="gplayers"></div>
+    <div class="gtok" id="gmon"></div>
+    <div class="gtok" id="gini"></div>
+    <p class="small mute" id="grules">A player loses at 0 life (rule 704.5a), 10 poison counters (rule 704.5c) or 21 combat damage from one commander (rule 903.10a). Commander damage also takes away life. See the monarch (rule 726) and the initiative (rule 727). The game is saved on this phone, and the screen stays on while this tab is open.</p>
+  </div>
+</section>
+
+<style>
 .conn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--mute);flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.bad{background:var(--bad)}
@@ -376,7 +445,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   <div class="lab">
     <p class="small mute" style="margin:0 0 4px">Cards involved (optional: card names in your question are found too)</p>
     <div class="cchips" id="askcards"></div>
-    <input class="field" id="askcard" type="search" autocomplete="off" placeholder="Add a card" aria-label="Add a card">
+    <input class="field" id="askcard" type="text" enterkeyhint="done" autocomplete="off" placeholder="Add a card" aria-label="Add a card">
     <ul class="sugg" id="asksugg"></ul>
     <p class="small mute" style="margin:12px 0 4px">Your question</p>
     <textarea id="askq" placeholder="I attack with a 5/5 trample. They block with a 2/2 deathtouch. How much damage goes through?" aria-label="Question"></textarea>
@@ -456,7 +525,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--hdr);bord
 nav .wrap{display:flex;padding:0 4px}
 nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;gap:2px}
 nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav a{--c:var(--W)}nav a[href="#keywords"]{--c:var(--U)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#stack"]{--c:var(--R)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#ask"]{--c:var(--M)}
+nav a{--c:var(--W)}nav a[href="#game"]{--c:var(--U)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#stack"]{--c:var(--R)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#ask"]{--c:var(--M)}
 nav a svg{color:color-mix(in srgb,var(--c) 70%,var(--mute))}
 nav a[aria-current=page]{color:var(--c)}nav a[aria-current=page] svg{color:var(--c);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
 @media (max-width:359px){nav a{font-size:11px;letter-spacing:-.2px}}
@@ -464,7 +533,7 @@ nav a[aria-current=page]::after{content:"";width:18px;height:3px;border-radius:2
 </style>
 <nav aria-label="Sections"><div class="wrap">
   <a href="#search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</a>
-  <a href="#keywords"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg>Keywords</a>
+  <a href="#game"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Game</a>
   <a href="#rules"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a>
   <a href="#stack"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Stack</a>
   <a href="#brackets"><svg viewBox="0 0 24 24"><path d="M4 20V14M9 20V10M14 20V7M19 20V4"/></svg>Brackets</a>
@@ -515,12 +584,14 @@ function snippet(text, terms){
 const row = (attr, num, title, sub) => `<li><button class="row" ${attr}>${num ? `<span class="num">${esc(num)}</span>` : ''}<span class="t">${title}${sub ? `<small>${sub}</small>` : ''}</span></button></li>`;
 
 /* ---------- views ---------- */
-const VIEWS = ['search','keywords','rules','stack','brackets','ask'];
+const VIEWS = ['search','game','rules','stack','brackets','ask'];
 function route(){
   const h = location.hash.slice(1);
   if (h === 'deck') { location.replace('#brackets'); setTimeout(() => $('#deckcheck').scrollIntoView(), 50); return; }
+  if (h === 'keywords') { rulesPanel('keywords'); location.replace('#rules'); return; }
   const v = VIEWS.includes(h) ? h : 'search';
   if (v === 'ask') askOpen();
+  gameVisible(v === 'game');
   for (const x of VIEWS) $('#v-' + x).classList.toggle('on', x === v);
   document.body.dataset.v = v;
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
@@ -541,7 +612,7 @@ function runSearch(){
     const id = rn[1], r = RI.get(id) || CH.get(id);
     h += `<p class="sec">Rule</p><ul class="list">${row(`data-rule="${id}"`, id, esc(r[1].slice(0,120)))}</ul>`;
   }
-  const kws = allKw.filter(k => k.l.includes(ql)).sort((a,b) => (b.l.startsWith(ql)) - (a.l.startsWith(ql)) || a.l.localeCompare(b.l)).slice(0, 12);
+  const kws = allKw.filter(k => k.l.includes(ql)).sort((a,b) => (b.l.startsWith(ql)) - (a.l.startsWith(ql)) || a.l.localeCompare(b.l)).slice(0, 40);
   if (kws.length) h += `<p class="sec">Keywords</p><ul class="list">${kws.map(k => row(k.attr, k.id, hl(k.n, terms), k.kind)).join('')}</ul>`;
   const gl = R.glossary.filter(g => g[0].toLowerCase().includes(ql)).slice(0, 8);
   if (gl.length) h += `<p class="sec">Glossary</p><ul class="list">${gl.map(g => row(`data-gloss="${esc(g[0])}"`, '', hl(g[0], terms), esc(g[1].split('\n')[0].slice(0,110)))).join('')}</ul>`;
@@ -753,7 +824,7 @@ async function cardView(name){
 let kKind = 'kwAbilities';
 function renderKeywords(){
   if (!R) return;
-  const f = norm($('#kf').value), items = R[kKind].filter(k => (Array.isArray(k) ? k[1] : k).toLowerCase().includes(f));
+  const items = R[kKind];
   const lbl = {kwAbilities: 'keyword abilities (rule 702)', kwActions: 'keyword actions (rule 701)', abilityWords: 'ability words (rule 207.2c), which have no rules meaning'}[kKind];
   $('#kinfo').textContent = `${R[kKind].length} ${lbl}`;
   const sorted = items.slice().sort((a,b) => (Array.isArray(a) ? a[1] : a).localeCompare(Array.isArray(b) ? b[1] : b));
@@ -788,9 +859,9 @@ function renderBrackets(){
   renderGC();
 }
 function renderGC(){
-  const f = norm($('#gf').value); let total = 0;
+  let total = 0;
   $('#gclist').innerHTML = B.gameChangers.categories.map(c => {
-    const cs = c.cards.filter(n => norm(n).includes(f)); total += c.cards.length;
+    const cs = c.cards; total += c.cards.length;
     if (!cs.length) return '';
     return `<div class="gcat"><h3>${esc(c.name)}</h3><span class="small mute">${c.cards.length} · ${esc(c.d)}</span></div><div class="gcards">${cs.slice().sort().map(n => `<button data-card="${esc(n)}" class="${gcNew.has(n) ? 'new' : ''}">${esc(n)}</button>`).join('')}</div>`;
   }).join('') || '<p class="empty">No match.</p>';
@@ -1063,6 +1134,70 @@ function askShowHist(i){
   $('#askout').prepend(box); box.scrollIntoView({block: 'start'});
 }
 
+/* ---------- game tracker ---------- */
+const GCOL = ['W', 'U', 'B', 'R', 'G', 'M'];
+const GCV = {W: 'var(--W)', U: 'var(--U)', B: '#8a7699', R: 'var(--R)', G: 'var(--G)', M: 'var(--M)'};
+let G = null, gHist = [], gLock = null, gOn = false;
+const gSet = {n: 4, life: 40, names: ['You', 'Opp 1', 'Opp 2', 'Opp 3', 'Opp 4', 'Opp 5'], partner: [false, false, false, false, false, false]};
+const gDeltas = {};
+try { const x = JSON.parse(store.get('phy.game') || 'null'); if (x && Array.isArray(x.players)) G = x; } catch (e) {}
+function gSave(){ try { store.set('phy.game', JSON.stringify(G)); } catch (e) {} }
+function gSnap(){ gHist.push(JSON.stringify(G)); if (gHist.length > 100) gHist.shift(); }
+function gSources(i){
+  const out = [];
+  G.players.forEach((p, j) => { if (j === i) return; out.push([j + 'a', p.n + (p.partner ? ' (1st)' : '')]); if (p.partner) out.push([j + 'b', p.n + ' (2nd)']); });
+  return out;
+}
+function gOut(p){
+  const r = [];
+  if (p.life <= 0) r.push('0 life (rule 704.5a)');
+  if (p.poison >= 10) r.push('10 poison counters (rule 704.5c)');
+  for (const k in p.cmd) if (p.cmd[k] >= 21) r.push(`21 commander damage from ${G.players[parseInt(k)].n} (rule 903.10a)`);
+  return r;
+}
+function renderSetup(){
+  document.querySelectorAll('#gcount button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === gSet.n));
+  document.querySelectorAll('#glife button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l === gSet.life));
+  $('#gnames').innerHTML = Array.from({length: gSet.n}, (_, i) => `<div class="gname" style="--pc:${GCV[GCOL[i]]}"><i></i><input class="field" data-gname="${i}" value="${esc(gSet.names[i])}" maxlength="24" aria-label="Player ${i + 1} name"><label><input type="checkbox" data-gpartner="${i}" ${gSet.partner[i] ? 'checked' : ''}>Partner</label></div>`).join('');
+  $('#gcancel').hidden = !G;
+}
+function renderGame(){
+  const setup = !G || $('#gsetup').dataset.open === '1';
+  $('#gsetup').hidden = !setup; $('#gboard').hidden = setup;
+  $('#gundo').disabled = setup || !gHist.length; $('#gnew').hidden = setup;
+  if (setup) { renderSetup(); return; }
+  const open = new Set([...document.querySelectorAll('#gplayers details[open]')].map(d => d.closest('.pl').dataset.pi));
+  const act = G.players[G.active];
+  $('#gturntext').innerHTML = `Turn ${G.turn} · <b>${esc(act.n)}</b>'s turn`;
+  $('#gplayers').innerHTML = G.players.map((p, i) => {
+    const out = gOut(p), src = gSources(i), top = Math.max(0, ...src.map(([k]) => p.cmd[k] || 0));
+    return `<div class="pl${i === G.active ? ' active' : ''}${out.length ? ' out' : ''}" style="--pc:${GCV[p.c]}" data-pi="${i}">
+      <div class="plh"><span class="pn">${esc(p.n)}</span>${gDeltas[i] ? `<span class="delta">${gDeltas[i].v > 0 ? '+' : ''}${gDeltas[i].v}</span>` : ''}${G.monarch === i ? '<span class="gtag">Monarch</span>' : ''}${G.initiative === i ? '<span class="gtag ini">Initiative</span>' : ''}</div>
+      <div class="life"><button class="lb" data-g="life" data-v="-1" aria-label="${esc(p.n)} loses 1 life">−</button><b aria-live="polite">${p.life}</b><button class="lb" data-g="life" data-v="1" aria-label="${esc(p.n)} gains 1 life">+</button></div>
+      <div class="lq"><button data-g="life" data-v="-5">−5</button><button data-g="life" data-v="5">+5</button></div>
+      <div class="ctr${p.poison >= 7 ? ' hot' : ''}"><span>Poison</span><button data-g="poison" data-v="-1" aria-label="Remove a poison counter">−</button><b>${p.poison}</b><button data-g="poison" data-v="1" aria-label="Add a poison counter">+</button></div>
+      <details${open.has(String(i)) ? ' open' : ''}><summary>Commander damage${top ? ` · highest ${top}` : ''}</summary>${src.map(([k, l]) => `<div class="ctr${(p.cmd[k] || 0) >= 15 ? ' hot' : ''}"><span>${esc(l)}</span><button data-g="cmd" data-k="${k}" data-v="-1" aria-label="Remove 1 damage from ${esc(l)}">−</button><b>${p.cmd[k] || 0}</b><button data-g="cmd" data-k="${k}" data-v="1" aria-label="Add 1 damage from ${esc(l)}">+</button></div>`).join('')}</details>
+      ${out.length ? `<div class="why">Out: ${linkRules(esc(out.join('; ')))}</div>` : ''}
+    </div>`;
+  }).join('');
+  const tok = (id, label, key) => { $(id).innerHTML = `<span>${label}</span>` + G.players.map((p, i) => `<button data-gtok="${key}" data-i="${i}" aria-pressed="${G[key] === i}">${esc(p.n)}</button>`).join('') + `<button data-gtok="${key}" data-i="-1" aria-pressed="${G[key] === -1}">Nobody</button>`; };
+  tok('#gmon', 'Monarch', 'monarch'); tok('#gini', 'Initiative', 'initiative');
+}
+function gDelta(i, v){
+  const d = gDeltas[i] || (gDeltas[i] = {v: 0, t: 0});
+  d.v += v; clearTimeout(d.t);
+  d.t = setTimeout(() => { delete gDeltas[i]; if (gOn) renderGame(); }, 1600);
+}
+async function gameVisible(on){
+  gOn = on;
+  if (on) renderGame();
+  try {
+    if (on && G && !gLock && 'wakeLock' in navigator) { gLock = await navigator.wakeLock.request('screen'); gLock.addEventListener('release', () => { gLock = null; }); }
+    if (!on && gLock) { await gLock.release(); gLock = null; }
+  } catch (e) { gLock = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && gOn) gameVisible(true); });
+
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-rule],[data-card],[data-gloss],[data-glosslist],[data-aw],[data-kw],[data-tab]');
@@ -1121,14 +1256,57 @@ $('#askstack').addEventListener('click', () => {
   if (!tk.length) { $('#askq').value = 'Stack (bottom to top):\n1. \n2. \nWhat happens as it resolves?'; $('#askq').focus(); return; }
   $('#askq').value = 'Stack (bottom to top):\n' + tk.map((x, i) => `${i + 1}. ${x[0]}: ${x[1]}`).join('\n') + '\nWalk me through how this resolves.';
 });
+$('#gplayers').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const i = +b.closest('.pl').dataset.pi, p = G.players[i], v = +b.dataset.v;
+  gSnap();
+  if (b.dataset.g === 'life') { p.life += v; gDelta(i, v); }
+  else if (b.dataset.g === 'poison') p.poison = Math.max(0, p.poison + v);
+  else if (b.dataset.g === 'cmd') {
+    const k = b.dataset.k, now = p.cmd[k] || 0, nv = Math.max(0, now + v);
+    if (nv === now) { gHist.pop(); return; }
+    p.cmd[k] = nv; p.life -= nv - now; gDelta(i, -(nv - now)); // commander damage is damage: it also costs life
+  }
+  gSave(); renderGame();
+});
+$('#v-game').addEventListener('click', e => {
+  const t = e.target.closest('[data-gtok]'); if (!t) return;
+  gSnap(); G[t.dataset.gtok] = +t.dataset.i; gSave(); renderGame();
+});
+$('#gnext').addEventListener('click', () => {
+  gSnap();
+  let n = G.active;
+  for (let k = 0; k < G.players.length; k++) { n = (n + 1) % G.players.length; if (!gOut(G.players[n]).length) break; }
+  G.active = n; G.turn++; gSave(); renderGame();
+});
+$('#gundo').addEventListener('click', () => { if (!gHist.length) return; G = JSON.parse(gHist.pop()); gSave(); renderGame(); });
+$('#gnew').addEventListener('click', () => {
+  if (G) { gSet.n = G.players.length; gSet.life = G.start; G.players.forEach((p, i) => { gSet.names[i] = p.n; gSet.partner[i] = !!p.partner; }); }
+  $('#gsetup').dataset.open = '1'; renderGame(); window.scrollTo(0, 0);
+});
+$('#gcancel').addEventListener('click', () => { $('#gsetup').dataset.open = ''; renderGame(); });
+$('#gcount').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) { gSet.n = +b.dataset.n; renderSetup(); } });
+$('#glife').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { gSet.life = +b.dataset.l; renderSetup(); } });
+$('#gnames').addEventListener('input', e => {
+  if (e.target.dataset.gname) gSet.names[+e.target.dataset.gname] = e.target.value;
+  if (e.target.dataset.gpartner) gSet.partner[+e.target.dataset.gpartner] = e.target.checked;
+});
+$('#gstart').addEventListener('click', () => {
+  G = {start: gSet.life, turn: 1, active: 0, monarch: -1, initiative: -1,
+    players: Array.from({length: gSet.n}, (_, i) => ({n: (gSet.names[i] || '').trim() || `Player ${i + 1}`, c: GCOL[i], life: gSet.life, poison: 0, partner: gSet.partner[i], cmd: {}}))};
+  gHist = []; $('#gsetup').dataset.open = ''; gSave(); gameVisible(true); window.scrollTo(0, 0);
+});
 $('#sback').addEventListener('click', () => { stack.pop(); renderSheet(); });
 $('#sclose').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length) { stack.pop(); renderSheet(); } });
 $('#q').addEventListener('input', () => { if (location.hash.slice(1) !== 'search' && location.hash) location.hash = 'search'; clearTimeout(qTimer); qTimer = setTimeout(runSearch, 140); });
 $('#qx').addEventListener('click', () => { $('#q').value = ''; runSearch(); $('#q').focus(); });
-$('#kf').addEventListener('input', renderKeywords);
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { kKind = b.dataset.k; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderKeywords(); }));
-$('#gf').addEventListener('input', () => B && renderGC());
+document.querySelectorAll('#kseg button').forEach(b => b.addEventListener('click', () => { kKind = b.dataset.k; document.querySelectorAll('#kseg button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderKeywords(); }));
+function rulesPanel(which){
+  document.querySelectorAll('#rseg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.rs === which));
+  $('#rp-sections').hidden = which !== 'sections'; $('#rp-keywords').hidden = which !== 'keywords';
+}
+document.querySelectorAll('#rseg button').forEach(b => b.addEventListener('click', () => rulesPanel(b.dataset.rs)));
 $('#dgo').addEventListener('click', checkDeck);
 $('#dclr').addEventListener('click', () => { $('#dl').value = ''; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; });
 window.addEventListener('hashchange', route);
@@ -1156,7 +1334,7 @@ $('#dl').value = store.get('mtgr.deck') || '';
     $('#popular').innerHTML = pop.filter(([n]) => KW.has(n.toLowerCase())).map(([n, d]) => { const id = KW.get(n.toLowerCase()); return `<button class="tile" data-rule="${id}"><b>${n} <small>${id}</small></b><span>${mana(esc(d))}</span></button>`; }).join('');
     $('#allkw').textContent = `All ${R.kwAbilities.length + R.kwActions.length + R.abilityWords.length} keywords ›`;
     renderKeywords(); renderRules(); runSearch(); renderEx(); renderQuiz();
-    document.querySelectorAll('#v-stack .loop li, #v-stack .list small').forEach(el => { el.innerHTML = linkRules(el.innerHTML); });
+    document.querySelectorAll('#v-stack .loop li, #v-stack .list small, #grules').forEach(el => { el.innerHTML = linkRules(el.innerHTML); });
     $('#about').innerHTML = row('data-tab="rules"', '', 'Comprehensive Rules', `Effective ${esc(R.effective)} · ${R.rules.length} rules, ${R.glossary.length} glossary terms`) + row('data-tab="brackets"', '', 'Brackets and Game Changers', `Wizards of the Coast · checked ${fmtDate(B.lastChecked)}`);
     const cj = await load('data/cards.json', 'Loading cards');
     C = cj.cards.map(c => [c[0], c[1], c[2], norm(c[0])]);

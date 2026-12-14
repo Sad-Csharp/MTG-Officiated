@@ -2,6 +2,15 @@
 
 All notable changes to The Phylactory are listed here. Versions follow semantic versioning.
 
+## v0.7.0 · 2026-12-14
+### Added
+- Game tab: a table-side tracker for 2–6 players with life, poison, commander damage (partners counted separately; it also takes away life), monarch, initiative, whose turn it is and undo. Losses are flagged with their rule. Saved on the phone; the screen stays on while it's open.
+### Changed
+- One search bar: the Keywords and Game Changers filter boxes are gone, and top-bar search lists up to 40 keywords.
+- Keywords moved into the Rules tab as a second panel; the Keywords tab is now Game. Old #keywords links open it there.
+### Fixed
+- The search bar showed two clear (×) buttons.
+
 ## v0.6.1 · 2026-12-14
 ### Fixed
 - Keyword tile summaries no longer spill out of their boxes.
