@@ -1,0 +1,62 @@
+# When helper/version.txt changes on main, this builds PhylactoryHelper-Setup.exe and publishes it as release
+# helper-v<version> (once per version). Installed helpers check these releases and update themselves.
+name: Helper release
+
+on:
+  push:
+    branches: [main]
+    paths: ["helper/version.txt", ".github/workflows/helper-release.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read version
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="$(tr -d '[:space:]' < helper/version.txt)"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "helper-v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "exists=yes" >> "$GITHUB_OUTPUT"; else echo "exists=no" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-go@v7
+        if: steps.v.outputs.exists == 'no'
+        with:
+          go-version: "1.24"
+
+      - name: Test
+        if: steps.v.outputs.exists == 'no'
+        working-directory: helper
+        run: go test ./internal/...
+
+      - name: Build installer
+        if: steps.v.outputs.exists == 'no'
+        working-directory: helper
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          go install github.com/tc-hib/go-winres@v0.3.3
+          (cd winres && "$(go env GOPATH)/bin/go-winres" make --in winres.json --out ../cmd/helper/rsrc --arch amd64 --file-version "$V.0" --product-version "$V.0")
+          cp cmd/helper/rsrc_windows_amd64.syso cmd/setup/rsrc_windows_amd64.syso
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.Version=$V" -o PhylactoryHelper.exe ./cmd/helper
+          gzip -9 -c PhylactoryHelper.exe > cmd/setup/PhylactoryHelper.exe.gz
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.Version=$V" -o ../PhylactoryHelper-Setup.exe ./cmd/setup
+          cd .. && zip -9 PhylactoryHelper-Setup.zip PhylactoryHelper-Setup.exe
+
+      - name: Publish release
+        if: steps.v.outputs.exists == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          NOTES=$(awk "/^## v$V /{f=1;next} /^## v/{f=0} f" helper/CHANGELOG.md)
+          gh release create "helper-v$V" PhylactoryHelper-Setup.exe PhylactoryHelper-Setup.zip --target "$GITHUB_SHA" \
+            --title "Phylactory Helper $V" --notes "${NOTES:-See helper/CHANGELOG.md}"

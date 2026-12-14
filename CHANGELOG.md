@@ -2,6 +2,13 @@
 
 All notable changes to The Phylactory are listed here. Versions follow semantic versioning.
 
+## v0.5.0 · 2026-12-14
+### Added
+- Ask tab: rules questions answered by your own AI on your PC (Phylactory Helper), citing rule numbers you can tap.
+- Ask about this card, from any card, and Ask about this stack, from the stack tracker.
+### Changed
+- Deck check moved into the Brackets tab; the Deck tab is now Ask. Old #deck links open it there.
+
 ## v0.4.0 · 2026-12-14
 ### Added
 - All art versions on every card: browse each unique artwork from Scryfall with its set, year and artist, and tap one to show it. Viewed art versions stay available offline.

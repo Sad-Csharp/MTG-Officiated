@@ -1,0 +1,364 @@
+package helper
+
+// The helper's web API, used by The Phylactory app on your phone through Tailscale:
+//   GET  /api/ping    -> "phylactory-helper"
+//   GET  /api/status  -> version, AI state, data dates
+//   POST /api/setup   -> download the AI (once)
+//   POST /api/ask     -> answer a rules question, streamed as server-sent events
+//   POST /api/quit    -> close the helper (this PC only; used by the installer)
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Port is the helper's local port (WorkMation uses 8787). Tailscale serves it on https://<pc>.<tailnet>.ts.net:8443.
+const (
+	Port      = 8790
+	HTTPSPort = 8443
+	PingReply = "phylactory-helper"
+)
+
+// Origins allowed to call the helper from a browser.
+var allowedOrigins = []string{"https://sad-csharp.github.io"}
+
+type Server struct {
+	Root    string
+	Version string
+	Site    string
+	Store   *Store
+	AI      *AI
+	Updater *Updater
+	OnQuit  func()
+
+	logMu   sync.Mutex
+	lines   []string
+	lastUse time.Time
+}
+
+func (s *Server) dataDir() string { return filepath.Join(s.Root, "data") }
+
+// Init sets up the knowledge store and the AI. Call before Listen.
+func (s *Server) Init() {
+	if s.Site == "" {
+		s.Site = DefaultSite
+	}
+	os.MkdirAll(s.dataDir(), 0o755)
+	s.Store = NewStore(s.Site, filepath.Join(s.dataDir(), "cache"), s.Logf)
+	if s.AI == nil {
+		s.AI = &AI{}
+	}
+	s.AI.Dir = filepath.Join(s.dataDir(), "ai")
+	s.AI.Log = s.Logf
+	go func() {
+		for {
+			if err := s.Store.Load(); err != nil {
+				s.Logf("%v (trying again in 10 minutes)", err)
+				time.Sleep(10 * time.Minute)
+				continue
+			}
+			time.Sleep(12 * time.Hour)
+		}
+	}()
+	go s.AI.Watch()
+}
+
+// Logf writes to data/helper.log (kept small) and to the recent lines shown in the tray.
+func (s *Server) Logf(format string, a ...any) {
+	line := time.Now().Format("2006-01-02 15:04:05") + "  " + fmt.Sprintf(format, a...)
+	s.logMu.Lock()
+	defer s.logMu.Unlock()
+	s.lines = append(s.lines, line)
+	if len(s.lines) > 200 {
+		s.lines = s.lines[len(s.lines)-200:]
+	}
+	p := filepath.Join(s.dataDir(), "helper.log")
+	if st, err := os.Stat(p); err == nil && st.Size() > 2<<20 {
+		os.Rename(p, p+".old")
+	}
+	if f, err := os.OpenFile(p, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
+		f.WriteString(line + "\r\n")
+		f.Close()
+	}
+}
+
+// Idle is how long since anyone asked a question (the updater waits for a quiet moment).
+func (s *Server) Idle() time.Duration {
+	s.logMu.Lock()
+	defer s.logMu.Unlock()
+	if s.lastUse.IsZero() {
+		return time.Hour
+	}
+	return time.Since(s.lastUse)
+}
+
+func (s *Server) Listen() (net.Listener, error) {
+	return net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", Port))
+}
+
+func (s *Server) Serve(l net.Listener) error {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/ping", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, PingReply) })
+	mux.HandleFunc("/api/status", s.status)
+	mux.HandleFunc("/api/setup", s.setup)
+	mux.HandleFunc("/api/ask", s.ask)
+	mux.HandleFunc("/api/quit", s.quit)
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		fmt.Fprintf(w, `<!doctype html><meta name="viewport" content="width=device-width"><title>Phylactory Helper</title>`+
+			`<body style="font:16px system-ui;background:#2e1f14;color:#f5ecdf;padding:24px"><h1>Phylactory Helper %s</h1>`+
+			`<p>This is the local AI for The Phylactory. Open <a style="color:#8fc0ff" href="%s#ask">The Phylactory</a>, go to the Ask tab, and paste this page's address.</p>`, s.Version, s.Site)
+	})
+	srv := &http.Server{Handler: s.cors(mux), ReadHeaderTimeout: 20 * time.Second}
+	return srv.Serve(l)
+}
+
+func (s *Server) cors(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if o := r.Header.Get("Origin"); o != "" {
+			ok := strings.HasPrefix(o, "http://localhost:") || strings.HasPrefix(o, "http://127.0.0.1:")
+			for _, a := range allowedOrigins {
+				ok = ok || o == a
+			}
+			if ok {
+				w.Header().Set("Access-Control-Allow-Origin", o)
+				w.Header().Set("Vary", "Origin")
+				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+				w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+				w.Header().Set("Access-Control-Allow-Private-Network", "true")
+				w.Header().Set("Access-Control-Max-Age", "600")
+			}
+		}
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		h.ServeHTTP(w, r)
+	})
+}
+
+func writeJSON(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(v)
+}
+
+func (s *Server) status(w http.ResponseWriter, r *http.Request) {
+	out := map[string]any{"app": PingReply, "version": s.Version, "ai": s.AI.Status()}
+	if k := s.Store.Get(); k != nil {
+		out["rules"] = k.Effective
+		out["cards"] = k.Updated
+	}
+	writeJSON(w, out)
+}
+
+func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	if !s.AI.Installed() {
+		s.Logf("Downloading the AI (requested from %s)", who(r))
+		s.AI.Install()
+	}
+	writeJSON(w, s.AI.Status())
+}
+
+// fromThisPC is true only for requests made on the PC itself, not ones Tailscale passes on from a phone.
+func fromThisPC(r *http.Request) bool {
+	host, _, _ := net.SplitHostPort(r.RemoteAddr)
+	return (host == "127.0.0.1" || host == "::1") && r.Header.Get("Tailscale-User-Login") == "" && r.Header.Get("X-Forwarded-For") == ""
+}
+
+func who(r *http.Request) string {
+	if u := r.Header.Get("Tailscale-User-Login"); u != "" {
+		return u
+	}
+	return "this PC"
+}
+
+func (s *Server) quit(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost || !fromThisPC(r) {
+		http.Error(w, "not allowed", http.StatusForbidden)
+		return
+	}
+	io.WriteString(w, "bye")
+	if s.OnQuit != nil {
+		go func() { time.Sleep(200 * time.Millisecond); s.OnQuit() }()
+	}
+}
+
+type askReq struct {
+	Question string   `json:"question"`
+	Cards    []string `json:"cards"`
+	History  []struct {
+		Q string `json:"q"`
+		A string `json:"a"`
+	} `json:"history"`
+}
+
+const systemPrompt = `<|think|>You are a certified Magic: The Gathering rules judge helping a player during a casual Commander game.
+
+Answer ONLY from the SOURCES given with the question: Comprehensive Rules excerpts, Oracle card text and rulings. Do not rely on memory for card text or rules. If the sources do not settle the question, say exactly what is missing instead of guessing.
+
+Every rules claim must cite its rule number in square brackets, like [702.19b] or [608.2b]. Cite a card ruling as [ruling: Card Name]. Only cite numbers that appear in the SOURCES.
+
+Format the answer in plain text:
+**Answer:** one or two sentences with the result.
+**How it works:** short numbered steps, each ending with the rule or ruling that supports it. For a stack, list it bottom to top, then resolve from the top down; after each item resolves, note any state-based actions and new triggers (active player's triggers go on the stack first), then who gets priority.
+Remember: damage never changes a creature's power or toughness; a creature is destroyed when the damage marked on it is at least its toughness.
+Keep it under 250 words. Use the exact card names.`
+
+func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	var q askReq
+	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&q); err != nil || strings.TrimSpace(q.Question) == "" {
+		http.Error(w, "send a question", http.StatusBadRequest)
+		return
+	}
+	q.Question = strings.TrimSpace(q.Question)
+	if len(q.Question) > 4000 {
+		q.Question = q.Question[:4000]
+	}
+	fl, _ := w.(http.Flusher)
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Accel-Buffering", "no")
+	send := func(v map[string]any) {
+		b, _ := json.Marshal(v)
+		fmt.Fprintf(w, "data: %s\n\n", b)
+		if fl != nil {
+			fl.Flush()
+		}
+	}
+	fail := func(msg string) { send(map[string]any{"t": "error", "text": msg}) }
+
+	if !s.AI.ask.TryLock() {
+		fail("The helper is answering another question. Try again in a moment.")
+		return
+	}
+	defer s.AI.ask.Unlock()
+	s.logMu.Lock()
+	s.lastUse = time.Now()
+	s.logMu.Unlock()
+
+	if !s.AI.Installed() {
+		fail("The AI is not downloaded yet. Tap Download the AI first.")
+		return
+	}
+	if s.Store.Get() == nil {
+		if err := s.Store.Load(); err != nil {
+			fail("The helper could not load the rules: " + err.Error())
+			return
+		}
+	}
+	send(map[string]any{"t": "status", "text": "Looking up the rules and cards"})
+	ctx := s.Store.Gather(q.Question, q.Cards, 30000)
+	var cards, rules []string
+	var src strings.Builder
+	src.WriteString("SOURCES\n\n")
+	if len(ctx.Cards) > 0 {
+		src.WriteString("## Cards (Oracle text)\n")
+		for _, c := range ctx.Cards {
+			cards = append(cards, c.Name)
+			src.WriteString(CardText(c, 12) + "\n")
+		}
+	}
+	src.WriteString("## Comprehensive Rules\n")
+	for _, ru := range ctx.Rules {
+		if !strings.HasPrefix(ru.ID, "Glossary") {
+			rules = append(rules, ru.ID)
+		}
+		src.WriteString("[" + ru.ID + "] " + ru.Text + "\n")
+	}
+	send(map[string]any{"t": "sources", "cards": cards, "rules": rules})
+	s.Logf("Question from %s: %q (%d cards, %d rules)", who(r), trim(q.Question, 120), len(cards), len(rules))
+
+	msgs := []chatMsg{{Role: "system", Content: systemPrompt}}
+	for i, h := range q.History {
+		if i >= 3 {
+			break
+		}
+		msgs = append(msgs, chatMsg{Role: "user", Content: trim(h.Q, 1500)}, chatMsg{Role: "assistant", Content: trim(h.A, 2500)})
+	}
+	msgs = append(msgs, chatMsg{Role: "user", Content: src.String() + "\nQUESTION: " + q.Question})
+
+	if s.AI.Status()["state"] != "running" {
+		send(map[string]any{"t": "status", "text": "Waking up the AI on your PC (about 10 seconds)"})
+	}
+	thinkingSent := false
+	t0 := time.Now()
+	n := 0
+	err := s.AI.Chat(msgs, 4096, func() {
+		if !thinkingSent {
+			thinkingSent = true
+			send(map[string]any{"t": "status", "text": "Thinking it through"})
+		}
+	}, func(delta string) {
+		n += len(delta)
+		send(map[string]any{"t": "text", "text": delta})
+	})
+	if err != nil {
+		s.Logf("Answer failed: %v", err)
+		fail(err.Error())
+		return
+	}
+	if n == 0 {
+		fail("The AI did not write an answer. Try asking again.")
+		return
+	}
+	s.Logf("Answered in %.1f s", time.Since(t0).Seconds())
+	send(map[string]any{"t": "done"})
+}
+
+func trim(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "…"
+}
+
+// StopRunning asks a running helper on this PC to close, then force-closes it with kill. It reports whether one was running.
+func StopRunning(kill func(exe string) bool) bool {
+	cl := http.Client{Timeout: 2 * time.Second}
+	was := false
+	base := fmt.Sprintf("http://127.0.0.1:%d", Port)
+	if r, err := cl.Get(base + "/api/ping"); err == nil {
+		b, _ := io.ReadAll(io.LimitReader(r.Body, 64))
+		r.Body.Close()
+		if strings.TrimSpace(string(b)) == PingReply {
+			was = true
+			if q, err := cl.Post(base+"/api/quit", "text/plain", strings.NewReader("")); err == nil {
+				q.Body.Close()
+			}
+			for i := 0; i < 20; i++ {
+				if r, err := cl.Get(base + "/api/ping"); err == nil {
+					r.Body.Close()
+					time.Sleep(300 * time.Millisecond)
+					continue
+				}
+				break
+			}
+		}
+	}
+	if kill != nil && kill("PhylactoryHelper.exe") {
+		was = true
+		time.Sleep(time.Second)
+	}
+	return was
+}
