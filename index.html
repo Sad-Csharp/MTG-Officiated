@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Phylactory™</title>
+<meta name="claude:search" content="The Phylactory, a phone-first Magic: The Gathering rules reference. Search the Comprehensive Rules, keyword abilities, keyword actions and the glossary, look up any card's Oracle text and official rulings, and see Commander bracket limits and the Game Changers list at a glance. Includes a decklist checker that counts Game Changers and flags banned cards. Like a judge's pocket rulebook or a rules lookup app.">
+<meta name="theme-color" content="#1a1820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Phylactory">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#121116;--ink:#eeeae3;--mute:#a39ead;--line:#2d2a35;--card:#1c1a22;--card2:#24212b;--acc:#8fc0ff;--gold:#d8b25a;--bad:#ff7a6e;--ok:#6fd49a;
+--W:#f1e8c8;--U:#2f86d6;--B:#a993b3;--R:#e2513a;--G:#35a866;--M:#d8b25a;--vc:var(--W);--vci:#1b1710;--band:var(--vc)}
+body[data-v=keywords]{--vc:var(--U);--vci:#fff}body[data-v=rules]{--vc:var(--B);--vci:#140f17}body[data-v=stack]{--vc:var(--R);--vci:#fff}body[data-v=brackets]{--vc:var(--G);--vci:#fff}body[data-v=deck]{--vc:var(--M);--vci:#1b1505}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
+a{color:var(--acc)}button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#1a1820;color:var(--ink);padding:calc(14px + env(safe-area-inset-top)) 0 16px;position:relative;border-bottom:1px solid var(--line)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:linear-gradient(90deg,var(--W) 0 20%,var(--U) 20% 40%,#3a3140 40% 60%,var(--R) 60% 80%,var(--G) 80%)}
+.pips{display:flex;gap:3px;margin-left:auto}.pip{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#15121a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.pip.W{background:var(--W)}.pip.U{background:var(--U);color:#fff}.pip.B{background:#3a3140;color:#d9cce0}.pip.R{background:var(--R);color:#fff}.pip.G{background:var(--G);color:#fff}
+header .top{display:flex;align-items:center;gap:10px}
+header .top{flex-wrap:wrap;row-gap:8px}
+header h1{font-size:26px;letter-spacing:.5px;color:var(--W);white-space:nowrap}
+.tm{font:600 .45em Inter,sans-serif;vertical-align:1.1em;margin-left:6px}
+@media (max-width:520px){header .pips{order:3;flex-basis:100%;margin-left:0}}
+.ver{font:600 12px Inter,sans-serif;background:var(--card2);border:1px solid var(--line);padding:2px 8px;border-radius:999px;color:var(--mute)}
+#status{display:block;font-size:13px;color:var(--mute);margin-top:6px}#status:empty{display:none}
+.sbox{margin-top:12px;position:relative}
+.sbox input{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 44px 0 16px;font-size:17px;background:var(--card);color:var(--ink);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.sbox input:focus{border-color:var(--vc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--vc) 35%,transparent)}
+.sbox button{position:absolute;right:4px;top:3px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);display:none}
+.sbox.has button{display:block}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.3.0</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
+    <div class="sbox" id="sbox"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Search rules, keywords, cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
+    <span id="status" role="status">Loading rules…</span>
+  </div>
+</header>
+
+<style>
+main{padding:26px 0 24px}
+.view{display:none}.view.on{display:block}
+.sec{margin:24px 0 8px;font:700 14px Cinzel,serif;letter-spacing:.3px;color:var(--vc);display:flex;align-items:center;gap:8px}
+.sec::before{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--vc);flex:none}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 4px;background:none;border:0;text-align:left}
+.row .num{font:700 12px Inter,sans-serif;color:var(--vc);background:color-mix(in srgb,var(--vc) 14%,transparent);border-radius:6px;padding:3px 4px;width:5.6em;text-align:center;flex:none}
+a.row{color:inherit;text-decoration:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;gap:2px;text-align:left;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.tile:hover{border-color:var(--vc)}
+.tile b{font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:baseline}.tile b small{font:700 11px Inter,sans-serif;color:var(--vc)}
+.tile span{font-size:13px;line-height:1.35;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.more{display:block;margin:10px 0 0 auto;min-height:44px;border:0;background:none;color:var(--vc);font-weight:600}
+.acc{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:8px 0;overflow:hidden}
+.acc summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;cursor:pointer;list-style:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"›";margin-left:auto;color:var(--mute);font-size:22px;transition:transform .15s}
+.acc[open] summary::after{transform:rotate(90deg)}
+.acc summary i{font:700 18px Cinzel,serif;font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--vc);color:var(--vci);flex:none}
+.acc summary span{font-weight:600}.acc summary small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.acc .list{margin:0 12px 8px;border-top:1px solid var(--line)}
+.row .t{flex:1}.row .t small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}
+.row::after{content:"›";color:var(--mute);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.chip:hover{border-color:var(--vc)}
+.tag{display:inline-block;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.tag.gc{background:var(--gold);color:#1a1205;border-color:transparent}
+.tag.ban{background:var(--bad);color:#fff;border-color:transparent}
+.tag.ok{color:var(--ok)}
+mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;border-radius:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:4px 0 12px}
+.seg button{flex:1;min-height:44px;border:0;background:none;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--vc);color:var(--vci)}
+.filter{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card)}
+.empty{padding:20px 4px;color:var(--mute)}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-search">
+  <div id="results"></div>
+  <div id="home">
+    <p class="sec">Common keywords</p>
+    <div class="tiles" id="popular"></div>
+    <button class="more" data-tab="keywords" id="allkw">All keywords ›</button>
+    <p class="sec">Jump to a rule</p>
+    <div class="tiles">
+      <button class="tile" data-rule="903"><b>Commander <small>903</small></b><span>Deck building, command zone, commander damage</span></button>
+      <button class="tile" data-rule="405"><b>The stack <small>405</small></b><span>How spells and abilities wait to resolve</span></button>
+      <button class="tile" data-rule="613"><b>Layers <small>613</small></b><span>Order continuous effects apply in</span></button>
+      <button class="tile" data-rule="704"><b>State-based actions <small>704</small></b><span>Checks the game makes before priority</span></button>
+      <button class="tile" data-rule="614"><b>Replacement effects <small>614</small></b><span>"Instead" and "as it enters" effects</span></button>
+      <button class="tile" data-rule="603"><b>Triggered abilities <small>603</small></b><span>When, whenever and at abilities</span></button>
+      <button class="tile" data-rule="506"><b>Combat <small>506</small></b><span>Attacking, blocking and damage steps</span></button>
+      <button class="tile" data-rule="800"><b>Multiplayer <small>800</small></b><span>Rules for games with more than two players</span></button>
+    </div>
+    <p class="sec">Data in this version</p>
+    <ul class="list" id="about"></ul>
+    <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
+      <div class="small">
+        <p><b>v0.3.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: real card images from Scryfall on the GitHub Pages version · add to home screen as an app, with its own icon · works offline after the first visit, keeping recently viewed card images · weekly automatic refresh of the rules and card data.</p>
+        <p><b>v0.2.3</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: common keywords and jump links are now tidy tiles with a short rule summary · rules sections fold open one at a time · rule numbers show as colored tags.</p>
+        <p><b>v0.2.2</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: more space between the title and the ™ mark.</p>
+        <p><b>v0.2.1</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: renamed the app to The Phylactory™.</p>
+        <p><b>v0.2.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: card view with a drawn card frame in the card's colors · real card images from Scryfall wherever the page is allowed to load them.</p>
+        <p><b>Changed</b>: new five-color look, each tab themed to a color: Search white, Keywords blue, Rules black, Stack red, Brackets green, Deck gold.</p>
+        <p><b>v0.1.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: search across the Comprehensive Rules, keywords, glossary and card names · keyword ability, keyword action and ability word lists · rules browser by section with linked rule references · card lookup with Oracle text, official rulings, Commander legality and Game Changer status · Commander bracket limits grid, bracket expectations, definitions and the Game Changers list by category · decklist checker for bracket card limits · Stack guide with step-through examples, a six-step method, a table-side stack tracker and practice questions.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="view" id="v-keywords">
+  <h2 style="font-size:28px;margin-bottom:10px">Keywords</h2>
+  <div class="seg" role="group" aria-label="Keyword type">
+    <button data-k="kwAbilities" aria-pressed="true">Abilities</button>
+    <button data-k="kwActions" aria-pressed="false">Actions</button>
+    <button data-k="abilityWords" aria-pressed="false">Ability words</button>
+  </div>
+  <input class="filter" id="kf" type="search" placeholder="Filter keywords" aria-label="Filter keywords">
+  <p class="small mute" id="kinfo"></p>
+  <ul class="list" id="klist"></ul>
+</section>
+
+<section class="view" id="v-rules">
+  <h2 style="font-size:28px;margin-bottom:6px">Comprehensive Rules</h2>
+  <p class="small mute" id="rinfo"></p>
+  <div id="rtree"></div>
+</section>
+
+<style>
+.grid{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:13px}
+.grid th{font:600 12px Inter,sans-serif;color:var(--mute);text-align:left;padding:2px 2px 4px;vertical-align:bottom}
+.grid thead th{text-align:center}
+.grid thead th b{display:block;font:700 22px Cinzel,serif;color:var(--ink)}
+.grid td{text-align:center;padding:9px 2px;border-radius:8px;font-weight:600;line-height:1.2}
+.grid .no{background:var(--card);color:var(--mute)}
+.grid .lim{background:#4d3f17;color:#ffe3a0}
+.grid .yes{background:var(--G);color:#fff}
+.grid col.lbl{width:26%}
+.bk{border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden;background:var(--card)}
+.bk summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;cursor:pointer;list-style:none}
+.bk summary::-webkit-details-marker{display:none}
+.bk summary b{font:700 26px Cinzel,serif;color:var(--vc);width:1.1em}
+.bk summary span{flex:1;font-weight:600}.bk summary small{color:var(--mute);font-weight:400}
+.bk .in{padding:0 14px 14px}
+.bk ul{margin:6px 0 0;padding-left:20px}
+.gcat{margin:18px 0 6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gcat h3{font-size:19px}
+.gcards{display:flex;flex-wrap:wrap;gap:6px}
+.gcards button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;text-align:left}
+.gcards button.new{border-color:var(--gold)}
+.gcards button.new::after{content:" new";font-size:11px;font-weight:700;color:var(--gold)}
+.defs dt{font-weight:700;margin-top:12px}.defs dd{margin:2px 0 0}
+</style>
+<section class="view" id="v-brackets">
+  <h2 style="font-size:28px">Commander brackets</h2>
+  <p class="small mute" id="bdate"></p>
+  <p class="small" id="bnames"></p>
+  <div class="scroll"><table class="grid" id="bgrid" aria-label="Bracket limits"></table></div>
+  <p class="small mute" style="margin-top:6px">Limits apply unless the table agrees otherwise. Grey means none, gold means limited, green means allowed.</p>
+  <div id="blist"></div>
+  <p class="sec">What the limits mean</p>
+  <dl class="defs" id="bdefs"></dl>
+  <p class="sec" id="gctitle">Game Changers</p>
+  <p id="gcabout" class="small"></p>
+  <input class="filter" id="gf" type="search" placeholder="Filter Game Changers" aria-label="Filter Game Changers">
+  <div id="gclist"></div>
+  <p class="sec">Removed from the list on Dec 14, 2026</p>
+  <div class="gcards" id="gcrem"></div>
+  <p class="sec">Sources</p>
+  <ul class="list" id="bsrc"></ul>
+</section>
+
+<style>
+#deck textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--card);resize:vertical}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--vc);color:var(--vci);border-color:transparent}
+.verdict{border-radius:14px;background:var(--vc);color:var(--vci);padding:16px;margin:12px 0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.2),0 6px 18px rgba(0,0,0,.35)}
+.verdict b{font:700 40px Cinzel,serif;display:block;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--card);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+</style>
+<section class="view" id="v-deck">
+  <h2 style="font-size:28px">Deck check</h2>
+  <p class="small mute">Paste a decklist. It counts Game Changers and Permanent Fast Mana, flags banned cards, extra-turn cards and possible mass land denial, then shows the lowest bracket the card limits allow. It can't spot two-card combos or judge intent.</p>
+  <div id="deck">
+    <textarea id="dl" aria-label="Decklist" spellcheck="false" placeholder="1 Tymna the Weaver&#10;1 Kraum, Ludevic's Opus&#10;1 Sol Ring&#10;…"></textarea>
+    <div class="btns"><button class="btn pri" id="dgo">Check deck</button><button class="btn" id="dclr">Clear</button></div>
+  </div>
+  <div id="dout"></div>
+</section>
+
+<style>
+.lead{font-size:18px;line-height:1.45;margin:8px 0 14px}
+.loop{display:grid;gap:6px;margin:10px 0 18px;counter-reset:s;padding:0;list-style:none}
+.loop li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:12px;padding:12px}
+.loop li::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--vc);color:var(--vci);box-shadow:inset 0 -2px 0 rgba(0,0,0,.3);display:grid;place-items:center;font:700 15px Cinzel,serif}
+.loop b{display:block}
+.lab{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:var(--card);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03),0 8px 24px rgba(0,0,0,.3)}
+.lab h3{font-size:19px;margin-bottom:4px}
+.ex-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.ex-tabs button{flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.ex-tabs button[aria-pressed=true]{background:var(--vc);color:var(--vci);border-color:transparent}
+.pile{display:flex;flex-direction:column;gap:6px;min-height:64px;margin:10px 0;padding:10px;border-radius:12px;background:#0c0b0f;box-shadow:inset 0 2px 10px rgba(0,0,0,.6)}
+.pile .it{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.pile .it:first-child{border:2px solid var(--vc);box-shadow:0 0 12px color-mix(in srgb,var(--vc) 35%,transparent)}
+.pile .who{flex:none;font:700 11px Inter,sans-serif;padding:3px 7px;border-radius:6px;background:var(--card)}
+.pile .who.you{background:#22355e}
+.pile .it .ptx{flex:1;font-size:14px;line-height:1.35}.pile .it .ptx b{display:block;font-size:15px}
+.pile .top{font:700 11px Inter,sans-serif;color:var(--vc)}
+.pile .none{color:var(--mute);font-size:14px;text-align:center;padding:12px}
+.board{font-size:14px;color:var(--mute)}
+.stepnav{display:flex;align-items:center;gap:8px;margin-top:10px}
+.stepnav span{flex:1;text-align:center;font-size:13px;color:var(--mute)}
+.qz{border-bottom:1px solid var(--line);padding:14px 0}
+.qz p{margin:0 0 8px}
+.qz .opts{display:grid;gap:6px}
+.qz .opts button{text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.qz .opts button.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.qz .opts button.wrong{border-color:var(--bad);opacity:.75}
+.qz .why{display:none;margin-top:8px;font-size:14px}.qz.done .why{display:block}
+.trk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.trk input,.trk select{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--card)}
+</style>
+<section class="view" id="v-stack">
+  <h2 style="font-size:28px">The stack</h2>
+  <p class="lead">Only the top item resolves, and anything new goes on top of it. After every resolution, the game checks state-based actions, puts new triggers on the stack, and gives the active player priority again.</p>
+
+  <div class="lab" id="lab">
+    <h3>Step through a stack</h3>
+    <div class="ex-tabs" id="extabs" role="group" aria-label="Examples"></div>
+    <p class="small mute" id="exsum"></p>
+    <div class="pile" id="pile" aria-live="polite"></div>
+    <p class="board" id="board"></p>
+    <p id="exnote"></p>
+    <div class="stepnav"><button class="btn" id="exprev">‹ Back</button><span id="excount"></span><button class="btn pri" id="exnext">Next ›</button></div>
+  </div>
+
+  <p class="sec">Break down any stack in six steps</p>
+  <ol class="loop">
+    <li><span><b>Write it down, bottom to top.</b>For each item: who controls it, what it does, and its targets. Targets, modes and X are locked in when it goes on the stack (rule 601.2c). Triggered abilities and copies count as items. Cast spells and triggers go on, but mana abilities and land drops don't.</span></li>
+    <li><span><b>Look only at the top item.</b>It can't resolve until every player passes in a row (rule 117.4). If anyone adds something, that goes on top and becomes the new "top". The player who added it gets priority first (rule 117.3c).</span></li>
+    <li><span><b>Check its targets as it resolves.</b>If every target is now illegal, it does nothing and leaves the stack (rule 608.2b). If only some are illegal, it does what it can to the legal ones.</span></li>
+    <li><span><b>Do what it says, in order, using the board right now.</b>Follow the text in the order written (rule 608.2c). Numbers like "its power" are read now, not when it was cast. An ability works even if its source has left the battlefield (rule 113.7a).</span></li>
+    <li><span><b>Check state-based actions, then triggers.</b>Creatures with lethal damage or 0 toughness die, players at 0 life lose, and the legend rule applies (rule 704). Repeat until nothing changes. Then new triggers go on the stack: the active player's first, so they end up lowest, then each other player in turn order (rule 603.3b). New triggers sit above everything still waiting.</span></li>
+    <li><span><b>Active player gets priority. Back to step 2.</b>After anything resolves, the active player gets priority (rule 117.3b). When the stack is empty and everyone passes, the step or phase ends (rule 500.2).</span></li>
+  </ol>
+
+  <p class="sec">Doesn't use the stack, can't be responded to</p>
+  <ul class="list">
+    <li class="row" style="cursor:auto"><span class="t">Mana abilities, like tapping a land for mana<small>Resolve immediately (rule 605.3b)</small></span></li>
+    <li class="row" style="cursor:auto"><span class="t">Special actions: playing a land, turning a face-down creature face up<small>Happen immediately (rule 116.2). A landfall trigger from it does use the stack.</small></span></li>
+    <li class="row" style="cursor:auto"><span class="t">State-based actions and turn-based actions<small>Creatures dying to damage, drawing for turn, combat damage (rules 704, 703)</small></span></li>
+    <li class="row" style="cursor:auto"><span class="t">Static abilities<small>Always on, like "Creatures you control get +1/+1" (rule 405.6b)</small></span></li>
+  </ul>
+
+  <p class="sec">Traps that catch people</p>
+  <ul class="loop" style="counter-reset:none">
+    <li style="display:block"><b>"When you cast" triggers resolve before the spell.</b> Cascade, storm and ward triggers go on top of the spell that caused them. Countering a cascade spell doesn't stop the cascade (official Bloodbraid Elf ruling).</li>
+    <li style="display:block"><b>Copies aren't cast.</b> A copy goes on top and resolves first, but it doesn't trigger "whenever you cast" (rule 707.10).</li>
+    <li style="display:block"><b>Killing the source doesn't stop its ability.</b> Once an ability is on the stack, it's on its own (rule 113.7a).</li>
+    <li style="display:block"><b>You can respond to your own spell.</b> You get priority after you cast (rule 117.3c). At a real table, say "holding priority" or others will assume you passed.</li>
+    <li style="display:block"><b>"Fizzle" isn't a rules word.</b> The rule is: if every target is illegal, the spell or ability doesn't resolve (rule 608.2b).</li>
+  </ul>
+
+  <div class="lab">
+    <h3>Stack tracker</h3>
+    <p class="small mute">Use it at the table. Add each spell or ability as it goes on, then resolve from the top.</p>
+    <div class="trk">
+      <input id="tki" placeholder="e.g. Counterspell → their Bears" aria-label="Spell or ability">
+      <select id="tkw" aria-label="Controller"><option>You</option><option>Opp 1</option><option>Opp 2</option><option>Opp 3</option></select>
+    </div>
+    <div class="btns"><button class="btn pri" id="tkadd">Add to top</button><button class="btn" id="tkres">Resolve top</button><button class="btn" id="tkclr">Clear</button></div>
+    <div class="pile" id="tkpile"></div>
+    <p class="small" id="tknote"></p>
+  </div>
+
+  <p class="sec">Practice · tap an answer</p>
+  <div id="quiz"></div>
+  <p class="small mute" style="margin-top:12px">All examples follow the Comprehensive Rules effective Nov 6, 2026. Tap any rule number to read it.</p>
+</section>
+
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#sheet.on{display:block}
+.sh-top{position:sticky;top:0;z-index:2;background:#1a1820;color:var(--ink);padding:calc(6px + env(safe-area-inset-top)) 0 6px;border-bottom:3px solid var(--vc)}
+.sh-top .wrap{display:flex;align-items:center;gap:6px}
+.sh-top button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:24px;flex:none}
+.sh-top span{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbody{padding-top:16px}
+#sbody h2{font-size:26px;margin-bottom:6px}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:10px}
+.crumb button{border:0;background:none;color:var(--acc);padding:6px 0;min-height:36px;font-size:13px}
+.rule{padding:10px 0;border-bottom:1px solid var(--line)}
+.rule .id{font-weight:700;margin-right:6px}
+.rule.hl{background:color-mix(in srgb,var(--vc) 14%,transparent);margin:0 -16px;padding:10px 16px}
+.rule .ex{display:block;margin-top:6px;padding-left:12px;border-left:3px solid var(--line);font-size:14px;color:var(--mute)}
+.rule.sub{padding-left:14px}
+.rule.head{font:700 19px Cinzel,serif;border-bottom:0;padding-top:18px}
+button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:underline;text-underline-offset:2px;font:inherit}
+.cardface{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--card)}
+.cardface .nm{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:700;font-size:18px}
+.cardface .ty{font-size:14px;color:var(--mute);margin:4px 0 10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.cardface .ox p{margin:0 0 8px}
+.cardface .pt{text-align:right;font-weight:700}
+.ms{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;padding:0 .2em;border-radius:999px;font:700 .72em Inter,sans-serif;vertical-align:.08em;margin:0 1px;background:#cbc4bd;color:#1b1b1b;border:1px solid rgba(0,0,0,.25)}
+.ms.W{background:#f8f3d8}.ms.U{background:#a9d2ee}.ms.B{background:#3c3236;color:#fff}.ms.R{background:#ef9a7c}.ms.G{background:#9ccf9a}
+.tcgs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:10px 0}
+.tcg{flex:0 0 min(100%,340px);margin:0;scroll-snap-align:start}
+.tcg img[hidden],.tf[hidden]{display:none}
+.tcg img{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.tf{background:var(--f1);border-radius:16px;padding:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),inset 0 0 0 5px rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.55);color:#16131a;border:3px solid #0b0a0d}
+.tn,.tt{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--f2);border-radius:8px;padding:6px 10px;font-weight:700;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.tn span:first-child{font:700 17px Cinzel,serif;line-height:1.15}
+.tt{font-size:14px;margin-top:0}
+.ta{position:relative;display:flex;height:132px;margin:7px 4px;border-radius:4px;overflow:hidden;border:2px solid rgba(0,0,0,.45)}
+.ta i{flex:1;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 10px,transparent 10px 20px)!important}
+.ta i{background-blend-mode:normal}
+.tp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px}
+.tp .pip{width:40px;height:40px;font-size:18px;border:2px solid rgba(0,0,0,.35)}
+.tx{background:var(--f2);margin:7px 4px 0;border-radius:4px;padding:10px 12px;font-size:15px;line-height:1.45;min-height:96px;box-shadow:inset 0 1px 4px rgba(0,0,0,.25)}
+.tx p{margin:0 0 7px}.tx button.rl{color:#1b4f9c}
+.tpt{margin:-14px 4px 0 auto;width:max-content;position:relative;background:var(--f2);border:2px solid rgba(0,0,0,.45);border-radius:10px;padding:3px 12px;font:700 18px Inter,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.view>h2::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--vc);margin-right:10px;vertical-align:.12em;box-shadow:0 0 10px var(--vc)}
+.tag.ban{color:#2a0905!important}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ruling{padding:12px 0;border-bottom:1px solid var(--line)}
+.ruling .d{font-size:13px;color:var(--mute);margin-bottom:2px}
+.kwbox{border-left:4px solid var(--vc);padding:8px 12px;margin:8px 0;background:var(--card);border-radius:0 10px 10px 0}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle">
+  <div class="sh-top"><div class="wrap"><button id="sback" aria-label="Back">‹</button><span id="stitle"></span><button id="sclose" aria-label="Close">×</button></div></div>
+  <div class="wrap" id="sbody"></div>
+</div>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#18161d;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:flex;padding:0 4px}
+nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;gap:2px}
+nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a{--c:var(--W)}nav a[href="#keywords"]{--c:var(--U)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#stack"]{--c:var(--R)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#deck"]{--c:var(--M)}
+nav a svg{color:color-mix(in srgb,var(--c) 70%,var(--mute))}
+nav a[aria-current=page]{color:var(--c)}nav a[aria-current=page] svg{color:var(--c);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
+nav a[aria-current=page]::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--c);margin-top:2px}
+</style>
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</a>
+  <a href="#keywords"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg>Keywords</a>
+  <a href="#rules"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a>
+  <a href="#stack"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Stack</a>
+  <a href="#brackets"><svg viewBox="0 0 24 24"><path d="M4 20V14M9 20V10M14 20V7M19 20V4"/></svg>Brackets</a>
+  <a href="#deck"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg>Deck</a>
+</div></nav>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const norm = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+const setStatus = t => { $('#status').textContent = t; };
+const fmtDate = d => { const [y,m,dd] = d.split('-').map(Number); return new Date(y, m-1, dd).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); };
+
+let R = null, B = null, C = null;
+const RI = new Map(), CH = new Map(), KW = new Map(), CIdx = new Map(), shards = new Map();
+let ruleText = [], allKw = [], gcCat = new Map(), gcNew = new Set();
+
+async function load(url, label){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ' ' + res.status);
+  if (!res.body || !res.body.getReader) return res.json();
+  const rd = res.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; setStatus(label + ' ' + (got/1048576).toFixed(1) + ' MB'); }
+  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+/* ---------- text helpers ---------- */
+function linkRules(h){
+  h = h.replace(/\b(\d{3}\.\d+[a-z]?)\b/g, (m, id) => RI.has(id) ? `<button class="rl" data-rule="${id}">${id}</button>` : m);
+  h = h.replace(/\b(rules? )(\d{3})\b(?!\.\d)/gi, (m, w, id) => CH.has(id) ? `${w}<button class="rl" data-rule="${id}">${id}</button>` : m);
+  h = h.replace(/\b(section )(\d)\b/gi, (m, w, id) => `${w}<button class="rl" data-rule="${id}">${id}</button>`);
+  return h;
+}
+const mana = h => h.replace(/\{([^}]+)\}/g, (m, s) => `<span class="ms ${/^[WUBRG]$/.test(s) ? s : ''}" aria-label="${esc(s)} mana">${esc(s)}</span>`);
+function hl(text, terms){
+  let h = esc(text);
+  for (const t of terms) { if (t.length < 2) continue; const re = new RegExp('(' + esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'); h = h.replace(re, '<mark>$1</mark>'); }
+  return h;
+}
+function snippet(text, terms){
+  const l = text.toLowerCase(); let i = Math.max(0, ...terms.map(t => l.indexOf(t)).filter(x => x >= 0).slice(0,1));
+  const s = Math.max(0, i - 50), e = Math.min(text.length, s + 170);
+  return (s ? '…' : '') + hl(text.slice(s, e), terms) + (e < text.length ? '…' : '');
+}
+const row = (attr, num, title, sub) => `<li><button class="row" ${attr}>${num ? `<span class="num">${esc(num)}</span>` : ''}<span class="t">${title}${sub ? `<small>${sub}</small>` : ''}</span></button></li>`;
+
+/* ---------- views ---------- */
+const VIEWS = ['search','keywords','rules','stack','brackets','deck'];
+function route(){
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'search';
+  for (const x of VIEWS) $('#v-' + x).classList.toggle('on', x === v);
+  document.body.dataset.v = v;
+  document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+}
+
+/* ---------- search ---------- */
+let qTimer = 0;
+function runSearch(){
+  const q = $('#q').value.trim(), out = $('#results');
+  $('#sbox').classList.toggle('has', !!q);
+  if (!q) { out.innerHTML = ''; $('#home').style.display = ''; return; }
+  $('#home').style.display = 'none';
+  if (!R) { out.innerHTML = '<p class="empty">Rules are still loading…</p>'; return; }
+  const ql = norm(q), terms = ql.split(' ').filter(Boolean);
+  let h = '';
+  const rn = q.match(/^(\d{1,3}(?:\.\d+[a-z]?)?)\.?$/);
+  if (rn && (RI.has(rn[1]) || CH.has(rn[1]))) {
+    const id = rn[1], r = RI.get(id) || CH.get(id);
+    h += `<p class="sec">Rule</p><ul class="list">${row(`data-rule="${id}"`, id, esc(r[1].slice(0,120)))}</ul>`;
+  }
+  const kws = allKw.filter(k => k.l.includes(ql)).sort((a,b) => (b.l.startsWith(ql)) - (a.l.startsWith(ql)) || a.l.localeCompare(b.l)).slice(0, 12);
+  if (kws.length) h += `<p class="sec">Keywords</p><ul class="list">${kws.map(k => row(k.attr, k.id, hl(k.n, terms), k.kind)).join('')}</ul>`;
+  const gl = R.glossary.filter(g => g[0].toLowerCase().includes(ql)).slice(0, 8);
+  if (gl.length) h += `<p class="sec">Glossary</p><ul class="list">${gl.map(g => row(`data-gloss="${esc(g[0])}"`, '', hl(g[0], terms), esc(g[1].split('\n')[0].slice(0,110)))).join('')}</ul>`;
+  if (C) {
+    const starts = [], has = [];
+    for (const c of C) { const n = c[3]; if (n.startsWith(ql)) starts.push(c); else if (n.includes(ql)) has.push(c); if (starts.length >= 10) break; }
+    const cs = starts.concat(has).slice(0, 10);
+    if (cs.length) h += `<p class="sec">Cards</p><ul class="list">${cs.map(c => row(`data-card="${esc(c[0])}"`, '', hl(c[0], terms), cardTags(c[2]))).join('')}</ul>`;
+  } else h += '<p class="small mute">Card names are still loading…</p>';
+  if (ql.length > 2) {
+    const hits = [];
+    for (let i = 0; i < ruleText.length; i++) { const t = ruleText[i]; if (terms.every(x => t.includes(x))) { let s = 0; for (const x of terms) s += t.split(x).length - 1; hits.push([s - t.length/2000, i]); } }
+    hits.sort((a,b) => b[0] - a[0]);
+    if (hits.length) h += `<p class="sec">Rules text · ${hits.length} match${hits.length > 1 ? 'es' : ''}</p><ul class="list">${hits.slice(0, 40).map(([, i]) => { const r = R.rules[i]; return row(`data-rule="${r[0]}"`, r[0], snippet(r.slice(1).join(' '), terms)); }).join('')}</ul>`;
+  }
+  out.innerHTML = h || `<p class="empty">Nothing found for “${esc(q)}”.</p>`;
+}
+function cardTags(f){
+  let t = [];
+  if (f & 1) t.push('<span class="tag gc">Game Changer</span>');
+  if (f & 2) t.push('<span class="tag ban">Banned in Commander</span>');
+  return t.join(' ');
+}
+
+/* ---------- sheet (detail stack) ---------- */
+const stack = [];
+function openItem(it){ stack.push(it); renderSheet(); }
+function closeSheet(){ stack.length = 0; renderSheet(); }
+async function renderSheet(){
+  const sh = $('#sheet'), it = stack[stack.length - 1];
+  if (!it) { sh.classList.remove('on'); document.body.style.overflow = ''; return; }
+  sh.classList.add('on'); document.body.style.overflow = 'hidden';
+  $('#sback').style.visibility = stack.length > 1 ? 'visible' : 'hidden';
+  const body = $('#sbody');
+  let title = '', h = '';
+  if (it.k === 'rule') [title, h] = ruleView(it.id);
+  else if (it.k === 'gloss') [title, h] = glossView(it.id);
+  else if (it.k === 'glosslist') [title, h] = glossList();
+  else if (it.k === 'aw') [title, h] = awView(it.id);
+  else if (it.k === 'card') { $('#stitle').textContent = it.id; body.innerHTML = '<p class="empty">Loading card…</p>'; [title, h] = await cardView(it.id); if (stack[stack.length-1] !== it) return; }
+  $('#stitle').textContent = title; body.innerHTML = h; sh.scrollTop = 0;
+  const tf = body.querySelector('.tcg'); sh.style.setProperty('--vc', tf ? tf.style.getPropertyValue('--f1') : ''); if (!tf) sh.style.removeProperty('--vc');
+  if (it.k === 'card') loadArt(body);
+  const m = body.querySelector('.hl'); if (m) m.scrollIntoView({block:'center'});
+}
+
+function ruleView(id){
+  if (/^\d$/.test(id)) {
+    const s = R.sections.find(x => x.n === id);
+    const chs = R.rules.filter(r => /^\d{3}$/.test(r[0]) && r[0][0] === id);
+    return [`${id}. ${s.t}`, `<h2>${id}. ${esc(s.t)}</h2><ul class="list">${chs.map(c => row(`data-rule="${c[0]}"`, c[0], esc(c[1]))).join('')}</ul>`];
+  }
+  const ch = id.slice(0,3), base = id.replace(/[a-z]$/, ''), chap = CH.get(ch);
+  const sec = R.sections.find(x => x.n === ch[0]);
+  let list, head;
+  if (id === ch) { list = R.rules.filter(r => r[0] === ch || r[0].startsWith(ch + '.')); head = `${ch}. ${chap[1]}`; }
+  else { list = R.rules.filter(r => r[0] === base || (r[0].startsWith(base) && /^[a-z]$/.test(r[0].slice(base.length)))); const b = RI.get(base); head = /^\d{3}\.\d+$/.test(base) && b && b[1].length < 60 && !b[1].includes('.') ? b[1] : `Rule ${base}`; }
+  const crumb = `<div class="crumb"><button data-rule="${ch[0]}">${ch[0]}. ${esc(sec.t)}</button> › ${id === ch ? '' : `<button data-rule="${ch}">${ch}. ${esc(chap[1])}</button>`}</div>`;
+  const body = list.map(r => {
+    if (r[0] === ch) return '';
+    const sub = /[a-z]$/.test(r[0]), isHead = /^\d{3}\.\d+$/.test(r[0]) && id === ch && r[1].length < 60 && !/[.:]$/.test(r[1]);
+    const lines = r.slice(2).map(x => `<span class="ex">${linkRules(esc(x))}</span>`).join('');
+    return `<div class="rule${sub ? ' sub' : ''}${r[0] === id && id !== base ? ' hl' : ''}${isHead ? ' head' : ''}"><span class="id">${r[0]}</span>${linkRules(esc(r[1]))}${lines}</div>`;
+  }).join('');
+  const kwLink = /^70[12]\.\d+$/.test(base) && id !== ch ? `<p class="small"><a href="https://scryfall.com/search?q=${encodeURIComponent((ch === '702' ? 'keyword:"' : 'oracle:"') + head.toLowerCase() + '"')}" target="_blank" rel="noopener">Cards with ${esc(head)} on Scryfall ↗</a></p>` : '';
+  return [head, `${crumb}<h2>${esc(head)}</h2>${kwLink}${body}`];
+}
+function glossView(term){
+  const g = R.glossary.find(x => x[0] === term);
+  return [term, `<div class="crumb"><button data-glosslist="1">Glossary</button></div><h2>${esc(term)}</h2>${g[1].split('\n').map(p => `<p>${linkRules(esc(p))}</p>`).join('')}`];
+}
+function glossList(){
+  return ['Glossary', `<h2>Glossary</h2><p class="small mute">${R.glossary.length} terms from the Comprehensive Rules.</p><ul class="list">${R.glossary.map(g => row(`data-gloss="${esc(g[0])}"`, '', esc(g[0]))).join('')}</ul>`];
+}
+function awView(w){
+  const r = RI.get('207.2c');
+  return [w, `<div class="crumb">Ability word</div><h2>${esc(w[0].toUpperCase() + w.slice(1))}</h2>
+    <div class="kwbox">An ability word has <b>no rules meaning</b> of its own. It just labels abilities that work alike, so the card's text after the dash is what matters.</div>
+    <p class="small"><span class="id"><b>207.2c</b></span> ${linkRules(esc(r[1].split(' The ability words are')[0]))}</p>
+    <p class="small"><a href="https://scryfall.com/search?q=${encodeURIComponent('oracle:"' + w + ' —"')}" target="_blank" rel="noopener">Cards with ${esc(w)} on Scryfall ↗</a></p>`];
+}
+
+async function getCard(name){
+  const e = CIdx.get(norm(name)); if (!e) return null;
+  let s = shards.get(e[1]);
+  if (!s) { const res = await fetch('data/c/' + String(e[1]).padStart(3, '0') + '.json'); s = await res.json(); shards.set(e[1], s); }
+  return [s[e[0]], e];
+}
+function faceText(o, kws){
+  const awSet = new Set(R.abilityWords);
+  return o.split('\n').map(line => {
+    let h = esc(line);
+    const a = line.match(/^([^—]{2,30}) — /);
+    if (a && awSet.has(a[1].toLowerCase())) h = h.replace(esc(a[1]), `<button class="rl" data-aw="${esc(a[1].toLowerCase())}"><i>${esc(a[1])}</i></button>`);
+    for (const k of kws) {
+      const re = new RegExp('(^|[^\\w>])(' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\w<])', 'i');
+      if (KW.has(k.toLowerCase())) h = h.replace(re, (m, p, w) => `${p}<button class="rl" data-kw="${esc(k)}">${w}</button>`);
+    }
+    return `<p>${mana(h)}</p>`;
+  }).join('');
+}
+const ptOf = f => f.p || (f.l ? 'Loyalty ' + f.l : f.d ? 'Defense ' + f.d : '');
+const FRAME = {W:['#e6dcb8','#f7f2e1'], U:['#2a6fb0','#dce8f4'], B:['#2e2733','#d6cfd6'], R:['#c4432e','#f3dcd3'], G:['#2f7d4c','#d9eadb'], M:['#c9a44a','#f3e9cd'], C:['#959ba2','#e7e8ea'], L:['#86704f','#ebe2d3']};
+const PIPC = {W:'var(--W)', U:'var(--U)', B:'#3a3140', R:'var(--R)', G:'var(--G)'};
+function colorsOf(f, c){
+  let cs = [...new Set((f.m.match(/[WUBRG]/g) || []))];
+  if (!cs.length && /Land/.test(f.t)) return {k: 'L', cs: c.ci.split('')};
+  if (!cs.length) return {k: 'C', cs: []};
+  return {k: cs.length > 1 ? 'M' : cs[0], cs};
+}
+function frameHTML(f, c, im){
+  const {k, cs} = colorsOf(f, c), [f1, f2] = FRAME[k];
+  const art = cs.length ? cs.map(x => `<i style="background:${PIPC[x]}"></i>`).join('') : `<i style="background:${f1}"></i>`;
+  const pips = cs.map(x => `<b class="pip ${x}">${x}</b>`).join('');
+  const pt = ptOf(f);
+  return `<figure class="tcg" style="--f1:${f1};--f2:${f2}">${im ? `<img alt="${esc(f.n)}" data-src="https://cards.scryfall.io/normal/${esc(im)}.jpg" hidden>` : ''}
+    <div class="tf"><div class="tn"><span>${esc(f.n)}</span><span>${mana(esc(f.m))}</span></div>
+    <div class="ta">${art}<div class="tp">${pips}</div></div>
+    <div class="tt">${esc(f.t)}</div>
+    <div class="tx">${f.o ? faceText(f.o, c.kw) : '<p></p>'}</div>
+    ${pt ? `<div class="tpt">${esc(pt.replace('Loyalty ', '◆ ').replace('Defense ', '⛨ '))}</div>` : ''}</div></figure>`;
+}
+function loadArt(body){
+  const imgs = [...body.querySelectorAll('.tcg img[data-src]')];
+  for (const img of imgs) {
+    img.addEventListener('load', () => { img.hidden = false; img.nextElementSibling.hidden = true; const p = body.querySelector('.oxp'); if (p) p.hidden = false; const cr = body.querySelector('.imgcredit'); if (cr) cr.hidden = false; }, {once: true});
+    img.src = img.dataset.src;
+  }
+}
+async function cardView(name){
+  const got = await getCard(name);
+  if (!got) return [name, `<p class="empty">Card not found.</p>`];
+  const [c] = got;
+  let h = `<h2>${esc(c.n)}</h2><div class="badges">`;
+  h += c.lg === 'legal' ? '<span class="tag ok">Commander: legal</span>' : c.lg === 'banned' ? '<span class="tag ban">Banned in Commander</span>' : '<span class="tag">Not legal in Commander</span>';
+  if (c.ci) h += `<span class="tag">Color identity ${mana(c.ci.split('').map(x => '{' + x + '}').join(''))}</span>`;
+  const cat = gcCat.get(c.n) || gcCat.get(c.n.split(' // ')[0]);
+  if (cat) h += `<span class="tag gc">Game Changer · ${esc(cat.map(x => x.name).join(' + '))}</span>`;
+  h += '</div>';
+  if (cat) {
+    const fast = cat.some(x => x.id === 'fast');
+    h += `<div class="kwbox small">${fast ? 'Permanent Fast Mana: not allowed in Bracket 3, counts toward both the six Game Changers and the three fast-mana slots in Bracket 4.' : 'Not allowed in Brackets 1–2. Counts toward the three Game Changers allowed in Bracket 3 and the six in Bracket 4.'} <button class="rl" data-tab="brackets">See brackets</button></div>`;
+  }
+  const ims = c.im || [], perFace = ims.length === c.f.length && ims.length > 1;
+  const fr = c.f.map((f, i) => frameHTML(f, c, (perFace ? ims[i] : (i === 0 ? ims[0] : '')) || '')).join('');
+  h += `<div class="tcgs">${fr}</div>`;
+  h += `<div class="oxp" hidden><p class="sec">Oracle text</p>${c.f.map(f => `<div class="cardface"><div class="nm"><span>${esc(f.n)}</span><span>${mana(esc(f.m))}</span></div><div class="ty">${esc(f.t)}</div><div class="ox">${faceText(f.o, c.kw)}</div>${ptOf(f) ? `<div class="pt">${esc(ptOf(f))}</div>` : ''}</div>`).join('')}</div>`;
+  const kwr = c.kw.map(k => [k, KW.get(k.toLowerCase())]).filter(x => x[1]);
+  if (kwr.length) {
+    h += '<p class="sec">How its keywords work</p>';
+    for (const [k, id] of kwr) {
+      const a = RI.get(id + 'a'), b2 = RI.get(id + 'b');
+      const txt = a ? a[1] + (a[1].length < 70 && b2 ? ' ' + b2[1] : '') : '';
+      h += `<div class="kwbox"><b>${esc(k)}</b> · <button class="rl" data-rule="${id}">rule ${id}</button><br><span class="small">${linkRules(esc(txt))}</span></div>`;
+    }
+  }
+  h += `<p class="sec">Official rulings · ${c.r.length}</p>`;
+  h += c.r.length ? c.r.map(r => `<div class="ruling"><div class="d">${fmtDate(r[0])} · ${r[1] === 'wotc' ? 'Wizards of the Coast' : 'Scryfall note'}</div>${linkRules(mana(esc(r[2])))}</div>`).join('') : '<p class="mute">No rulings published for this card.</p>';
+  if (c.u) h += `<p class="small" style="margin-top:14px"><a href="${esc(c.u)}" target="_blank" rel="noopener">Open on Scryfall ↗</a></p>`;
+  h += '<p class="small mute imgcredit" hidden>Card image via Scryfall. Card art and text © Wizards of the Coast.</p>';
+  return [c.n, h];
+}
+
+/* ---------- keywords view ---------- */
+let kKind = 'kwAbilities';
+function renderKeywords(){
+  if (!R) return;
+  const f = norm($('#kf').value), items = R[kKind].filter(k => (Array.isArray(k) ? k[1] : k).toLowerCase().includes(f));
+  const lbl = {kwAbilities: 'keyword abilities (rule 702)', kwActions: 'keyword actions (rule 701)', abilityWords: 'ability words (rule 207.2c), which have no rules meaning'}[kKind];
+  $('#kinfo').textContent = `${R[kKind].length} ${lbl}`;
+  const sorted = items.slice().sort((a,b) => (Array.isArray(a) ? a[1] : a).localeCompare(Array.isArray(b) ? b[1] : b));
+  $('#klist').innerHTML = sorted.map(k => Array.isArray(k) ? row(`data-rule="${k[0]}"`, k[0], esc(k[1])) : row(`data-aw="${esc(k)}"`, '', esc(k[0].toUpperCase() + k.slice(1)))).join('') || '<li class="empty">No match.</li>';
+}
+
+/* ---------- rules view ---------- */
+function renderRules(){
+  $('#rinfo').innerHTML = `Comprehensive Rules effective ${esc(R.effective)} · <a href="${R.source}" target="_blank" rel="noopener">official source ↗</a>`;
+  $('#rtree').innerHTML = R.sections.map(s => {
+    const chs = R.rules.filter(r => /^\d{3}$/.test(r[0]) && r[0][0] === s.n);
+    return `<details class="acc" name="rsec"><summary><i>${s.n}</i><span>${esc(s.t)}<small>${chs.length} chapters · ${chs[0][0]}–${chs[chs.length - 1][0]}</small></span></summary><ul class="list">${chs.map(c => row(`data-rule="${c[0]}"`, c[0], esc(c[1]))).join('')}</ul></details>`;
+  }).join('') + `<div class="acc"><button class="row" data-glosslist="1" style="padding:10px 14px;min-height:60px"><i style="font:700 18px Cinzel,serif;font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--vc);color:var(--vci);flex:none">G</i><span class="t" style="font-weight:600">Glossary<small>${R.glossary.length} terms</small></span></button></div>`;
+}
+
+/* ---------- brackets view ---------- */
+function renderBrackets(){
+  $('#bdate').innerHTML = `As of the ${esc(B.asOf)} · checked ${fmtDate(B.lastChecked)}`;
+  const cls = v => /^(None)$/.test(v) ? 'no' : /^(Allowed|No limit)$/.test(v) ? 'yes' : 'lim';
+  const short = v => ({Allowed: 'Yes', 'No limit': 'Any'})[v] || v.replace(' intentional', '');
+  const rows = [['Game Changers','gc'],['Fast mana GCs','fast'],['Extra turns','turns'],['2-card combos','combos'],['Mass land denial','mld']];
+  $('#bgrid').innerHTML = `<colgroup><col class="lbl"><col><col><col><col><col></colgroup><thead><tr><th></th>${B.brackets.map(b => `<th><b>${b.n}</b></th>`).join('')}</tr></thead><tbody>${
+    rows.map(([l,k]) => `<tr><th scope="row">${l}</th>${B.brackets.map(b => `<td class="${cls(b.limits[k])}">${esc(short(b.limits[k]))}</td>`).join('')}</tr>`).join('')
+  }<tr><th scope="row">Setup before losing</th>${B.brackets.map(b => `<td class="no" style="color:var(--ink)">${esc(b.turns.replace(' turns',''))}</td>`).join('')}</tr></tbody>`;
+  $('#bnames').innerHTML = B.brackets.map(b => `<b>${b.n}</b> ${esc(b.name)}`).join(' · ');
+  const lab = {gc:'Game Changers', fast:'Permanent Fast Mana Game Changers', turns:'Extra turns', combos:'Two-card combos', mld:'Mass land denial'};
+  $('#blist').innerHTML = `<p class="small">${esc(B.overview)}</p>` + B.brackets.map(b => `<details class="bk"><summary><b>${b.n}</b><span>${esc(b.name)}<br><small>${esc(b.expect[0])}</small></span></summary><div class="in"><b class="small">Players expect</b><ul>${b.expect.map(x => `<li>${esc(x)}</li>`).join('')}</ul><b class="small" style="display:block;margin-top:10px">Unless agreed</b><ul>${Object.keys(lab).map(k => `<li>${lab[k]}: <b>${esc(b.limits[k])}</b></li>`).join('')}</ul></div></details>`).join('');
+  $('#bdefs').innerHTML = B.definitions.map(d => `<dt>${esc(d.t)}</dt><dd>${esc(d.d)}</dd>`).join('');
+  $('#gcabout').textContent = B.gameChangers.about + ' Sol Ring is not a Game Changer.';
+  $('#bsrc').innerHTML = B.sources.map(s => `<li><a class="row" href="${esc(s.u)}" target="_blank" rel="noopener"><span class="t">${esc(s.t)}</span></a></li>`).join('') + `<li class="small mute" style="padding:10px 4px">Next scheduled Commander check-ins: ${B.nextCheckIns.map(fmtDate).join(', ')}.</li>`;
+  $('#gcrem').innerHTML = B.gameChangers.changes.removed.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('');
+  renderGC();
+}
+function renderGC(){
+  const f = norm($('#gf').value); let total = 0;
+  $('#gclist').innerHTML = B.gameChangers.categories.map(c => {
+    const cs = c.cards.filter(n => norm(n).includes(f)); total += c.cards.length;
+    if (!cs.length) return '';
+    return `<div class="gcat"><h3>${esc(c.name)}</h3><span class="small mute">${c.cards.length} · ${esc(c.d)}</span></div><div class="gcards">${cs.slice().sort().map(n => `<button data-card="${esc(n)}" class="${gcNew.has(n) ? 'new' : ''}">${esc(n)}</button>`).join('')}</div>`;
+  }).join('') || '<p class="empty">No match.</p>';
+  $('#gctitle').textContent = `Game Changers · ${total} cards`;
+}
+
+/* ---------- deck check ---------- */
+function parseDeck(txt){
+  const out = [];
+  for (let line of txt.split(/\r?\n/)) {
+    line = line.trim();
+    if (!line || /^(\/\/|#)/.test(line) || /^(commander|deck|sideboard|companion|maybeboard|mainboard|considering|about|name)\b.{0,20}:?$/i.test(line)) continue;
+    let q = 1; const m = line.match(/^(\d+)\s*x?\s+(.+)$/i); if (m) { q = +m[1]; line = m[2]; }
+    line = line.replace(/\s+\*[A-Z]+\*/g, '').replace(/\s+\[[^\]]*\]/g, '').replace(/\s+\([A-Za-z0-9]{2,6}\)(\s+\S+)?\s*$/, '').replace(/\s+#\S.*$/, '').trim();
+    if (line) out.push([q, line]);
+  }
+  return out;
+}
+function lookup(name){
+  const n = norm(name);
+  return CIdx.get(n) || CIdx.get(n.replace(/\s*\/\/?\s*/g, ' // ')) || CIdx.get(n.split(/\s*\/\/?\s*/)[0]);
+}
+function checkDeck(){
+  const txt = $('#dl').value; store.set('mtgr.deck', txt);
+  const out = $('#dout');
+  if (!C) { out.innerHTML = '<p class="empty">Card data is still loading. Try again in a moment.</p>'; return; }
+  const lines = parseDeck(txt);
+  if (!lines.length) { out.innerHTML = ''; return; }
+  const g = {gc: [], fast: [], ban: [], nl: [], extra: [], mld: [], unk: []}; let count = 0;
+  const cats = {};
+  for (const [q, n] of lines) {
+    count += q; const e = lookup(n);
+    if (!e) { g.unk.push(n); continue; }
+    const f = e[2], nm = e[0];
+    if (f & 1) { g.gc.push(nm); for (const c of (gcCat.get(nm) || gcCat.get(nm.split(' // ')[0]) || [])) (cats[c.name] = cats[c.name] || []).push(nm); }
+    if (f & 8) g.fast.push(nm);
+    if (f & 2) g.ban.push(nm);
+    if (f & 4) g.nl.push(nm);
+    if (f & 16) g.extra.push(nm);
+    if (f & 32) g.mld.push(nm);
+  }
+  let br = 1; const why = [];
+  if (g.gc.length > 6 || g.fast.length > 3) { br = 5; why.push(g.gc.length > 6 ? `${g.gc.length} Game Changers is over Bracket 4's six` : `${g.fast.length} fast-mana Game Changers is over Bracket 4's three`); }
+  else if (g.gc.length > 3 || g.fast.length) { br = 4; why.push(g.fast.length ? `Permanent Fast Mana Game Changers aren't allowed in Bracket 3` : `${g.gc.length} Game Changers is over Bracket 3's three`); }
+  else if (g.gc.length) { br = 3; why.push(`${g.gc.length} Game Changer${g.gc.length > 1 ? 's' : ''} rules out Brackets 1–2`); }
+  if (g.extra.length > 1 && br < 4) { br = 4; why.push('more than one extra-turn card usually means intending multiple extra turns'); }
+  if (g.mld.length && br < 5) { why.push('if the flagged land cards really are mass land denial, only Bracket 5 allows them'); }
+  const label = br === 1 ? '1–2' : String(br);
+  const list = (t, arr, note) => arr.length ? `<p class="sec">${t} · ${arr.length}</p>${note ? `<p class="small mute">${note}</p>` : ''}<div class="gcards">${arr.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
+  out.innerHTML = `<div class="verdict"><span class="small">Lowest bracket by card limits</span><b>${label}</b><span class="small">${why.length ? esc(why.join('; ')) + '.' : 'No Game Changers, extra-turn stacks or land denial found. Choose 1 or 2 by how the deck plays.'}${g.ban.length ? ' Not Commander-legal: it has banned cards.' : ''}</span></div>
+    <div class="stats"><div class="stat"><b>${count}</b>cards read</div><div class="stat"><b>${g.gc.length}</b>Game Changers</div><div class="stat"><b>${g.fast.length}</b>fast-mana GCs</div><div class="stat"><b>${g.ban.length}</b>banned</div></div>
+    <p class="small mute">Two-card combos aren't checked. If the deck is built around one, it needs Bracket 4 or higher.</p>
+    ${Object.keys(cats).map(k => list('Game Changers: ' + k, cats[k])).join('')}
+    ${list('Banned in Commander', g.ban)}${list('Not legal in Commander', g.nl, 'Not legal in the format, for example un-cards or other non-Commander cards.')}
+    ${list('Mentions extra turns', g.extra, 'Check these yourself. Brackets 1–3 expect no more than one intentional extra turn.')}
+    ${list('Possible mass land denial', g.mld, 'Flagged by wording. Check whether each really hits four or more lands per player.')}
+    ${list('Not recognized', g.unk.map(x => x), 'Check the spelling. These names were skipped.')}`;
+  for (const b of out.querySelectorAll('[data-card]')) if (g.unk.includes(b.dataset.card)) b.disabled = true;
+}
+
+/* ---------- stack guide ---------- */
+const EX = [
+  {t: 'Last in, first out', sum: 'Your turn. You Lightning Bolt an opponent\'s Grizzly Bears (2/2). They respond with Giant Growth.', steps: [
+    {s: [['You','Lightning Bolt','3 damage to their Grizzly Bears']], b: 'Grizzly Bears: 2/2', n: 'You cast Lightning Bolt. Its target is locked in now (rule 601.2c). You get priority first (rule 117.3c), then each player in turn order.'},
+    {s: [['You','Lightning Bolt','3 damage to their Grizzly Bears'],['Opp 1','Giant Growth','Grizzly Bears get +3/+3']], b: 'Grizzly Bears: 2/2', n: 'Before everyone passes, the opponent responds. Giant Growth goes on top (rule 405.2) and will resolve first (rule 117.7).'},
+    {s: [['You','Lightning Bolt','3 damage to their Grizzly Bears']], b: 'Grizzly Bears: 5/5 until end of turn', n: 'All players pass in a row, so the top item resolves (rule 405.5). No state-based actions apply. You are the active player, so you get priority again (rule 117.3b).'},
+    {s: [], b: 'Grizzly Bears: 5/5 with 3 damage, still alive', n: 'Everyone passes again. Bolt deals 3 damage. State-based actions check for lethal damage, but 3 is less than 5 toughness, so the Bears survive (rule 704.5g).'}]},
+  {t: 'Target disappears', sum: 'An opponent casts Sorin\'s Thirst on your Grizzly Bears. You respond by casting Unsummon on your own Bears.', steps: [
+    {s: [['Opp 1','Sorin\'s Thirst','2 damage to your Grizzly Bears, they gain 2 life']], b: 'Your Grizzly Bears are on the battlefield', n: 'Sorin\'s Thirst goes on the stack targeting your Bears.'},
+    {s: [['Opp 1','Sorin\'s Thirst','2 damage to your Grizzly Bears, they gain 2 life'],['You','Unsummon','Return your Grizzly Bears to hand']], b: 'Your Grizzly Bears are on the battlefield', n: 'You respond. Unsummon goes on top.'},
+    {s: [['Opp 1','Sorin\'s Thirst','2 damage to your Grizzly Bears, they gain 2 life']], b: 'Grizzly Bears are back in your hand', n: 'Unsummon resolves first. The Bears leave the battlefield.'},
+    {s: [], b: 'Opponent does not gain 2 life', n: 'Sorin\'s Thirst tries to resolve, but its only target is gone. With every target illegal, it does nothing at all, so the life gain doesn\'t happen either. This exact case is the example in rule 608.2b.'}]},
+  {t: 'Counter war', sum: 'An opponent casts Grizzly Bears. You Counterspell it. They Counterspell your Counterspell.', steps: [
+    {s: [['Opp 1','Grizzly Bears','Creature spell']], b: '', n: 'A creature spell uses the stack too, so it can be countered while it waits.'},
+    {s: [['Opp 1','Grizzly Bears','Creature spell'],['You','Counterspell','Counter Grizzly Bears']], b: '', n: 'You respond with Counterspell targeting the Bears spell.'},
+    {s: [['Opp 1','Grizzly Bears','Creature spell'],['You','Counterspell','Counter Grizzly Bears'],['Opp 1','Counterspell','Counter your Counterspell']], b: '', n: 'They respond by targeting your Counterspell. Read the pile from the top down.'},
+    {s: [['Opp 1','Grizzly Bears','Creature spell']], b: 'Your Counterspell is in your graveyard', n: 'The top Counterspell resolves and counters yours. A countered spell goes to its owner\'s graveyard and does nothing (rule 701.6a).'},
+    {s: [], b: 'Grizzly Bears enter the battlefield', n: 'Nothing is left to stop the Bears. A permanent spell with no targets resolves by entering the battlefield (rule 608.3a).'}]},
+  {t: 'Triggers jump the line', sum: 'An opponent Bolts you. In response you Shock their 2/2 that has "When this creature dies, draw a card."', steps: [
+    {s: [['Opp 1','Lightning Bolt','3 damage to you'],['You','Shock','2 damage to their 2/2']], b: 'Their 2/2 has a death trigger', n: 'Two spells on the stack. Shock is on top.'},
+    {s: [['Opp 1','Lightning Bolt','3 damage to you']], b: 'Their 2/2 has 2 damage marked', n: 'Shock resolves. Before anyone gets priority, state-based actions are checked: the creature has lethal damage and is destroyed (rule 704.5g).'},
+    {s: [['Opp 1','Lightning Bolt','3 damage to you'],['Opp 1','Death trigger','Draw a card']], b: 'The 2/2 is in the graveyard', n: 'The death trigger goes on the stack next, above the Bolt that is still waiting (rules 117.5 and 603.3).'},
+    {s: [['Opp 1','Lightning Bolt','3 damage to you']], b: 'Opponent drew a card', n: 'The trigger resolves before the Bolt underneath it.'},
+    {s: [], b: 'You took 3 damage', n: 'Finally the Bolt resolves. Rule of thumb: new triggers always land above whatever is still waiting.'}]},
+  {t: 'Multiplayer triggers', sum: 'Your upkeep. You, Opp 1 and Opp 2 (in turn order) each control an "at the beginning of each upkeep" trigger.', steps: [
+    {s: [['You','Your upkeep trigger','']], b: '', n: 'All three trigger at once. The active player puts theirs on the stack first (rules 603.3b and 101.4, "APNAP" order).'},
+    {s: [['You','Your upkeep trigger',''],['Opp 1','Opp 1\'s upkeep trigger','']], b: '', n: 'Then the next player in turn order puts theirs on.'},
+    {s: [['You','Your upkeep trigger',''],['Opp 1','Opp 1\'s upkeep trigger',''],['Opp 2','Opp 2\'s upkeep trigger','']], b: '', n: 'Then the last player. Each player orders their own triggers if they have several.'},
+    {s: [['You','Your upkeep trigger','']], b: 'Opp 2\'s and Opp 1\'s triggers resolved', n: 'They resolve top-down: Opp 2, then Opp 1, then you. The active player\'s triggers go on first, so they resolve last.'}]}
+];
+let exI = 0, stI = 0;
+const pileHTML = (items, empty) => items.length ? items.slice().reverse().map((x, i) => `<div class="it"><span class="who ${x[0] === 'You' ? 'you' : ''}">${esc(x[0])}</span><span class="ptx"><b>${esc(x[1])}</b>${x[2] ? esc(x[2]) : ''}</span>${i === 0 ? '<span class="top">TOP</span>' : ''}</div>`).join('') : `<div class="none">${empty}</div>`;
+function renderEx(){
+  const e = EX[exI], st = e.steps[stI];
+  $('#extabs').innerHTML = EX.map((x, i) => `<button data-ex="${i}" aria-pressed="${i === exI}">${esc(x.t)}</button>`).join('');
+  $('#exsum').textContent = e.sum;
+  $('#pile').innerHTML = pileHTML(st.s, 'Stack is empty');
+  $('#board').textContent = st.b;
+  $('#exnote').innerHTML = R ? linkRules(esc(st.n)) : esc(st.n);
+  $('#excount').textContent = `Step ${stI + 1} of ${e.steps.length}`;
+  $('#exprev').disabled = stI === 0;
+  $('#exnext').textContent = stI === e.steps.length - 1 ? (exI < EX.length - 1 ? 'Next example ›' : 'Start over') : 'Next ›';
+}
+const QZ = [
+  {q: 'You Lightning Bolt an opponent\'s 2/2. In response they give it +3/+3 with Giant Growth. What happens?', o: ['The 2/2 dies before Giant Growth resolves', 'Giant Growth resolves first, so the creature is 5/5 and survives the 3 damage', 'Both resolve at the same time'], a: 1, w: 'Last in, first out. Giant Growth resolves first, then Bolt deals 3 damage to a 5/5 (rules 405.5 and 704.5g).'},
+  {q: 'You activate Prodigal Sorcerer ("{T}: This creature deals 1 damage to any target") at a player. In response, an opponent destroys the Sorcerer. Does the damage happen?', o: ['Yes. The ability is independent of its source and uses the Sorcerer\'s last known information', 'No. The source is gone, so the ability does nothing'], a: 0, w: 'Once an ability is on the stack, removing its source doesn\'t stop it (rule 113.7a).'},
+  {q: 'An opponent casts Sorin\'s Thirst ("2 damage to target creature and you gain 2 life") on your creature. You bounce your creature in response. Do they gain 2 life?', o: ['Yes, the life gain doesn\'t target', 'No. Its only target is illegal, so the whole spell doesn\'t resolve'], a: 1, w: 'If every target is illegal, the spell doesn\'t resolve and none of it happens. This is the exact example under rule 608.2b.'},
+  {q: 'It\'s your upkeep. You and two opponents each have an upkeep trigger. Whose resolves first?', o: ['Yours, because it\'s your turn', 'The last opponent in turn order', 'Players choose together'], a: 1, w: 'The active player puts triggers on the stack first, then each other player in turn order. The last one on is on top and resolves first (rule 603.3b).'},
+  {q: 'You cast a spell with cascade. An opponent counters the spell while the cascade trigger is still on the stack. Do you still cascade?', o: ['No, countering the spell cancels cascade', 'Yes, the cascade trigger still resolves'], a: 1, w: 'The cascade trigger is its own object on the stack (rule 113.7a). Wizards\' ruling on Bloodbraid Elf says cascade still resolves if the spell is countered.'},
+  {q: 'An opponent plays a land. Can you respond before it enters?', o: ['Yes, with any instant', 'No. Playing a land is a special action and doesn\'t use the stack'], a: 1, w: 'Playing a land happens immediately (rules 116.2a and 405.6d). You can respond to any landfall trigger it causes, though.'},
+  {q: 'Your Counterspell targets a spell. An opponent copies your Counterspell. Does copying trigger your "whenever you cast an instant" ability?', o: ['Yes, a copy counts as casting', 'No, a copy is put on the stack but isn\'t cast'], a: 1, w: 'A copy of a spell isn\'t cast (rule 707.10), so "whenever you cast" doesn\'t trigger.'},
+  {q: 'An opponent targets your creature that has ward {2}. They decline to pay. What happens?', o: ['Their spell is countered', 'Their spell resolves but your creature is protected', 'Nothing, ward only stops abilities'], a: 0, w: 'Ward triggers when the creature becomes a target and goes on the stack above their spell. When it resolves, the spell is countered unless they pay (rule 702.21a).'}
+];
+function renderQuiz(){
+  $('#quiz').innerHTML = QZ.map((x, i) => `<div class="qz" id="qz${i}"><p><b>${i + 1}.</b> ${mana(esc(x.q))}</p><div class="opts">${x.o.map((o, j) => `<button data-qz="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><p class="why">${R ? linkRules(esc(x.w)) : esc(x.w)}</p></div>`).join('');
+}
+const tk = [];
+function renderTk(note){
+  $('#tkpile').innerHTML = pileHTML(tk.map(x => [x[0], x[1], '']), 'Empty. Nothing is waiting to resolve.');
+  $('#tknote').innerHTML = note || '';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-rule],[data-card],[data-gloss],[data-glosslist],[data-aw],[data-kw],[data-tab]');
+  if (!t || t.disabled) return;
+  const d = t.dataset;
+  if (d.tab) { closeSheet(); location.hash = d.tab; window.scrollTo(0, 0); return; }
+  if (!R) return;
+  if (d.rule) openItem({k: 'rule', id: d.rule});
+  else if (d.card) openItem({k: 'card', id: d.card});
+  else if (d.gloss) openItem({k: 'gloss', id: d.gloss});
+  else if (d.glosslist) openItem({k: 'glosslist'});
+  else if (d.aw) openItem({k: 'aw', id: d.aw});
+  else if (d.kw) { const id = KW.get(d.kw.toLowerCase()); if (id) openItem({k: 'rule', id}); }
+});
+document.addEventListener('click', e => {
+  const x = e.target.closest('[data-ex],[data-qz]'); if (!x) return;
+  if (x.dataset.ex) { exI = +x.dataset.ex; stI = 0; renderEx(); return; }
+  const q = QZ[+x.dataset.qz], box = $('#qz' + x.dataset.qz);
+  box.classList.add('done');
+  box.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('right', j === q.a); b.classList.toggle('wrong', b === x && j !== q.a); });
+});
+$('#exprev').addEventListener('click', () => { if (stI) { stI--; renderEx(); } });
+$('#exnext').addEventListener('click', () => { const e = EX[exI]; if (stI < e.steps.length - 1) stI++; else { exI = (exI + 1) % EX.length; stI = 0; } renderEx(); });
+$('#tkadd').addEventListener('click', () => { const v = $('#tki').value.trim(); if (!v) { $('#tki').focus(); return; } tk.push([$('#tkw').value, v]); $('#tki').value = ''; renderTk('Added on top. Everyone gets a chance to respond before it resolves.'); });
+$('#tki').addEventListener('keydown', e => { if (e.key === 'Enter') $('#tkadd').click(); });
+$('#tkres').addEventListener('click', () => { if (!tk.length) return; const x = tk.pop(); renderTk(`<b>${esc(x[1])}</b> resolved. Now: check its targets were legal, apply state-based actions, put any new triggers on top (active player's first), then the active player gets priority.`); });
+$('#tkclr').addEventListener('click', () => { tk.length = 0; renderTk(''); });
+$('#sback').addEventListener('click', () => { stack.pop(); renderSheet(); });
+$('#sclose').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length) { stack.pop(); renderSheet(); } });
+$('#q').addEventListener('input', () => { if (location.hash.slice(1) !== 'search' && location.hash) location.hash = 'search'; clearTimeout(qTimer); qTimer = setTimeout(runSearch, 140); });
+$('#qx').addEventListener('click', () => { $('#q').value = ''; runSearch(); $('#q').focus(); });
+$('#kf').addEventListener('input', renderKeywords);
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { kKind = b.dataset.k; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderKeywords(); }));
+$('#gf').addEventListener('input', () => B && renderGC());
+$('#dgo').addEventListener('click', checkDeck);
+$('#dclr').addEventListener('click', () => { $('#dl').value = ''; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; });
+window.addEventListener('hashchange', route);
+if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+route();
+renderEx(); renderQuiz(); renderTk('');
+$('#dl').value = store.get('mtgr.deck') || '';
+
+/* ---------- boot ---------- */
+(async () => {
+  try {
+    B = await load('data/brackets.json', 'Loading brackets');
+    for (const c of B.gameChangers.categories) for (const n of c.cards) { if (!gcCat.has(n)) gcCat.set(n, []); gcCat.get(n).push(c); }
+    gcNew = new Set(B.gameChangers.changes.added);
+    renderBrackets();
+    R = await load('data/rules.json', 'Loading rules');
+    for (const r of R.rules) { if (/^\d{3}$/.test(r[0])) CH.set(r[0], r); else RI.set(r[0], r); }
+    ruleText = R.rules.map(r => r.slice(1).join(' ').toLowerCase().replace(/[’‘]/g, "'"));
+    for (const [id, n] of R.kwAbilities) KW.set(n.toLowerCase(), id);
+    for (const [id, n] of R.kwActions) if (!KW.has(n.toLowerCase())) KW.set(n.toLowerCase(), id);
+    allKw = R.kwAbilities.map(([id, n]) => ({id, n, l: n.toLowerCase(), kind: 'Keyword ability', attr: `data-rule="${id}"`}))
+      .concat(R.kwActions.map(([id, n]) => ({id, n, l: n.toLowerCase(), kind: 'Keyword action', attr: `data-rule="${id}"`})))
+      .concat(R.abilityWords.map(w => ({id: '', n: w[0].toUpperCase() + w.slice(1), l: w, kind: 'Ability word (no rules meaning)', attr: `data-aw="${esc(w)}"`})));
+    const pop = [['Flying','Only creatures with flying or reach can block it.'],['Trample','Excess combat damage goes past its blockers.'],['Deathtouch','Any damage it deals to a creature destroys it.'],['Lifelink','Damage it deals gains you that much life.'],['Haste','Can attack and tap the turn it arrives.'],['Hexproof','Opponents can\'t target it.'],['Indestructible','Damage and destroy effects don\'t kill it.'],['Ward','Opponents\' targeting is countered unless they pay.'],['Menace','Needs two or more blockers.'],['Flash','Cast it any time you could cast an instant.'],['Protection','Stops damage, enchanting, blocking and targeting from one quality.'],['Cascade','When cast, you may cast a cheaper card from your library free.']];
+    $('#popular').innerHTML = pop.filter(([n]) => KW.has(n.toLowerCase())).map(([n, d]) => { const id = KW.get(n.toLowerCase()); return `<button class="tile" data-rule="${id}"><b>${n} <small>${id}</small></b><span>${mana(esc(d))}</span></button>`; }).join('');
+    $('#allkw').textContent = `All ${R.kwAbilities.length + R.kwActions.length + R.abilityWords.length} keywords ›`;
+    renderKeywords(); renderRules(); runSearch(); renderEx(); renderQuiz();
+    document.querySelectorAll('#v-stack .loop li, #v-stack .list small').forEach(el => { el.innerHTML = linkRules(el.innerHTML); });
+    $('#about').innerHTML = row('data-tab="rules"', '', 'Comprehensive Rules', `Effective ${esc(R.effective)} · ${R.rules.length} rules, ${R.glossary.length} glossary terms`) + row('data-tab="brackets"', '', 'Brackets and Game Changers', `Wizards of the Coast · checked ${fmtDate(B.lastChecked)}`);
+    const cj = await load('data/cards.json', 'Loading cards');
+    C = cj.cards.map(c => [c[0], c[1], c[2], norm(c[0])]);
+    for (const c of C) { CIdx.set(c[3], c); const front = c[3].split(' // ')[0]; if (front !== c[3] && !CIdx.has(front)) CIdx.set(front, c); }
+    $('#about').insertAdjacentHTML('beforeend', `<li><a class="row" href="https://scryfall.com/docs/api/bulk-data" target="_blank" rel="noopener"><span class="t">Cards and rulings<small>Oracle text and rulings via Scryfall · ${C.length.toLocaleString()} cards · ${fmtDate(cj.updated)}</small></span></a></li>`);
+    setStatus(''); runSearch();
+  } catch (err) { setStatus('Load failed'); $('#results').innerHTML = `<p class="empty">Couldn't load data: ${esc(err.message)}</p>`; }
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to The Phylactory are listed here. Versions follow semantic versioning.
+
+## v0.3.0 · 2026-12-14
+### Added
+- Real card images from Scryfall when hosted on GitHub Pages.
+- Installable app: add it to your home screen, with its own icon.
+- Works offline after the first visit and keeps recently viewed card images.
+- Weekly automatic refresh of the Comprehensive Rules and Scryfall card data, with a warning when the Game Changer list drifts.
+
+## v0.2.3 · 2026-12-14
+### Changed
+- Common keywords and jump links are tidy tiles with a short rule summary.
+- Rules sections fold open one at a time.
+- Rule numbers show as colored tags.
+
+## v0.2.2 · 2026-12-14
+### Changed
+- More space between the title and the ™ mark.
+
+## v0.2.1 · 2026-12-14
+### Changed
+- Renamed the app to The Phylactory™.
+
+## v0.2.0 · 2026-12-14
+### Added
+- Card view with a drawn card frame in the card's colors.
+- Real card images wherever the page is allowed to load them.
+### Changed
+- Five-color look: Search white, Keywords blue, Rules black, Stack red, Brackets green, Deck gold.
+
+## v0.1.0 · 2026-12-14
+### Added
+- Search across the Comprehensive Rules, keywords, glossary and card names.
+- Keyword ability, keyword action and ability word lists.
+- Rules browser by section with linked rule references.
+- Card lookup with Oracle text, official rulings, Commander legality and Game Changer status.
+- Commander bracket limits grid, bracket expectations, definitions and the Game Changers list by category.
+- Decklist checker for bracket card limits.
+- Stack guide with step-through examples, a six-step method, a table-side stack tracker and practice questions.

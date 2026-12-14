@@ -1,0 +1,58 @@
+{
+  "lastChecked": "2026-12-14",
+  "asOf": "Commander Brackets Beta Update, December 14, 2026",
+  "sources": [
+    {"t": "Commander format page (brackets and Game Changers)", "u": "https://magic.wizards.com/en/formats/commander"},
+    {"t": "Commander Brackets Beta Update, Dec 14, 2026", "u": "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026"},
+    {"t": "Commander Banned and Restricted, Dec 14, 2026", "u": "https://magic.wizards.com/en/news/announcements/commander-banned-and-restricted-december-14-2026"},
+    {"t": "Introducing Commander Brackets Beta (mass land denial definition)", "u": "https://magic.wizards.com/en/news/announcements/introducing-commander-brackets-beta"}
+  ],
+  "nextCheckIns": ["2027-03-08", "2027-06-21", "2027-10-04", "2027-12-13"],
+  "overview": "Brackets are an optional communication tool for pregame conversations. They are baseline expectations, not hard rules, and the table can agree to change them. Restrictions on extra turns and two-card combos apply to what a deck is built to do. Interactions that come from an opponent's cards, or that a player did not intend, are not barred.",
+  "brackets": [
+    {"n": 1, "name": "Exhibition", "turns": "~9 turns",
+     "expect": ["Flexible format rules, guided by the \"rule of cool\", as agreed upon by the table.", "Thematic decks that intentionally sacrifice power for flavor, novelty or entertainment.", "Around nine turns of setup before losing."],
+     "limits": {"gc": "None", "fast": "None", "turns": "0–1 intentional", "combos": "None", "mld": "None"}},
+    {"n": 2, "name": "Battlecruiser", "turns": "~8 turns",
+     "expect": ["Low-pressure, proactive gameplay that showcases each deck, built with creativity and mutual enjoyment in mind.", "Incremental win conditions, telegraphed over several turns.", "Around eight turns of setup before losing."],
+     "limits": {"gc": "None", "fast": "None", "turns": "0–1 intentional", "combos": "None", "mld": "None"}},
+    {"n": 3, "name": "Clash", "turns": "~7 turns",
+     "expect": ["Dynamic, splashy gameplay with consistent game plans and regular disruption.", "Archetypal win conditions that can turn a strong board into a win in a turn or two.", "Around seven turns of setup before losing."],
+     "limits": {"gc": "0–3", "fast": "None", "turns": "0–1 intentional", "combos": "None", "mld": "None"}},
+    {"n": 4, "name": "High-Power", "turns": "~5 turns",
+     "expect": ["Explosive, powerful gameplay full of potent threats, incisive disruption and protection.", "Abrupt win conditions that can win from little to no prior board position.", "Around five turns of setup before losing."],
+     "limits": {"gc": "0–6", "fast": "Up to 3", "turns": "Allowed", "combos": "Allowed", "mld": "None"}},
+    {"n": 5, "name": "Unlimited", "turns": "Any turn",
+     "expect": ["Fast, intricate gameplay with thin margins for error. Players prioritize victory over all else.", "Turbo-charged decks designed to perform under any circumstances.", "Games could end on any turn. Includes cEDH, but not all Bracket 5 play is cEDH."],
+     "limits": {"gc": "No limit", "fast": "No limit", "turns": "Allowed", "combos": "Allowed", "mld": "Allowed"}}
+  ],
+  "definitions": [
+    {"t": "Two-card combos", "d": "Two cards that together create a loop, lock or win. Barred in Brackets 1–3 when the deck is built for them. A combo you stumble into through an opponent's cards, or one you didn't know was in your deck, isn't barred, though Wizards suggests not winning with an accidental one in Brackets 1–3 and taking it out afterward."},
+    {"t": "Extra turns", "d": "The test is: do you intend to take more than one additional turn? One Time Warp is fine. Two of them, or one in a deck with lots of ways to recur instants and sorceries, is not. A simple rule of thumb: no more than one extra-turn card per deck in Brackets 1–3."},
+    {"t": "Mass land denial", "d": "Cards that regularly destroy, exile or bounce other lands, keep lands tapped, or change what mana is produced by four or more lands per player without replacing them. Examples: Armageddon, Ruination, Sunder, Winter Orb, Blood Moon. Not expected in Brackets 1–4."},
+    {"t": "Permanent Fast Mana", "d": "The Game Changer category of permanents that speed up your mana. None in Bracket 3, up to three in Bracket 4. Sol Ring is not a Game Changer and does not count as Permanent Fast Mana."},
+    {"t": "Not a perfect sorter", "d": "Wizards stresses that brackets describe expectations, not a checklist. A deck can meet Bracket 2 limits and play like Bracket 4. Pick the bracket you want to play in, then build toward its philosophy, and talk to the table about exceptions."}
+  ],
+  "gameChangers": {
+    "about": "Cards that can dramatically warp Commander games: running away with resources, blocking people from playing, efficiently tutoring, or shifting games in ways many players dislike.",
+    "categories": [
+      {"id": "disruption", "name": "Disruption", "d": "Make it hard to interact with you, or hard for others to play their game.",
+       "cards": ["Drannith Magistrate", "Farewell", "Humility", "Teferi's Protection", "Cyclonic Rift", "Fierce Guardianship", "Force of Will", "Narset, Parter of Veils", "Braids, Cabal Minion", "Opposition Agent", "Orcish Bowmasters", "Tergrid, God of Fright", "Aura Shards", "Grand Arbiter Augustin IV", "Notion Thief", "Glacial Chasm", "The Tabernacle at Pendrell Vale"]},
+      {"id": "tutors", "name": "Tutors", "d": "Search your library for one or more cards and increase consistency.",
+       "cards": ["Enlightened Tutor", "Gifts Ungiven", "Intuition", "Mystical Tutor", "Demonic Consultation", "Demonic Tutor", "Entomb", "Imperial Seal", "Tainted Pact", "Vampiric Tutor", "Gamble", "Crop Rotation", "Natural Order", "Survival of the Fittest", "Worldly Tutor"]},
+      {"id": "resource", "name": "Resource Advantage", "d": "A huge resource advantage, right away or snowballing over time.",
+       "cards": ["Smothering Tithe", "Mana Drain", "Rhystic Study", "Bolas's Citadel", "Griselbrand", "Necropotence", "Jeska's Will", "Seedborn Muse", "Sylvan Primordial", "Field of the Dead", "The One Ring"]},
+      {"id": "fast", "name": "Permanent Fast Mana", "d": "Permanents that speed up how much mana you have. None allowed in Bracket 3, up to three in Bracket 4.",
+       "cards": ["Serra's Sanctum", "Gaea's Cradle", "Ancient Tomb", "Chrome Mox", "Gemstone Caverns", "Grim Monolith", "Lion's Eye Diamond", "Mana Vault", "Mishra's Workshop", "Mox Amber", "Mox Diamond", "Mox Opal"]},
+      {"id": "combo", "name": "Combo Pieces", "d": "Cards whose main job is being part of a combo, often ending the game. Wizards notes Tainted Pact is also a combo piece.",
+       "cards": ["Displacer Kitten", "Thassa's Oracle", "Ad Nauseam", "Underworld Breach"]}
+    ],
+    "changes": {
+      "date": "2026-12-14",
+      "added": ["Griselbrand", "Sylvan Primordial", "Entomb", "Demonic Consultation", "Tainted Pact", "Displacer Kitten", "Mana Drain", "Mox Opal", "Mox Amber", "Gemstone Caverns"],
+      "removed": ["Biorhythm", "Coalition Victory", "Consecrated Sphinx", "Panoptic Mirror"]
+    }
+  },
+  "legalityOverrides": {"Griselbrand": "legal", "Sylvan Primordial": "legal"},
+  "legalityOverridesBefore": "2026-12-16"
+}

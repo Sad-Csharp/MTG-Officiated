@@ -1,0 +1,15 @@
+{
+  "name": "The Phylactory",
+  "short_name": "Phylactory",
+  "description": "Magic: The Gathering rules, keywords, card rulings, the stack and Commander brackets.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121116",
+  "theme_color": "#1a1820",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
