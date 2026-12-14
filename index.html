@@ -53,7 +53,7 @@ header h1{font-size:26px;letter-spacing:.5px;color:var(--W);white-space:nowrap}
 </style>
 <header>
   <div class="wrap">
-    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.6.0</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
+    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.6.1</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
     <div class="sbox" id="sbox"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Search rules, keywords, cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
     <span id="status" role="status">Loading rules…</span>
   </div>
@@ -72,8 +72,8 @@ a.row{color:inherit;text-decoration:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .tile{display:flex;flex-direction:column;gap:2px;text-align:left;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 .tile:hover{border-color:var(--vc)}
-.tile b{font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:baseline}.tile b small{font:700 11px Inter,sans-serif;color:var(--vc)}
-.tile span{font-size:13px;line-height:1.35;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile b{font-size:15px;display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:6px;align-items:baseline;overflow-wrap:anywhere}.tile b small{font:700 11px Inter,sans-serif;color:var(--vc)}
+.tile span{font-size:13px;line-height:1.4;color:var(--mute)}
 .more{display:block;margin:10px 0 0 auto;min-height:44px;border:0;background:none;color:var(--vc);font-weight:600}
 .acc{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:8px 0;overflow:hidden}
 .acc summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;cursor:pointer;list-style:none}
@@ -122,6 +122,8 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.6.1</b> · Dec 14, 2026</p>
+        <p><b>Fixed</b>: keyword tile summaries no longer spill out of their boxes · the Keywords label fits the tab bar on small phones · stack example tabs wrap instead of running off the screen.</p>
         <p><b>v0.6.0</b> · Dec 14, 2026</p>
         <p><b>Added</b>: Deck check finds two-card combos (Commander Spellbook's list, refreshed weekly), shows what each does, and counts them toward the bracket.</p>
         <p><b>Fixed</b>: page titles sat right against the five-color bar; every tab now has proper space below it.</p>
@@ -246,7 +248,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .loop b{display:block}
 .lab{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:var(--card);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03),0 8px 24px rgba(0,0,0,.3)}
 .lab h3{font-size:19px;margin-bottom:4px}
-.ex-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.ex-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .ex-tabs button{flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
 .ex-tabs button[aria-pressed=true]{background:var(--vc);color:var(--vci);border-color:transparent}
 .pile{display:flex;flex-direction:column;gap:6px;min-height:64px;margin:10px 0;padding:10px;border-radius:12px;background:#1e140c;box-shadow:inset 0 2px 10px rgba(0,0,0,.6)}
@@ -457,6 +459,7 @@ nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;st
 nav a{--c:var(--W)}nav a[href="#keywords"]{--c:var(--U)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#stack"]{--c:var(--R)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#ask"]{--c:var(--M)}
 nav a svg{color:color-mix(in srgb,var(--c) 70%,var(--mute))}
 nav a[aria-current=page]{color:var(--c)}nav a[aria-current=page] svg{color:var(--c);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
+@media (max-width:359px){nav a{font-size:11px;letter-spacing:-.2px}}
 nav a[aria-current=page]::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--c);margin-top:2px}
 </style>
 <nav aria-label="Sections"><div class="wrap">
