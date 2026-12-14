@@ -146,7 +146,7 @@ with gzip.open(RAW / "oracle.jsonl.gz", "rt", encoding="utf-8") as f:
         if EXTRA.search(alltext) and re.search(r"take|takes|gets", alltext, re.I): flags |= 16
         if MLD.search(alltext): flags |= 32
         sh = shard_of(oid)
-        rec = {"n": name, "f": fs, "ci": "".join(cd.get("color_identity", [])), "lg": legal,
+        rec = {"id": oid, "n": name, "f": fs, "ci": "".join(cd.get("color_identity", [])), "lg": legal,
                "kw": cd.get("keywords", []), "u": cd.get("scryfall_uri", "").split("?")[0],
                "r": sorted(rul.get(oid, []), key=lambda x: x[0])}
         if gc: rec["gc"] = True

@@ -2,6 +2,12 @@
 
 All notable changes to The Phylactory are listed here. Versions follow semantic versioning.
 
+## v0.4.0 · 2026-12-14
+### Added
+- All art versions on every card: browse each unique artwork from Scryfall with its set, year and artist, and tap one to show it. Viewed art versions stay available offline.
+### Changed
+- Warm brown background so the five colors stand out.
+
 ## v0.3.1 · 2026-12-14
 ### Changed
 - Removed the extra space between the title and the ™ mark.

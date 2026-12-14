@@ -1,10 +1,10 @@
 // The Phylactory service worker: offline app shell, cached card data and card images.
 // Bump VERSION with every release; old caches are deleted on activate so nothing is left behind.
-const VERSION = 'v0.3.1';
+const VERSION = 'v0.4.0';
 const SHELL = `phylactory-shell-${VERSION}`;
 const DATA = 'phylactory-data';
 const ART = 'phylactory-art';
-const ART_MAX = 400;
+const ART_MAX = 800;
 const PRECACHE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'data/brackets.json', 'data/rules.json', 'data/cards.json'];
 
@@ -52,6 +52,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname === 'cards.scryfall.io') { e.respondWith(cacheFirst(req, ART)); return; }
+  if (url.hostname === 'api.scryfall.com') { e.respondWith(networkFirst(req, DATA)); return; }
   if (url.origin !== location.origin) return;
   if (url.pathname.includes('/data/c/')) { e.respondWith(networkFirst(req, DATA)); return; }
   e.respondWith(networkFirst(req, SHELL));
