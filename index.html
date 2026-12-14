@@ -41,7 +41,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px
 header .top{display:flex;align-items:center;gap:10px}
 header .top{flex-wrap:wrap;row-gap:8px}
 header h1{font-size:26px;letter-spacing:.5px;color:var(--W);white-space:nowrap}
-.tm{font:600 .45em Inter,sans-serif;vertical-align:1.1em;margin-left:6px}
+.tm{font:600 .45em Inter,sans-serif;vertical-align:1.1em;margin-left:2px}
 @media (max-width:520px){header .pips{order:3;flex-basis:100%;margin-left:0}}
 .ver{font:600 12px Inter,sans-serif;background:var(--card2);border:1px solid var(--line);padding:2px 8px;border-radius:999px;color:var(--mute)}
 #status{display:block;font-size:13px;color:var(--mute);margin-top:6px}#status:empty{display:none}
@@ -53,7 +53,7 @@ header h1{font-size:26px;letter-spacing:.5px;color:var(--W);white-space:nowrap}
 </style>
 <header>
   <div class="wrap">
-    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.3.0</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
+    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.3.1</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
     <div class="sbox" id="sbox"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Search rules, keywords, cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
     <span id="status" role="status">Loading rules…</span>
   </div>
@@ -122,6 +122,8 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.3.1</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: removed the extra space between the title and the ™ mark.</p>
         <p><b>v0.3.0</b> · Dec 14, 2026</p>
         <p><b>Added</b>: real card images from Scryfall on the GitHub Pages version · add to home screen as an app, with its own icon · works offline after the first visit, keeping recently viewed card images · weekly automatic refresh of the rules and card data.</p>
         <p><b>v0.2.3</b> · Dec 14, 2026</p>

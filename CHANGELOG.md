@@ -2,6 +2,10 @@
 
 All notable changes to The Phylactory are listed here. Versions follow semantic versioning.
 
+## v0.3.1 · 2026-12-14
+### Changed
+- Removed the extra space between the title and the ™ mark.
+
 ## v0.3.0 · 2026-12-14
 ### Added
 - Real card images from Scryfall when hosted on GitHub Pages.
