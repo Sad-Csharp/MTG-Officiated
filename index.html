@@ -53,14 +53,14 @@ header h1{font-size:26px;letter-spacing:.5px;color:var(--W);white-space:nowrap}
 </style>
 <header>
   <div class="wrap">
-    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.5.1</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
+    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.6.0</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
     <div class="sbox" id="sbox"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Search rules, keywords, cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
     <span id="status" role="status">Loading rules…</span>
   </div>
 </header>
 
 <style>
-main{padding:26px 0 24px}
+main.wrap{padding:34px 16px 24px}
 .view{display:none}.view.on{display:block}
 .sec{margin:24px 0 8px;font:700 14px Cinzel,serif;letter-spacing:.3px;color:var(--vc);display:flex;align-items:center;gap:8px}
 .sec::before{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--vc);flex:none}
@@ -122,6 +122,9 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.6.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: Deck check finds two-card combos (Commander Spellbook's list, refreshed weekly), shows what each does, and counts them toward the bracket.</p>
+        <p><b>Fixed</b>: page titles sat right against the five-color bar; every tab now has proper space below it.</p>
         <p><b>v0.5.1</b> · Dec 14, 2026</p>
         <p><b>Changed</b>: the Ask tab shows the AI download speed.</p>
         <p><b>v0.5.0</b> · Dec 14, 2026</p>
@@ -210,7 +213,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   <div class="gcards" id="gcrem"></div>
 <div id="deckcheck">
   <p class="sec">Deck check</p>
-  <p class="small mute">Paste a decklist. It counts Game Changers and Permanent Fast Mana, flags banned cards, extra-turn cards and possible mass land denial, then shows the lowest bracket the card limits allow. It can't spot two-card combos or judge intent.</p>
+  <p class="small mute">Paste a decklist. It counts Game Changers and Permanent Fast Mana, flags banned cards, extra-turn cards and possible mass land denial, then shows the lowest bracket the card limits allow. It also finds two-card combos, using Commander Spellbook's combo list. It can't judge intent.</p>
   <div id="deck">
     <textarea id="dl" aria-label="Decklist" spellcheck="false" placeholder="1 Tymna the Weaver&#10;1 Kraum, Ludevic's Opus&#10;1 Sol Ring&#10;…"></textarea>
     <div class="btns"><button class="btn pri" id="dgo">Check deck</button><button class="btn" id="dclr">Clear</button></div>
@@ -231,6 +234,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
 .stat{background:var(--card);border-radius:12px;padding:10px 12px}
 .stat b{display:block;font-size:26px;line-height:1.1}
+.combo{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;margin:8px 0}.combo p{margin:6px 0 0}.combo .plus{align-self:center;color:var(--mute);font-weight:700}
 </style>
 
 
@@ -806,18 +810,25 @@ function lookup(name){
   const n = norm(name);
   return CIdx.get(n) || CIdx.get(n.replace(/\s*\/\/?\s*/g, ' // ')) || CIdx.get(n.split(/\s*\/\/?\s*/)[0]);
 }
-function checkDeck(){
+let COMBOS = null;
+async function loadCombos(){
+  if (COMBOS) return COMBOS;
+  try { const r = await fetch('data/combos.json'); if (r.ok) COMBOS = await r.json(); } catch (e) {}
+  return COMBOS;
+}
+async function checkDeck(){
   const txt = $('#dl').value; store.set('mtgr.deck', txt);
   const out = $('#dout');
   if (!C) { out.innerHTML = '<p class="empty">Card data is still loading. Try again in a moment.</p>'; return; }
   const lines = parseDeck(txt);
   if (!lines.length) { out.innerHTML = ''; return; }
   const g = {gc: [], fast: [], ban: [], nl: [], extra: [], mld: [], unk: []}; let count = 0;
-  const cats = {};
+  const cats = {}, inDeck = new Set();
   for (const [q, n] of lines) {
     count += q; const e = lookup(n);
     if (!e) { g.unk.push(n); continue; }
     const f = e[2], nm = e[0];
+    inDeck.add(norm(nm)); inDeck.add(norm(nm.split(' // ')[0]));
     if (f & 1) { g.gc.push(nm); for (const c of (gcCat.get(nm) || gcCat.get(nm.split(' // ')[0]) || [])) (cats[c.name] = cats[c.name] || []).push(nm); }
     if (f & 8) g.fast.push(nm);
     if (f & 2) g.ban.push(nm);
@@ -825,17 +836,20 @@ function checkDeck(){
     if (f & 16) g.extra.push(nm);
     if (f & 32) g.mld.push(nm);
   }
+  const cdata = await loadCombos();
+  const combos = cdata ? cdata.combos.filter(c => (inDeck.has(norm(c[0])) || inDeck.has(norm(c[0].split(' // ')[0]))) && (inDeck.has(norm(c[1])) || inDeck.has(norm(c[1].split(' // ')[0])))) : null;
   let br = 1; const why = [];
   if (g.gc.length > 6 || g.fast.length > 3) { br = 5; why.push(g.gc.length > 6 ? `${g.gc.length} Game Changers is over Bracket 4's six` : `${g.fast.length} fast-mana Game Changers is over Bracket 4's three`); }
   else if (g.gc.length > 3 || g.fast.length) { br = 4; why.push(g.fast.length ? `Permanent Fast Mana Game Changers aren't allowed in Bracket 3` : `${g.gc.length} Game Changers is over Bracket 3's three`); }
   else if (g.gc.length) { br = 3; why.push(`${g.gc.length} Game Changer${g.gc.length > 1 ? 's' : ''} rules out Brackets 1–2`); }
   if (g.extra.length > 1 && br < 4) { br = 4; why.push('more than one extra-turn card usually means intending multiple extra turns'); }
+  if (combos && combos.length && br < 4) { br = 4; why.push(`${combos.length} two-card combo${combos.length > 1 ? 's' : ''}, which Brackets 1–3 don't allow`); }
   if (g.mld.length && br < 5) { why.push('if the flagged land cards really are mass land denial, only Bracket 5 allows them'); }
   const label = br === 1 ? '1–2' : String(br);
   const list = (t, arr, note) => arr.length ? `<p class="sec">${t} · ${arr.length}</p>${note ? `<p class="small mute">${note}</p>` : ''}<div class="gcards">${arr.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
-  out.innerHTML = `<div class="verdict"><span class="small">Lowest bracket by card limits</span><b>${label}</b><span class="small">${why.length ? esc(why.join('; ')) + '.' : 'No Game Changers, extra-turn stacks or land denial found. Choose 1 or 2 by how the deck plays.'}${g.ban.length ? ' Not Commander-legal: it has banned cards.' : ''}</span></div>
-    <div class="stats"><div class="stat"><b>${count}</b>cards read</div><div class="stat"><b>${g.gc.length}</b>Game Changers</div><div class="stat"><b>${g.fast.length}</b>fast-mana GCs</div><div class="stat"><b>${g.ban.length}</b>banned</div></div>
-    <p class="small mute">Two-card combos aren't checked. If the deck is built around one, it needs Bracket 4 or higher.</p>
+  out.innerHTML = `<div class="verdict"><span class="small">Lowest bracket by card limits</span><b>${label}</b><span class="small">${why.length ? esc(why.join('; ')) + '.' : 'No Game Changers, two-card combos, extra-turn stacks or land denial found. Choose 1 or 2 by how the deck plays.'}${g.ban.length ? ' Not Commander-legal: it has banned cards.' : ''}</span></div>
+    <div class="stats"><div class="stat"><b>${count}</b>cards read</div><div class="stat"><b>${g.gc.length}</b>Game Changers</div><div class="stat"><b>${g.fast.length}</b>fast-mana GCs</div><div class="stat"><b>${combos ? combos.length : '–'}</b>two-card combos</div><div class="stat"><b>${g.ban.length}</b>banned</div></div>
+    ${combos ? (combos.length ? `<p class="sec">Two-card combos · ${combos.length}</p><p class="small mute">From Commander Spellbook (${esc(cdata.updated)}). Each needs only these two cards to loop, lock or win.</p><div class="combos">${combos.map(c => `<div class="combo"><div class="gcards"><button data-card="${esc(c[0])}">${esc(c[0])}</button><span class="plus">+</span><button data-card="${esc(c[1])}">${esc(c[1])}</button></div><p class="small">${esc(c[2])}${c[5] ? ' · one card must be your commander' : ''} · <a href="https://commanderspellbook.com/combo/${encodeURIComponent(c[3])}/" target="_blank" rel="noopener">How it works ↗</a></p></div>`).join('')}</div>` : '') : '<p class="small mute">The combo list could not be loaded, so two-card combos were not checked.</p>'}
     ${Object.keys(cats).map(k => list('Game Changers: ' + k, cats[k])).join('')}
     ${list('Banned in Commander', g.ban)}${list('Not legal in Commander', g.nl, 'Not legal in the format, for example un-cards or other non-Commander cards.')}
     ${list('Mentions extra turns', g.extra, 'Check these yourself. Brackets 1–3 expect no more than one intentional extra turn.')}
@@ -1144,6 +1158,7 @@ $('#dl').value = store.get('mtgr.deck') || '';
     const cj = await load('data/cards.json', 'Loading cards');
     C = cj.cards.map(c => [c[0], c[1], c[2], norm(c[0])]);
     for (const c of C) { CIdx.set(c[3], c); const front = c[3].split(' // ')[0]; if (front !== c[3] && !CIdx.has(front)) CIdx.set(front, c); }
+    $('#about').insertAdjacentHTML('beforeend', `<li><a class="row" href="https://commanderspellbook.com" target="_blank" rel="noopener"><span class="t">Two-card combos<small>From Commander Spellbook, refreshed weekly</small></span></a></li>`);
     $('#about').insertAdjacentHTML('beforeend', `<li><a class="row" href="https://scryfall.com/docs/api/bulk-data" target="_blank" rel="noopener"><span class="t">Cards and rulings<small>Oracle text and rulings via Scryfall · ${C.length.toLocaleString()} cards · ${fmtDate(cj.updated)}</small></span></a></li>`);
     setStatus(''); runSearch();
   } catch (err) { setStatus('Load failed'); $('#results').innerHTML = `<p class="empty">Couldn't load data: ${esc(err.message)}</p>`; }

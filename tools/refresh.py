@@ -1,7 +1,7 @@
 """Download the latest official data and rebuild data/ for The Phylactory.
 
-Sources: the Comprehensive Rules text from magic.wizards.com/en/rules, and Scryfall's
-Oracle Cards and Rulings bulk files. Run: python tools/refresh.py
+Sources: the Comprehensive Rules text from magic.wizards.com/en/rules, Scryfall's
+Oracle Cards and Rulings bulk files, and Commander Spellbook's combo export. Run: python tools/refresh.py
 """
 import gzip, json, pathlib, re, subprocess, sys, urllib.parse, urllib.request
 
@@ -14,6 +14,12 @@ HEADERS = {"User-Agent": "ThePhylactory/0.3 (+https://github.com/Sad-Csharp/The-
 def get(url: str) -> bytes:
     with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=300) as r:
         return r.read()
+
+
+def download_to(url: str, dest: pathlib.Path) -> None:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=600) as r, open(dest, "wb") as f:
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
 
 
 def main() -> None:
@@ -36,6 +42,13 @@ def main() -> None:
     updated = bulk["oracle_cards"]["updated_at"][:10]
 
     subprocess.run([sys.executable, str(ROOT / "tools" / "build.py"), str(RAW), str(ROOT / "data"), updated], check=True)
+
+    # Two-card combos for the deck check, from Commander Spellbook's daily export.
+    try:
+        download_to("https://json.commanderspellbook.com/variants.json", RAW / "variants.json")
+        subprocess.run([sys.executable, str(ROOT / "tools" / "combos.py"), str(RAW / "variants.json"), str(ROOT / "data" / "combos.json")], check=True)
+    except Exception as e:  # keep last week's combo list rather than failing the whole refresh
+        print(f"::warning::Could not refresh two-card combos from Commander Spellbook: {e}")
 
     # Warn when Scryfall's Game Changer flags no longer match data/brackets.json (the official list there is hand-kept).
     ours = {n for c in json.loads((ROOT / "data" / "brackets.json").read_text())["gameChangers"]["categories"] for n in c["cards"]}

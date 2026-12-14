@@ -5,6 +5,7 @@ A phone-first Magic: The Gathering rules companion: the Comprehensive Rules, eve
 ## Data sources
 - **Comprehensive Rules**: the official text from [magic.wizards.com/en/rules](https://magic.wizards.com/en/rules).
 - **Cards, Oracle text, rulings and images**: [Scryfall](https://scryfall.com/docs/api) bulk data and image CDN. Not produced by or endorsed by Scryfall.
+- **Two-card combos** (deck check): [Commander Spellbook](https://commanderspellbook.com)'s combo export, via `tools/combos.py`.
 - **Commander brackets and Game Changers**: Wizards of the Coast announcements, kept by hand in `data/brackets.json`.
 
 The deploy workflow refreshes the rules and card data every Monday. When Wizards updates the brackets or the Game Changer list, update `data/brackets.json`.

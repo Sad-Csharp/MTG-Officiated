@@ -2,6 +2,12 @@
 
 All notable changes to The Phylactory are listed here. Versions follow semantic versioning.
 
+## v0.6.0 · 2026-12-14
+### Added
+- Deck check finds two-card combos (Commander Spellbook's list, refreshed weekly), shows what each does with a link to how it works, and counts them toward the bracket.
+### Fixed
+- Page titles sat right against the five-color bar; every tab now has proper space below it.
+
 ## v0.5.1 · 2026-12-14
 ### Changed
 - The Ask tab shows the AI download speed.

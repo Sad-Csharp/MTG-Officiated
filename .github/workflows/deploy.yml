@@ -33,7 +33,9 @@ jobs:
 
       - name: Refresh rules and card data
         if: github.event_name != 'push'
-        run: python tools/refresh.py
+        run: |
+          pip install ijson
+          python tools/refresh.py
 
       - name: Commit refreshed data
         if: github.event_name != 'push'
