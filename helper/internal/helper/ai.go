@@ -57,17 +57,20 @@ type AI struct {
 	ServerExe string
 	ModelPath string
 
-	mu       sync.Mutex
-	state    string // missing, downloading, ready, loading, running, error
-	errMsg   string
-	progDone int64
-	progAll  int64
-	progWhat string
-	proc     *exec.Cmd
-	port     int
-	last     time.Time
-	gpu      bool
-	ask      sync.Mutex // one question at a time
+	mu         sync.Mutex
+	state      string // missing, downloading, ready, loading, running, error
+	errMsg     string
+	progDone   int64
+	progAll    int64
+	progWhat   string
+	speed      float64 // bytes per second
+	speedAt    time.Time
+	speedBytes int64
+	proc       *exec.Cmd
+	port       int
+	last       time.Time
+	gpu        bool
+	ask        sync.Mutex // one question at a time
 }
 
 func (a *AI) logf(f string, v ...any) {
@@ -130,7 +133,7 @@ func (a *AI) Status() map[string]any {
 		out["error"] = a.errMsg
 	}
 	if a.state == "downloading" {
-		out["progress"] = map[string]any{"done": a.progDone, "total": a.progAll, "what": a.progWhat}
+		out["progress"] = map[string]any{"done": a.progDone, "total": a.progAll, "what": a.progWhat, "speed": int64(a.speed)}
 	}
 	return out
 }
@@ -187,8 +190,220 @@ func (a *AI) install() error {
 	return nil
 }
 
-// get downloads one file (resuming a partial download) and checks its checksum.
+// Downloads are split into parts fetched over several connections at once: one connection to a download server is
+// usually capped far below a fast home connection. Finished parts are remembered in <file>.part.done, so an
+// interrupted download (or an update of the helper) continues where it stopped.
+var (
+	partSize int64 = 32 << 20
+	conns          = 8
+)
+
+// get downloads one file and checks its checksum.
 func (a *AI) get(d download, dest, what string) error {
+	size, ok := probeRanges(d.URL)
+	if !ok || size <= 0 || (d.Size > 0 && size != d.Size) {
+		return a.getSingle(d, dest, what)
+	}
+	part, doneFile := dest+".part", dest+".part.done"
+	n := int((size + partSize - 1) / partSize)
+	done := make([]bool, n)
+	if b, err := os.ReadFile(doneFile); err == nil && len(b) == n {
+		for i := range done {
+			done[i] = b[i] == '1'
+		}
+	} else if st, err := os.Stat(part); err == nil {
+		// A partial file from a one-connection download: everything before its end is already there.
+		for i := range done {
+			done[i] = int64(i+1)*partSize <= st.Size()
+		}
+	}
+	f, err := os.OpenFile(part, os.O_CREATE|os.O_RDWR, 0o644)
+	if err != nil {
+		return err
+	}
+	if err := f.Truncate(size); err != nil {
+		f.Close()
+		return fmt.Errorf("could not make room for %s: %v", what, err)
+	}
+	var have int64
+	for i, ok := range done {
+		if ok {
+			have += partLen(i, size)
+		}
+	}
+	a.mu.Lock()
+	a.progWhat, a.progDone, a.progAll = what, have, size
+	a.speedAt, a.speedBytes, a.speed = time.Now(), have, 0
+	a.mu.Unlock()
+
+	var mu sync.Mutex
+	saveDone := func() {
+		b := make([]byte, n)
+		for i, ok := range done {
+			b[i] = '0'
+			if ok {
+				b[i] = '1'
+			}
+		}
+		os.WriteFile(doneFile, b, 0o644)
+	}
+	jobs := make(chan int)
+	var firstErr error
+	var wg sync.WaitGroup
+	for w := 0; w < conns; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range jobs {
+				var err error
+				for try := 0; try < 4; try++ {
+					if err = a.fetchPart(d.URL, f, int64(i)*partSize, partLen(i, size)); err == nil {
+						break
+					}
+					time.Sleep(time.Duration(try+1) * 2 * time.Second)
+				}
+				mu.Lock()
+				if err != nil && firstErr == nil {
+					firstErr = err
+				}
+				if err == nil {
+					done[i] = true
+					saveDone()
+				}
+				mu.Unlock()
+			}
+		}()
+	}
+	for i := 0; i < n; i++ {
+		mu.Lock()
+		stop := firstErr != nil
+		mu.Unlock()
+		if stop {
+			break
+		}
+		if !done[i] {
+			jobs <- i
+		}
+	}
+	close(jobs)
+	wg.Wait()
+	f.Sync()
+	f.Close()
+	if firstErr != nil {
+		return fmt.Errorf("the download of %s was interrupted (%v); try again and it continues where it stopped", what, firstErr)
+	}
+	a.mu.Lock()
+	a.progWhat = "checking " + what
+	a.mu.Unlock()
+	sum, err := fileSHA(part)
+	if err != nil {
+		return err
+	}
+	if sum != d.SHA {
+		os.Remove(part)
+		os.Remove(doneFile)
+		return fmt.Errorf("%s did not match its checksum, so it was deleted; try again", what)
+	}
+	os.Remove(doneFile)
+	os.Remove(dest)
+	return os.Rename(part, dest)
+}
+
+func partLen(i int, size int64) int64 {
+	start := int64(i) * partSize
+	if start+partSize > size {
+		return size - start
+	}
+	return partSize
+}
+
+var dlClient = &http.Client{Timeout: 0, Transport: &http.Transport{Proxy: http.ProxyFromEnvironment, MaxIdleConnsPerHost: 16,
+	ResponseHeaderTimeout: time.Minute, IdleConnTimeout: 90 * time.Second}}
+
+// probeRanges asks for the first byte to learn the file size and whether the server can send parts.
+func probeRanges(url string) (int64, bool) {
+	req, _ := http.NewRequest("GET", url, nil)
+	req.Header.Set("User-Agent", "PhylactoryHelper")
+	req.Header.Set("Range", "bytes=0-0")
+	resp, err := dlClient.Do(req)
+	if err != nil {
+		return 0, false
+	}
+	defer resp.Body.Close()
+	io.Copy(io.Discard, io.LimitReader(resp.Body, 16))
+	if resp.StatusCode != http.StatusPartialContent {
+		return 0, false
+	}
+	cr := resp.Header.Get("Content-Range") // bytes 0-0/12345
+	i := strings.LastIndex(cr, "/")
+	if i < 0 {
+		return 0, false
+	}
+	size, err := strconv.ParseInt(cr[i+1:], 10, 64)
+	return size, err == nil
+}
+
+// fetchPart downloads bytes [off, off+n) into f.
+func (a *AI) fetchPart(url string, f *os.File, off, n int64) error {
+	req, _ := http.NewRequest("GET", url, nil)
+	req.Header.Set("User-Agent", "PhylactoryHelper")
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", off, off+n-1))
+	resp, err := dlClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusPartialContent {
+		return fmt.Errorf("the server answered %d", resp.StatusCode)
+	}
+	buf := make([]byte, 256<<10)
+	var got int64
+	for got < n {
+		k, rerr := resp.Body.Read(buf)
+		if k > 0 {
+			if int64(k) > n-got {
+				k = int(n - got)
+			}
+			if _, werr := f.WriteAt(buf[:k], off+got); werr != nil {
+				a.addProgress(-got)
+				return werr
+			}
+			got += int64(k)
+			a.addProgress(int64(k))
+		}
+		if rerr == io.EOF {
+			break
+		}
+		if rerr != nil {
+			a.addProgress(-got)
+			return rerr
+		}
+	}
+	if got != n {
+		a.addProgress(-got)
+		return fmt.Errorf("a part ended early (%d of %d bytes)", got, n)
+	}
+	return nil
+}
+
+// addProgress counts downloaded bytes and keeps a smoothed speed for the status.
+func (a *AI) addProgress(n int64) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.progDone += n
+	if dt := time.Since(a.speedAt); dt >= 2*time.Second {
+		inst := float64(a.progDone-a.speedBytes) / dt.Seconds()
+		if a.speed == 0 {
+			a.speed = inst
+		} else {
+			a.speed = 0.6*a.speed + 0.4*inst
+		}
+		a.speedAt, a.speedBytes = time.Now(), a.progDone
+	}
+}
+
+// getSingle downloads over one connection (used when the server cannot send parts), resuming a partial file.
+func (a *AI) getSingle(d download, dest, what string) error {
 	part := dest + ".part"
 	var have int64
 	if st, err := os.Stat(part); err == nil {
@@ -213,7 +428,7 @@ func (a *AI) get(d download, dest, what string) error {
 	case http.StatusRequestedRangeNotSatisfiable:
 		have = 0
 		os.Remove(part)
-		return a.get(d, dest, what)
+		return a.getSingle(d, dest, what)
 	default:
 		return fmt.Errorf("could not download %s (the server answered %d)", what, resp.StatusCode)
 	}
@@ -227,6 +442,7 @@ func (a *AI) get(d download, dest, what string) error {
 	}
 	a.mu.Lock()
 	a.progWhat, a.progDone, a.progAll = what, have, total
+	a.speedAt, a.speedBytes, a.speed = time.Now(), have, 0
 	a.mu.Unlock()
 	buf := make([]byte, 1<<20)
 	for {
@@ -236,9 +452,7 @@ func (a *AI) get(d download, dest, what string) error {
 				f.Close()
 				return fmt.Errorf("could not save %s: %v", what, werr)
 			}
-			a.mu.Lock()
-			a.progDone += int64(n)
-			a.mu.Unlock()
+			a.addProgress(int64(n))
 		}
 		if rerr == io.EOF {
 			break

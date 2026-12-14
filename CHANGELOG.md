@@ -2,6 +2,10 @@
 
 All notable changes to The Phylactory are listed here. Versions follow semantic versioning.
 
+## v0.5.1 · 2026-12-14
+### Changed
+- The Ask tab shows the AI download speed.
+
 ## v0.5.0 · 2026-12-14
 ### Added
 - Ask tab: rules questions answered by your own AI on your PC (Phylactory Helper), citing rule numbers you can tap.

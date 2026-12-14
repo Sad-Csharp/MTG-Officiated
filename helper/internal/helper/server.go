@@ -92,6 +92,9 @@ func (s *Server) Logf(format string, a ...any) {
 
 // Idle is how long since anyone asked a question (the updater waits for a quiet moment).
 func (s *Server) Idle() time.Duration {
+	if s.AI != nil && s.AI.Status()["state"] == "downloading" {
+		return 0 // an update would interrupt the AI download
+	}
 	s.logMu.Lock()
 	defer s.logMu.Unlock()
 	if s.lastUse.IsZero() {

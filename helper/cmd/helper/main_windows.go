@@ -133,7 +133,8 @@ func aiLine() string {
 			done, _ := p["done"].(int64)
 			all, _ := p["total"].(int64)
 			if all > 0 {
-				return fmt.Sprintf("AI: downloading %v (%d%%)", p["what"], done*100/all)
+				sp, _ := p["speed"].(int64)
+				return fmt.Sprintf("AI: downloading %v (%d%%, %.0f MB/s)", p["what"], done*100/all, float64(sp)/1e6)
 			}
 		}
 		return "AI: downloading"

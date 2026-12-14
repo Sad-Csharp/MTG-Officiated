@@ -53,7 +53,7 @@ header h1{font-size:26px;letter-spacing:.5px;color:var(--W);white-space:nowrap}
 </style>
 <header>
   <div class="wrap">
-    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.5.0</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
+    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.5.1</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
     <div class="sbox" id="sbox"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Search rules, keywords, cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
     <span id="status" role="status">Loading rules…</span>
   </div>
@@ -122,6 +122,8 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.5.1</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: the Ask tab shows the AI download speed.</p>
         <p><b>v0.5.0</b> · Dec 14, 2026</p>
         <p><b>Added</b>: Ask tab: rules questions answered by your own AI on your PC (Phylactory Helper), citing rule numbers you can tap · Ask about this card, from any card · Ask about this stack, from the stack tracker.</p>
         <p><b>Changed</b>: Deck check moved into the Brackets tab; the Deck tab is now Ask.</p>
@@ -942,7 +944,7 @@ async function askCheck(){
       const p = ai.progress || {}, pct = p.total ? Math.floor(p.done * 100 / p.total) : 0;
       dl.hidden = false; bar.hidden = false; $('#askdlgo').hidden = true;
       bar.firstElementChild.style.width = pct + '%';
-      $('#askdltext').textContent = `Downloading ${p.what || ''}: ${(p.done / 1e9).toFixed(2)} of ${(p.total / 1e9).toFixed(2)} GB (${pct}%). You can leave this page; it keeps going on your PC.`;
+      $('#askdltext').textContent = `Downloading ${p.what || ''}: ${(p.done / 1e9).toFixed(2)} of ${(p.total / 1e9).toFixed(2)} GB (${pct}%)${p.speed ? ` at ${Math.round(p.speed / 1e6)} MB/s` : ''}. You can leave this page; it keeps going on your PC.`;
       ASK.poll = setTimeout(askCheck, 3000);
     } else dl.hidden = true;
   } catch (e) {

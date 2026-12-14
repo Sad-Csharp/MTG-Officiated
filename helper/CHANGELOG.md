@@ -2,6 +2,14 @@
 
 The helper is the local AI for The Phylactory's Ask tab. It runs on your Windows PC and is versioned on its own.
 
+## v0.1.1 · 2026-12-14
+### Fixed
+- The AI download was slow: it used one connection, which download servers cap well below a fast home connection. It now downloads in parts over 8 connections at once (about 6 times faster in testing).
+### Changed
+- A download already in progress keeps what it has and continues where it stopped after this update.
+- Automatic updates wait until the AI download is finished.
+- The tray menu and the Ask tab show the download speed.
+
 ## v0.1.0 · 2026-12-14
 ### Added
 - Tray app that answers rules questions for The Phylactory's Ask tab, using a local AI (Google Gemma 4 12B through llama.cpp) on your graphics card.
