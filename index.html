@@ -88,7 +88,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .flab{font-size:13px;color:var(--mute)}
 .fopts{display:flex;flex-wrap:wrap;gap:6px}
 .fopts button{min-width:38px;height:36px;padding:0 10px;border-radius:999px;border:0;background:var(--card2);color:var(--mute);font:600 13px Inter,sans-serif}
-.fopts button[aria-pressed=true]{background:color-mix(in srgb,var(--vc) 35%,var(--card2));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 60%,transparent)}
+.fopts button[aria-pressed=true]{background:color-mix(in srgb,var(--vc) 50%,var(--card2));color:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--vc) 85%,#fff)}
 .fopts .fc{width:38px;padding:0;font-weight:800}.fopts .fc.W{color:#f8f3d8}.fopts .fc.U{color:#8ec5f2}.fopts .fc.B{color:#c9b4d4}.fopts .fc.R{color:#f29a86}.fopts .fc.G{color:#8fd6a3}
 .fopts .fc[aria-pressed=true].W{background:#f1e8c8;color:#2a2215}.fopts .fc[aria-pressed=true].U{background:var(--U);color:#fff}.fopts .fc[aria-pressed=true].B{background:#4a3d52;color:#fff}.fopts .fc[aria-pressed=true].R{background:var(--R);color:#fff}.fopts .fc[aria-pressed=true].G{background:var(--G);color:#fff}.fopts .fc[aria-pressed=true].C{background:#bdb3a8;color:#2a2215}
 .fpanel select.field,.fpanel input.field{height:40px}
@@ -182,13 +182,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.16.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v0.17.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.17.0</b> · Dec 15, 2026</p>
+        <p><b>Added</b>: Banned tab in Brackets: every card banned in Commander, updated weekly, with Conspiracy, ante and removed cards grouped below · <b>Changed</b>: Brackets overview is tidier: the limits table comes first, tap a row name to see what it means, and About brackets moved to a link at the bottom; the bracket names line is gone · Deck check tab is now Decks · The life counter is full screen: panels fill the whole screen and the round button in the middle opens players, Who starts?, dice, New game and Exit full screen (Settings can turn it off) · Brighter tabs: the selected tab in the tab bar, sub-tabs and switches stands out more.</p>
         <p><b>v0.16.0</b> · Dec 15, 2026</p>
         <p><b>Added</b>: card scanner (camera button in Search, Scan in the Judge): hold a card's name in the box and it opens the card or sends it to the Judge; Photo reads a picture instead · Prices on cards (this printing and the cheapest) and a Prices tab in Deck check with the deck's total · Offline mode in Settings: save every card and ruling to the phone, kept up to date weekly · Life counter: tap ⋯ on a panel to rename, recolor, track poison and commander damage; Who starts?, dice and coin.</p>
         <p><b>v0.15.0</b> · Dec 14, 2026</p>
@@ -319,6 +321,11 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .gcat{margin:18px 0 6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .gcat h3{font-size:19px}
 .gcards{display:flex;flex-wrap:wrap;gap:6px}
+#bgrid .bdef{border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;text-decoration:underline dotted color-mix(in srgb,var(--ink) 45%,transparent);text-underline-offset:3px}
+.bfoot .link{font-size:inherit}
+.subtabs[data-sub="brk"]{gap:5px}.subtabs[data-sub="brk"] button{padding:0 12px;flex:1 0 auto}
+@media (max-width:400px){.subtabs[data-sub="brk"] button{padding:0 9px;font-size:13px}}
+.bancomp{margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--card);font-size:14px;line-height:1.45}
 .gcards button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;text-align:left}
 .gcards button.new{border-color:var(--gold)}
 .gcards button.new::after{content:" new";font-size:11px;font-weight:700;color:var(--gold)}
@@ -327,22 +334,24 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 <section class="view" id="v-brackets">
   <h1 class="ttl">Brackets</h1>
   <div id="dalerts"></div>
-  <div class="subtabs" data-sub="brk" role="group" aria-label="Brackets"><button data-p="overview" aria-pressed="true">Overview</button><button data-p="gc" id="brk-gc">Game Changers</button><button data-p="deck">Deck check</button></div>
+  <div class="subtabs" data-sub="brk" role="group" aria-label="Brackets"><button data-p="overview" aria-pressed="true">Overview</button><button data-p="gc">Game Changers</button><button data-p="ban">Banned</button><button data-p="deck">Decks</button></div>
   <div data-pane="brk:overview">
+  <p class="sec" style="margin-top:4px">At a glance</p>
   <div class="scroll"><table class="grid" id="bgrid" aria-label="Bracket limits"></table></div>
-  <p class="note">Gold means limited, green means allowed. Tables can agree otherwise.</p>
+  <p class="note">Gold is limited, green is allowed. Tap a row name to see what it means.</p>
   <p class="sec">The five brackets</p>
   <div id="blist"></div>
-  <details class="acc"><summary><i>i</i><span>About brackets<small>What they're for</small></span></summary><div class="in"><p id="bover"></p></div></details>
-  <details class="acc"><summary><i>?</i><span>What the limits mean<small>Game Changers, mass land denial, extra turns, combos</small></span></summary><div class="in"><dl class="defs" id="bdefs"></dl></div></details>
-  <p class="note" id="bdate"></p>
-  <p class="note" id="bnames"></p>
+  <p class="note bfoot"><span id="bdate"></span> · <button class="link" data-bkabout>About brackets</button></p>
   </div>
   <div data-pane="brk:gc" hidden>
   <p id="gcabout" class="small" style="margin:0 4px"></p>
   <div id="gclist"></div>
   <p class="sec">Removed on Dec 14, 2026</p>
   <div class="gcards" id="gcrem"></div>
+  </div>
+  <div data-pane="brk:ban" hidden>
+  <p id="banabout" class="small" style="margin:0 4px"></p>
+  <div id="banlist"><p class="empty">Loading the banned list…</p></div>
   </div>
 <div id="deckcheck" data-pane="brk:deck" hidden>
   <div id="dsaved"></div>
@@ -560,6 +569,16 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
 .lp .face i{font:600 13px Inter,sans-serif;font-style:normal;color:rgba(255,255,255,.75);margin-top:4px}
 .lp .pm{position:absolute;top:50%;transform:translateY(-50%);font:300 40px Inter,sans-serif;color:rgba(255,255,255,.55);pointer-events:none}.lp .pm.m{left:18px}.lp .pm.p{right:18px}
 .lp.dead .face b{opacity:.45}
+/* full screen life counter: panels edge to edge, one round menu button in the middle */
+body.lcfs{overflow:hidden}
+body.lcfs #lc{position:fixed;inset:0;z-index:25;background:#0c0805;padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px);display:block}
+body.lcfs #lc .lctop,body.lcfs #lc .lctools,body.lcfs #lc .chint{display:none}
+body.lcfs .lcgrid{height:100%;gap:6px}
+.lcmenu{display:none}
+body.lcfs .lcmenu{display:grid;place-items:center;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;border:4px solid #0c0805;background:#2b2017;color:#fff;z-index:2;-webkit-tap-highlight-color:transparent}
+body.lcfs .lcgrid.n1 ~ .lcmenu{top:auto;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%)}
+.lcmenu svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.lcmenu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lcmenu-grid .btn{width:100%;justify-content:center}
 .lctools{display:flex;gap:6px;margin:0 2px 10px;overflow-x:auto;scrollbar-width:none}.lctools::-webkit-scrollbar{display:none}.lctools .cpill{flex:none}
 .lp .lpm{pointer-events:auto;border:0;background:rgba(0,0,0,.18);color:#fff;border-radius:999px;height:28px;min-width:44px;padding:0 10px;font:700 16px Inter,sans-serif;margin-bottom:4px}
 .lp .badges2{display:flex;gap:6px;margin-top:6px;min-height:22px}.lp .badges2 span{background:rgba(0,0,0,.25);color:#fff;border-radius:999px;padding:2px 9px;font:700 12px Inter,sans-serif}
@@ -581,8 +600,9 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
   <div class="seg" id="gmode" role="group" aria-label="Game mode"><button data-gm="life">Life counter</button><button data-gm="full">Full tracker</button></div>
   <div id="lc" hidden>
     <div class="lctop"><div class="fopts" id="lcn" role="group" aria-label="Players"><button data-lcn="1">1 player</button><button data-lcn="2">2</button><button data-lcn="3">3</button><button data-lcn="4">4</button></div></div>
-    <div class="lctools"><button class="cpill" id="lcfirst"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Who starts?</button><button class="cpill" id="lcdice"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg>Dice &amp; coin</button><button class="cpill" id="lcreset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>New game</button></div>
+    <div class="lctools"><button class="cpill" id="lcfirst"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Who starts?</button><button class="cpill" id="lcdice"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg>Dice &amp; coin</button><button class="cpill" id="lcreset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>New game</button><button class="cpill" id="lcfs"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
     <div class="lcgrid" id="lcgrid"></div>
+    <button class="lcmenu" id="lcmenu" aria-label="Life counter menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <p class="chint" style="text-align:center">Tap the right side to gain life, the left side to lose it, hold for 10. Tap ⋯ for poison, commander damage, name and color.</p>
   </div>
   <div class="lcpop" id="lcpop" hidden><div class="lcpop-in" id="lcpopin" role="dialog" aria-modal="true"></div></div>
@@ -781,7 +801,7 @@ button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:un
 nav{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;width:min(calc(100% - 24px),440px);background:color-mix(in srgb,var(--hdr) 96%,transparent);border:0;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:5px}
 .botfade{position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));z-index:9;pointer-events:none;background:linear-gradient(transparent,var(--bg) 62%)}
 nav .wrap{position:relative;display:flex;gap:2px;padding:0;max-width:none}
-nav .ind{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:color-mix(in srgb,var(--c,var(--W)) 18%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--c,var(--W)) 18%,transparent);transition:transform .38s cubic-bezier(.25,1,.5,1),width .38s cubic-bezier(.25,1,.5,1),background-color .35s,box-shadow .35s;pointer-events:none}
+nav .ind{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:color-mix(in srgb,var(--c,var(--W)) 34%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c,var(--W)) 40%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--c,var(--W)) 55%,transparent);transition:transform .38s cubic-bezier(.25,1,.5,1),width .38s cubic-bezier(.25,1,.5,1),background-color .35s,box-shadow .35s;pointer-events:none}
 nav a{position:relative;z-index:1;transition:color .3s}
 nav a svg{transition:transform .3s}
 nav a[aria-current=page] svg{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
@@ -795,7 +815,7 @@ nav .ind.go::after{animation:glint 5s ease-in-out .35s infinite}
 nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;border-radius:999px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;gap:2px}
 nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav a{--c:var(--W)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#ask"]{--c:var(--M)}
-nav a[aria-current=page]{color:var(--c)}
+nav a[aria-current=page]{color:color-mix(in srgb,var(--c) 55%,#fff);font-weight:700}
 </style>
 <div class="botfade" aria-hidden="true"></div>
 <nav aria-label="Sections"><div class="wrap">
@@ -812,12 +832,13 @@ nav a[aria-current=page]{color:var(--c)}
 .seg button{border-radius:9px;min-height:40px;color:var(--mute)}
 .subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 14px;padding-bottom:2px}.subtabs::-webkit-scrollbar{display:none}
 .subtabs button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--mute);font:600 14px Inter,sans-serif}
-.subtabs button[aria-pressed=true]{background:color-mix(in srgb,var(--vc) 22%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 45%,transparent)}
+.subtabs button{color:color-mix(in srgb,var(--mute) 75%,var(--ink))}
+.subtabs button[aria-pressed=true]{background:color-mix(in srgb,var(--vc) 48%,var(--card));color:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--vc) 85%,#fff),0 0 12px color-mix(in srgb,var(--vc) 35%,transparent)}
 [data-pane][hidden]{display:none}
 .note{font-size:13px;color:var(--mute);margin:10px 4px 0}
 .box{background:var(--card);border-radius:14px;padding:14px;margin:8px 0}
 .box>*:first-child{margin-top:0}.box>*:last-child{margin-bottom:0}
-.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.3),inset 0 -2px 0 var(--vc)}
+.seg button[aria-pressed=true]{background:color-mix(in srgb,var(--vc) 30%,var(--card2));color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3),inset 0 -3px 0 var(--vc)}
 .list{border-top:0;background:var(--card);border-radius:14px;overflow:hidden}
 .list li{border-bottom:1px solid rgba(255,255,255,.06)}.list li:last-child{border-bottom:0}
 .row{padding:11px 14px;min-height:50px}
@@ -854,7 +875,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 // Settings, saved on this phone (the Settings sheet changes them).
-const SET_DEF = {motion: 'full', neon: true, rotate: true, kwtips: true, life: 20, wake: true, lcPlayers: 1, cur: 'usd', packAuto: true};
+const SET_DEF = {motion: 'full', neon: true, rotate: true, kwtips: true, life: 20, wake: true, lcPlayers: 1, lcFull: true, cur: 'usd', packAuto: true};
 const SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(store.get('phy.set')) || {}; } catch (e) { return {}; } })());
 function applySet(){
   document.body.classList.toggle('calm', SET.motion === 'calm');
@@ -1053,6 +1074,7 @@ async function renderSheet(){
   else if (it.k === 'aw') [title, h] = awView(it.id);
   else if (it.k === 'about' || it.k === 'settings') [title, h] = settingsView();
   else if (it.k === 'drop') [title, h] = dropView(it.id);
+  else if (it.k === 'bkabout') [title, h] = bkAboutView();
   else if (it.k === 'sf') [title, h] = sfView(it.id);
   else if (it.k === 'set') { $('#stitle').textContent = it.name; body.innerHTML = '<p class="empty">Loading cards…</p>'; [title, h] = await setView(it.id, it.name); if (stack[stack.length-1] !== it) return; }
   else if (it.k === 'card') { $('#stitle').textContent = it.id; body.innerHTML = '<p class="empty">Loading card…</p>'; [title, h] = await cardView(it.id); if (stack[stack.length-1] !== it) return; }
@@ -1060,6 +1082,7 @@ async function renderSheet(){
   const tf = body.querySelector('.tcg'); sh.style.setProperty('--vc', tf ? tf.style.getPropertyValue('--f1') : ''); if (!tf) sh.style.removeProperty('--vc');
   if (it.k === 'card') { loadArt(body); loadPrices(body.querySelector('.prices')); }
   if (it.k === 'card' || it.k === 'sf') body.querySelectorAll('.ruling, .cardface .ox').forEach(kwTips);
+  if (it.k === 'bkabout') kwTips(body);
   const m = body.querySelector('.hl'); if (m) m.scrollIntoView({block:'center'});
 }
 
@@ -1251,20 +1274,60 @@ function renderBrackets(){
   const cls = v => /^(None)$/.test(v) ? 'no' : /^(Allowed|No limit)$/.test(v) ? 'yes' : 'lim';
   const short = v => ({Allowed: 'Yes', 'No limit': 'Any'})[v] || v.replace(' intentional', '');
   const rows = [['Game Changers','gc'],['Fast mana GCs','fast'],['Extra turns','turns'],['2-card combos','combos'],['Mass land denial','mld']];
+  const lbl = (l, k) => `<button class="bdef" data-bdef="${k}">${l}</button>`;
   $('#bgrid').innerHTML = `<colgroup><col class="lbl"><col><col><col><col><col></colgroup><thead><tr><th></th>${B.brackets.map(b => `<th><b>${b.n}</b></th>`).join('')}</tr></thead><tbody>${
-    rows.map(([l,k]) => `<tr><th scope="row">${l}</th>${B.brackets.map(b => `<td class="${cls(b.limits[k])}">${esc(short(b.limits[k]))}</td>`).join('')}</tr>`).join('')
-  }<tr><th scope="row">Setup before losing</th>${B.brackets.map(b => `<td class="no" style="color:var(--ink)">${esc(b.turns.replace(' turns',''))}</td>`).join('')}</tr></tbody>`;
-  $('#bnames').innerHTML = B.brackets.map(b => `<b>${b.n}</b> ${esc(b.name)}`).join(' · ');
+    rows.map(([l,k]) => `<tr><th scope="row">${lbl(l, k)}</th>${B.brackets.map(b => `<td class="${cls(b.limits[k])}">${esc(short(b.limits[k]))}</td>`).join('')}</tr>`).join('')
+  }<tr><th scope="row">${lbl('Setup before losing', 'setup')}</th>${B.brackets.map(b => `<td class="no" style="color:var(--ink)">${esc(b.turns.replace(' turns',''))}</td>`).join('')}</tr></tbody>`;
   const lab = {gc:'Game Changers', fast:'Permanent Fast Mana Game Changers', turns:'Extra turns', combos:'Two-card combos', mld:'Mass land denial'};
-  $('#bover').textContent = B.overview;
   $('#blist').innerHTML = B.brackets.map(b => `<details class="bk"><summary><b>${b.n}</b><span>${esc(b.name)}<br><small>${esc(b.expect[0])}</small></span></summary><div class="in"><b class="small">Players expect</b><ul>${b.expect.map(x => `<li>${esc(x)}</li>`).join('')}</ul><b class="small" style="display:block;margin-top:10px">Unless agreed</b><ul>${Object.keys(lab).map(k => `<li>${lab[k]}: <b>${esc(b.limits[k])}</b></li>`).join('')}</ul></div></details>`).join('');
-  $('#bdefs').innerHTML = B.definitions.map(d => `<dt>${esc(d.t)}</dt><dd>${esc(d.d)}</dd>`).join('');
-  if (R) kwTips($('#bdefs'));
-  $('#gcabout').textContent = B.gameChangers.about + ' Sol Ring is not a Game Changer.';
   BSRC = B.sources.map(s => `<li><a class="row" href="${esc(s.u)}" target="_blank" rel="noopener"><span class="t">${esc(s.t)}</span></a></li>`).join('') + `<li class="small mute" style="padding:10px 4px">Next scheduled Commander check-ins: ${B.nextCheckIns.map(fmtDate).join(', ')}.</li>`;
   $('#gcrem').innerHTML = B.gameChangers.changes.removed.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('');
   renderGC();
 }
+// What each row of the limits table means, shown in a small popover when its name is tapped.
+function bDef(k){
+  const d = t => (B.definitions.find(x => x.t === t) || {}).d || '';
+  return ({gc: ['Game Changers', B.gameChangers.about + ' Sol Ring is not one.'], fast: ['Fast mana Game Changers', d('Permanent Fast Mana')],
+    turns: ['Extra turns', d('Extra turns')], combos: ['Two-card combos', d('Two-card combos')], mld: ['Mass land denial', d('Mass land denial')],
+    setup: ['Setup before losing', 'About how many turns a deck in this bracket should get to build up before someone wins.']})[k];
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-bdef]');
+  if (b) {
+    let pop = $('#kwpop'); if (!pop) { pop = document.createElement('div'); pop.id = 'kwpop'; pop.setAttribute('role', 'dialog'); document.body.append(pop); }
+    const [t, d] = bDef(b.dataset.bdef);
+    pop.innerHTML = `<div><b>${esc(t)}</b></div><p>${esc(d)}</p><button class="link" data-bkabout>About brackets ›</button>`;
+    const r = b.getBoundingClientRect(), h = pop.offsetHeight, below = r.bottom + 10 + h < innerHeight - 90;
+    pop.style.top = (below ? r.bottom + 8 : Math.max(70, r.top - h - 8)) + 'px';
+    pop.hidden = false; kwTips(pop.querySelector('p'));
+    return;
+  }
+  if (e.target.closest('[data-bkabout]')) { const pop = $('#kwpop'); if (pop) pop.hidden = true; openItem({k: 'bkabout'}); }
+});
+function bkAboutView(){
+  const defs = [['Game Changers', B.gameChangers.about + ' Sol Ring is not a Game Changer.'], ...B.definitions.map(x => [x.t, x.d])];
+  return ['About brackets', `<p>${esc(B.overview)}</p><p class="small mute">Tables can always agree to play differently.</p>
+    <dl class="defs">${defs.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
+    <p class="small mute" style="margin-top:16px">As of the ${esc(B.asOf)} · checked ${fmtDate(B.lastChecked)}. Sources are in Settings.</p>`];
+}
+
+/* ---------- Commander banned list (data/banned.json, rebuilt weekly from Scryfall) ---------- */
+let BAN = null;
+async function renderBanned(){
+  if (!BAN) { try { const r = await fetch('data/banned.json'); if (r.ok) BAN = await r.json(); } catch (e) {} }
+  if (!BAN) { $('#banlist').innerHTML = '<p class="empty">Couldn\'t load the banned list. Check your connection.</p>'; return; }
+  const g = BAN.groups, total = Object.values(g).reduce((a, x) => a + x.length, 0);
+  $('#banabout').textContent = `${total} cards can't be played in Commander at any bracket. Updated weekly from Scryfall · as of ${fmtDate(BAN.updated)}.`;
+  const sec = (t, d, list) => list.length ? `<div class="gcat"><h3>${t}</h3><span class="small mute">${list.length}${d ? ' · ' + d : ''}</span></div><div class="gcards">${list.map(n => `<button data-card="${esc(n)}">${esc(n.split(' // ')[0])}</button>`).join('')}</div>` : '';
+  const grp = (t, d, list) => list.length ? `<details class="acc"><summary><i>${list.length}</i><span>${t}<small>${d}</small></span></summary><div class="in"><div class="gcards">${list.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('')}</div></div></details>` : '';
+  $('#banlist').innerHTML = sec('Banned cards', '', g.card)
+    + '<p class="sec">Whole groups</p>' + grp('Conspiracy cards', 'Every card with the Conspiracy type', g.conspiracy)
+    + grp('Ante cards', 'Cards that play for ante, a rule no longer used', g.ante)
+    + grp('Removed by Wizards', 'Taken out of every format in 2020 for racist imagery', g.offensive)
+    + (BAN.companion && BAN.companion.length ? `<div class="bancomp"><b>Banned as a companion</b><br>${BAN.companion.map(n => `<button class="link" data-card="${esc(n)}">${esc(n)}</button>`).join(', ')}: fine in your deck or as your commander, but it can't be your companion.</div>` : '');
+}
+document.querySelector('[data-sub="brk"]').addEventListener('click', e => { if (e.target.closest('[data-p="ban"]')) renderBanned(); });
+
 function renderGC(){
   let total = 0;
   $('#gclist').innerHTML = B.gameChangers.categories.map(c => {
@@ -1272,7 +1335,7 @@ function renderGC(){
     if (!cs.length) return '';
     return `<div class="gcat"><h3>${esc(c.name)}</h3><span class="small mute">${c.cards.length} · ${esc(c.d)}</span></div><div class="gcards">${cs.slice().sort().map(n => `<button data-card="${esc(n)}" class="${gcNew.has(n) ? 'new' : ''}">${esc(n)}</button>`).join('')}</div>`;
   }).join('') || '<p class="empty">No match.</p>';
-  $('#brk-gc').textContent = `Game Changers · ${total}`;
+  $('#gcabout').textContent = `${total} cards. ${B.gameChangers.about} Sol Ring is not a Game Changer.`;
 }
 
 /* ---------- deck check ---------- */
@@ -1843,11 +1906,15 @@ function lcChange(i, v){
   LC.life[i] += v; lcD[i] += v; clearTimeout(lcT[i]); lcT[i] = setTimeout(() => { lcD[i] = 0; renderLC(); }, 2500);
   store.set('phy.life', JSON.stringify(LC)); renderLC();
 }
+// Full screen: on by default (Settings), until "Exit full screen" for this visit to the Game tab.
+let lcExit = false;
+function lcFsSync(){ document.body.classList.toggle('lcfs', !!(gOn && gMode === 'life' && SET.lcFull && !lcExit)); }
 function renderMode(){
   document.querySelectorAll('#gmode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.gm === gMode));
   $('#lc').hidden = gMode !== 'life'; $('#gfull').hidden = gMode === 'life';
   $('#gundo').hidden = $('#gnew').hidden = gMode === 'life';
   if (gMode === 'life') renderLC(); else renderGame();
+  lcFsSync();
 }
 const gSet = {n: 4, life: SET.life, names: ['You', 'Opp 1', 'Opp 2', 'Opp 3', 'Opp 4', 'Opp 5'], partner: [false, false, false, false, false, false]};
 const gDeltas = {};
@@ -1901,6 +1968,7 @@ function gDelta(i, v){
 }
 async function gameVisible(on){
   gOn = on;
+  if (!on) { lcExit = false; lcFsSync(); }
   if (on) renderMode();
   try {
     if (on && SET.wake && (G || gMode === 'life') && !gLock && 'wakeLock' in navigator) { gLock = await navigator.wakeLock.request('screen'); gLock.addEventListener('release', () => { gLock = null; }); }
@@ -2106,7 +2174,7 @@ async function loadPrices(box){
 }
 
 /* ---------- offline mode: every card and ruling kept on the phone ---------- */
-const PACK = 'phylactory-pack', PACK_FILES = ['data/brackets.json', 'data/rules.json', 'data/cards.json', 'data/thumbs.json', 'data/combos.json', 'data/upcoming.json']
+const PACK = 'phylactory-pack', PACK_FILES = ['data/brackets.json', 'data/banned.json', 'data/rules.json', 'data/cards.json', 'data/thumbs.json', 'data/combos.json', 'data/upcoming.json']
   .concat(Array.from({length: 128}, (_, i) => `data/c/${String(i).padStart(3, '0')}.json`));
 const packInfo = () => { try { return JSON.parse(store.get('phy.pack')) || null; } catch (e) { return null; } };
 let packRun = null;
@@ -2279,6 +2347,7 @@ function settingsView(){
     ${segRow('lcPlayers', 'Life counter players', [[1, '1'], [2, '2'], [3, '3'], [4, '4']])}
     ${segRow('life', 'Life counter starts at', [[20, '20'], [30, '30'], [40, '40']])}
     ${swRow('wake', 'Keep the screen on', 'While the Game tab is open', SET.wake)}
+    ${swRow('lcFull', 'Life counter full screen', 'Edge to edge; the middle button opens the menu', SET.lcFull)}
   </ul>
   <p class="sec">The Judge</p><ul class="list slist">
     ${swRow('think', 'Think it through by default', 'Slower, for tricky stacks and layers', $('#askthink').checked)}
@@ -2301,7 +2370,7 @@ function settingsView(){
     ${B ? B.sources.map(x => `<li><a class="row" href="${esc(x.u)}" target="_blank" rel="noopener"><span class="t">${esc(x.t)}<small>Brackets and Game Changers</small></span></a></li>`).join('') : ''}
   </ul>
   <p class="sec">About</p>
-  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v0.16.0</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
+  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v0.17.0</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
   ${log ? log.outerHTML : ''}`];
 }
 document.addEventListener('change', e => {
@@ -2478,6 +2547,25 @@ $('#gmode').addEventListener('click', e => { const b = e.target.closest('[data-g
   $('#lcgrid').addEventListener('contextmenu', e => e.preventDefault());
 }
 $('#lcn').addEventListener('click', e => { const b = e.target.closest('[data-lcn]'); if (!b) return; LC = lcNew(+b.dataset.lcn, LC.p); lcD.fill(0); store.set('phy.life', JSON.stringify(LC)); $('#lcgrid').innerHTML = ''; renderLC(); });
+$('#lcfs').addEventListener('click', () => { lcExit = false; if (!SET.lcFull) { SET.lcFull = true; saveSet(); } lcFsSync(); });
+$('#lcmenu').addEventListener('click', () => {
+  lcPop(`<h3>Life counter</h3>
+    <div class="fopts" role="group" aria-label="Players">${[1, 2, 3, 4].map(n => `<button data-lcmn="${n}" aria-pressed="${LC.n === n}">${n === 1 ? '1 player' : n}</button>`).join('')}</div>
+    <div class="lcmenu-grid"><button class="btn" data-lcm="first">Who starts?</button><button class="btn" data-lcm="dice">Dice &amp; coin</button>
+    <button class="btn" data-lcm="reset">New game</button><button class="btn" data-lcm="full">Full tracker</button></div>
+    <div class="btns" style="margin-bottom:0"><button class="btn" data-lcm="exit">Exit full screen</button><button class="btn pri" data-lcclose>Done</button></div>`);
+});
+$('#lcpopin').addEventListener('click', e => {
+  const n = e.target.closest('[data-lcmn]'), a = e.target.closest('[data-lcm]');
+  if (n) { $(`#lcn [data-lcn="${n.dataset.lcmn}"]`).click(); $('#lcpop').hidden = true; return; }
+  if (!a) return;
+  const k = a.dataset.lcm; $('#lcpop').hidden = true;
+  if (k === 'first') $('#lcfirst').click();
+  else if (k === 'dice') $('#lcdice').click();
+  else if (k === 'reset') $('#lcreset').click();
+  else if (k === 'full') $('#gmode [data-gm="full"]').click();
+  else if (k === 'exit') { lcExit = true; lcFsSync(); }
+});
 $('#lcreset').addEventListener('click', () => { LC = lcNew(LC.n, LC.p); $('#lcgrid').querySelectorAll('.lp').forEach(x => x.classList.remove('first')); lcD.fill(0); store.set('phy.life', JSON.stringify(LC)); renderLC(); });
 $('#gundo').addEventListener('click', () => { if (!gHist.length) return; G = JSON.parse(gHist.pop()); gSave(); renderGame(); });
 $('#gnew').addEventListener('click', () => {
@@ -2551,6 +2639,7 @@ $('#dl').value = store.get('mtgr.deck') || '';
     for (const c of B.gameChangers.categories) for (const n of c.cards) { if (!gcCat.has(n)) gcCat.set(n, []); gcCat.get(n).push(c); }
     gcNew = new Set(B.gameChangers.changes.added);
     renderBrackets();
+    if (store.get('phy.sub.brk') === 'ban') renderBanned();
     R = await pR;
     for (const r of R.rules) { if (/^\d{3}$/.test(r[0])) CH.set(r[0], r); else RI.set(r[0], r); }
     ruleText = R.rules.map(r => r.slice(1).join(' ').toLowerCase().replace(/[’‘]/g, "'"));

@@ -2,6 +2,17 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.17.0 · 2026-12-15
+### Added
+- Banned tab in Brackets: all cards banned in Commander, built from Scryfall's legalities every week (data/banned.json, tools/banned.py). The 40 cards banned by name come first; Conspiracy cards, ante cards and the cards Wizards removed in 2020 are folded groups below; Lutri, the Spellchaser is listed as banned as a companion only. Every card opens its card page. Saved with Offline mode.
+### Changed
+- Brackets overview: "At a glance" limits table first, then the five brackets. Row names in the table are tappable and explain the limit. About brackets and the limit definitions moved into one sheet, opened from a link at the bottom (and from each explanation).
+- Brackets sub-tabs: Overview, Game Changers, Banned, Decks (was Deck check). The Game Changer count moved into the tab's intro.
+- Life counter is full screen: the panels fill the whole screen (over the title and tab bar) with a round menu button in the middle (at the bottom for one player) for players, Who starts?, Dice & coin, New game, Full tracker and Exit full screen. A Full screen button brings it back; Settings → Life counter full screen turns it off.
+- Brighter tabs: the tab bar's selected tab has a stronger color, glow and outline and a lighter label; selected sub-tabs, switches and player chips are filled with the section color and white text; unselected sub-tabs are a little lighter.
+### Removed
+- The line of bracket names at the bottom of the overview, and the two About / What the limits mean panels (now in the About brackets sheet).
+
 ## v0.16.0 · 2026-12-15
 ### Added
 - Card scanner: a camera button in the Search bar and a Scan button in the Judge. Hold the card so its name sits in the box; it reads the name on the phone (Tesseract) every second, matches it against every card name even with small reading mistakes, and offers Open card or Ask the Judge (Add to the Judge from the Judge), plus close alternatives. Photo reads a picture of a whole card instead. The reading engine downloads once (about 3 MB) and is then kept for offline use.

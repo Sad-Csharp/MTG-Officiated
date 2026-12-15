@@ -43,6 +43,7 @@ def main() -> None:
     updated = bulk["oracle_cards"]["updated_at"][:10]
 
     subprocess.run([sys.executable, str(ROOT / "tools" / "build.py"), str(RAW), str(ROOT / "data"), updated], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tools" / "banned.py"), str(ROOT / "data"), updated], check=True)
 
     # Two-card combos for the deck check, from Commander Spellbook's daily export.
     try:

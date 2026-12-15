@@ -1,6 +1,6 @@
 // MTG Officiated service worker: opens instantly from the phone's cache, keeps data fresh in the background,
 // and works offline. Bump VERSION with every release; caches from older versions are deleted on activate.
-const VERSION = 'v0.16.0';
+const VERSION = 'v0.17.0';
 const SHELL = `phylactory-shell-${VERSION}`; // the app itself
 const DATA = `phylactory-data-${VERSION}`;   // rules, cards and lists; fresh per release so new code never reads old formats
 const ART = 'phylactory-art';                // card images (never change for a given address)
@@ -9,7 +9,7 @@ const PACK = 'phylactory-pack';
 const LIBS = 'phylactory-libs';             // the card scanner's reading engine (Tesseract), from jsDelivr             // the offline copy saved from Settings; kept across releases
 const ART_MAX = 800;
 const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
-const DATA_FILES = ['data/brackets.json', 'data/rules.json', 'data/cards.json', 'data/upcoming.json'];
+const DATA_FILES = ['data/brackets.json', 'data/banned.json', 'data/rules.json', 'data/cards.json', 'data/upcoming.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(Promise.all([
