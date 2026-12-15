@@ -20,6 +20,10 @@ import (
 // DefaultSite is where the app (and its data) is published.
 const DefaultSite = "https://sad-csharp.github.io/MTG-Officiated/"
 
+// FallbackSite is the app's old address (The Phylactory). It is used while the new address isn't live,
+// so a helper that updated before the GitHub repo was renamed still gets its rules and cards.
+const FallbackSite = "https://sad-csharp.github.io/The-Phylactory/"
+
 type Rule struct {
 	ID   string
 	Text string // rule text plus its examples
@@ -117,37 +121,57 @@ func (s *Store) fetch(rel string, maxAge time.Duration) ([]byte, error) {
 	if statErr == nil && time.Since(st.ModTime()) < maxAge {
 		return os.ReadFile(path)
 	}
-	req, _ := http.NewRequest("GET", s.Site+rel, nil)
-	req.Header.Set("User-Agent", "PhylactoryHelper")
-	if statErr == nil {
-		req.Header.Set("If-Modified-Since", st.ModTime().UTC().Format(http.TimeFormat))
-	}
-	resp, err := s.client.Do(req)
-	if err == nil {
-		defer resp.Body.Close()
-		switch resp.StatusCode {
-		case http.StatusOK:
-			b, rerr := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
-			if rerr == nil && json.Valid(b) {
-				os.MkdirAll(filepath.Dir(path), 0o755)
-				if werr := writeAtomic(path, b); werr == nil {
-					return b, nil
-				}
-				return b, nil
-			}
-			err = fmt.Errorf("%s was incomplete", rel)
-		case http.StatusNotModified:
-			now := time.Now()
-			os.Chtimes(path, now, now)
-			return os.ReadFile(path)
-		default:
-			err = fmt.Errorf("the site answered %d for %s", resp.StatusCode, rel)
+	var err error
+	for _, base := range s.bases() {
+		b, ok, e := s.download(base, rel, path, st, statErr == nil)
+		if ok {
+			return b, nil
 		}
+		err = e
 	}
 	if statErr == nil {
 		return os.ReadFile(path) // offline: use what we have
 	}
 	return nil, err
+}
+
+// bases lists where to download from: the app's address, then its old address while the new one isn't live yet.
+func (s *Store) bases() []string {
+	if s.Site == DefaultSite {
+		return []string{DefaultSite, FallbackSite}
+	}
+	return []string{s.Site}
+}
+
+// download gets one data file from base, updating the cache. ok is false when this base could not supply it.
+func (s *Store) download(base, rel, path string, st os.FileInfo, cached bool) (b []byte, ok bool, err error) {
+	req, _ := http.NewRequest("GET", base+rel, nil)
+	req.Header.Set("User-Agent", "PhylactoryHelper")
+	if cached {
+		req.Header.Set("If-Modified-Since", st.ModTime().UTC().Format(http.TimeFormat))
+	}
+	resp, err := s.client.Do(req)
+	if err != nil {
+		return nil, false, err
+	}
+	defer resp.Body.Close()
+	switch resp.StatusCode {
+	case http.StatusOK:
+		b, rerr := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+		if rerr != nil || !json.Valid(b) {
+			return nil, false, fmt.Errorf("%s was incomplete", rel)
+		}
+		os.MkdirAll(filepath.Dir(path), 0o755)
+		writeAtomic(path, b)
+		return b, true, nil
+	case http.StatusNotModified:
+		now := time.Now()
+		os.Chtimes(path, now, now)
+		b, err := os.ReadFile(path)
+		return b, err == nil, err
+	default:
+		return nil, false, fmt.Errorf("the site answered %d for %s", resp.StatusCode, rel)
+	}
 }
 
 // Load reads the rules and the card list (downloading them when they are older than a day) and builds the search index.

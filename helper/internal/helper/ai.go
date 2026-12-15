@@ -59,7 +59,7 @@ type AI struct {
 
 	mu         sync.Mutex
 	load       sync.Mutex // one model load at a time
-	state      string // missing, downloading, ready, loading, running, error
+	state      string     // missing, downloading, ready, loading, running, error
 	errMsg     string
 	progDone   int64
 	progAll    int64

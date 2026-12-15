@@ -2,6 +2,10 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.9.3 · 2026-12-14
+### Fixed
+- The Judge failed with "null is not an object (evaluating 'ev.cards.length')" when the helper found no cards for a question.
+
 ## v0.9.2 · 2026-12-14
 ### Changed
 - The title is bigger and brighter with a neon glow; the color stripe is thinner with a softer glow.

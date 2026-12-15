@@ -137,13 +137,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.9.2 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.9.3 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.9.3</b> · Dec 14, 2026</p>
+        <p><b>Fixed</b>: The Judge failed with "null is not an object" when the helper found no cards for a question.</p>
         <p><b>v0.9.2</b> · Dec 14, 2026</p>
         <p><b>Changed</b>: the title is bigger and brighter with a neon glow; the color stripe is thinner and its glow softer.</p>
         <p><b>Fixed</b>: the ↗︎ arrows showed as blue emoji boxes on iPhone · content no longer shows hard edges around and below the floating tab bar · removed the dark halo around the top-right buttons and the double outline on the chosen tab.</p>
@@ -1233,7 +1235,8 @@ function askFormat(md){
   return html;
 }
 function askSources(box, ev){
-  const cards = (ev.cards || []).map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('');
+  ev.cards = ev.cards || []; ev.rules = ev.rules || []; // older helpers send null for an empty list
+  const cards = ev.cards.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('');
   box.querySelector('.src').innerHTML = `Looked up ${ev.rules.length} rules${ev.cards.length ? ' and these cards:' : '.'}${cards ? `<div class="gcards" style="margin-top:6px">${cards}</div>` : ''}`;
 }
 async function askGo(){
@@ -1260,7 +1263,7 @@ async function askGo(){
         if (!line) continue;
         let ev; try { ev = JSON.parse(line.slice(6)); } catch (e) { continue; }
         if (ev.t === 'status') st.textContent = ev.text;
-        else if (ev.t === 'sources') { src = ev; askSources(box, ev); }
+        else if (ev.t === 'sources') { askSources(box, ev); src = ev; }
         else if (ev.t === 'text') { st.textContent = ''; text += ev.text; body.innerHTML = askFormat(text); }
         else if (ev.t === 'error') throw new Error(ev.text);
       }
@@ -1485,7 +1488,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.2</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.3</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;

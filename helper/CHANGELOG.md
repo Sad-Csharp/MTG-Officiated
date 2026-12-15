@@ -2,6 +2,11 @@
 
 The helper is the local AI for MTG Officiated's Ask tab (the app was called The Phylactory). It runs on your Windows PC and is versioned on its own.
 
+## v0.2.1 · 2026-12-14
+### Fixed
+- Questions about cards found no cards: the helper looked for the card data at the app's new address before that address was live. It now falls back to the old address (sad-csharp.github.io/The-Phylactory) until the new one works.
+- An answer with no cards sent `null` instead of an empty list, which the app couldn't read.
+
 ## v0.2.0 · 2026-12-14
 ### Added
 - Fast answers by default: the AI answers straight away without a reasoning pass, from a tighter set of rules. The app's Think it through switch turns the reasoning pass back on for tricky stacks.

@@ -280,7 +280,7 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 		budget, maxTokens, prompt = 30000, 4096, "<|think|>"+systemPrompt
 	}
 	ctx := s.Store.Gather(q.Question, q.Cards, budget)
-	var cards, rules []string
+	cards, rules := []string{}, []string{} // never null in the JSON the app reads
 	var src strings.Builder
 	src.WriteString("SOURCES\n\n")
 	if len(ctx.Cards) > 0 {
