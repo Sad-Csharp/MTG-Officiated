@@ -2,6 +2,13 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.16.0 · 2026-12-15
+### Added
+- Card scanner: a camera button in the Search bar and a Scan button in the Judge. Hold the card so its name sits in the box; it reads the name on the phone (Tesseract) every second, matches it against every card name even with small reading mistakes, and offers Open card or Ask the Judge (Add to the Judge from the Judge), plus close alternatives. Photo reads a picture of a whole card instead. The reading engine downloads once (about 3 MB) and is then kept for offline use.
+- Prices: card sheets show the price of the shown printing and of the cheapest printing (Scryfall; USD from TCGplayer or EUR from Cardmarket, chosen in Settings). Deck check gets a Prices tab: deck total, how many cards were priced, and the most valuable cards (basic lands left out).
+- Offline mode (Settings): one button saves all rules, cards, rulings and lists to the phone (about 40 MB) so everything works with no signal; Update and Remove; "Keep it up to date" refreshes it weekly.
+- Life counter: ⋯ on each panel opens name, color, poison counters and commander damage from each opponent (commander damage also takes life). Panels show ☠ and ⚔ badges and "OUT" with the reason at 10 poison or 21 commander damage. Who starts? picks a player with a short animation; Dice & coin rolls d4–d20 or flips a coin with a history. New game keeps names and colors.
+
 ## v0.15.0 · 2026-12-14
 ### Added
 - Life counter rebuilt in the style of Lotus: 1–4 players as full colored panels; tap the right half to gain 1 and the left half to lose 1, hold for ±10 and keep holding for another 10 every 0.6 s; a running +/− change shows above the number; panels face their players (across: upside down, beside: sideways), and gain/lose sides follow each player's point of view; a player at 0 or less is dimmed. Single player is the default.

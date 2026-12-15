@@ -27,6 +27,8 @@ body.no-neon .neon{display:none}body.no-neon .appbar::before{display:block}
 .slist .srow>label{display:flex;align-items:center;gap:10px;width:100%;cursor:pointer}
 .slist .t{flex:1;min-width:0}.slist .t small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
 .slist .fopts button{height:32px}
+.slist .srow .link{flex:none}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.pgrid div{background:var(--card);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mute)}.pgrid b{display:block;font-size:19px;color:var(--ink)}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--card2);position:relative;cursor:pointer;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
 .sw:checked{background:color-mix(in srgb,var(--G) 70%,var(--card2))}.sw:checked::after{transform:translateX(18px);background:#fff}
@@ -91,12 +93,13 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .fopts .fc[aria-pressed=true].W{background:#f1e8c8;color:#2a2215}.fopts .fc[aria-pressed=true].U{background:var(--U);color:#fff}.fopts .fc[aria-pressed=true].B{background:#4a3d52;color:#fff}.fopts .fc[aria-pressed=true].R{background:var(--R);color:#fff}.fopts .fc[aria-pressed=true].G{background:var(--G);color:#fff}.fopts .fc[aria-pressed=true].C{background:#bdb3a8;color:#2a2215}
 .fpanel select.field,.fpanel input.field{height:40px}
 .sbox svg{position:absolute;left:13px;top:13px;width:20px;height:20px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
-.sbox input{width:100%;height:46px;border:0;border-radius:13px;padding:0 44px 0 42px;font-size:17px;background:var(--card);color:var(--ink)}
+.sbox input{width:100%;height:46px;border:0;border-radius:13px;padding:0 86px 0 42px;font-size:17px;background:var(--card);color:var(--ink)}
 .sbox input::placeholder{color:color-mix(in srgb,var(--mute) 80%,transparent)}
 .sbox input:focus{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--vc) 55%,transparent)}
 input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
-.sbox button{position:absolute;right:2px;top:1px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);display:none}
+.sbox button{position:absolute;right:44px;top:1px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);display:none}
 .sbox.has button{display:block}
+.sbox .scanbtn{display:grid!important;place-items:center;right:2px}.sbox .scanbtn svg{position:static;width:22px;height:22px;stroke:var(--vc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <header class="appbar">
   <i class="neon" aria-hidden="true"></i>
@@ -157,7 +160,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 
 <section class="view" id="v-search">
   <h1 class="ttl">Search</h1>
-  <div class="sbox" id="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Rules, keywords and cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
+  <div class="sbox" id="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Rules, keywords and cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button><button id="scanbtn" class="scanbtn" aria-label="Scan a card with the camera" title="Scan a card"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></button></div>
   <div class="fbar"><button class="fchip" id="ftoggle" aria-expanded="false">Card filters</button><span class="fsum" id="fsum"></span></div>
   <div class="fpanel box" id="fpanel" hidden>
     <div class="frow"><span class="flab">Colors</span><div class="fopts" id="fcol"><button data-v="W" class="fc W" aria-label="White">W</button><button data-v="U" class="fc U" aria-label="Blue">U</button><button data-v="B" class="fc B" aria-label="Black">B</button><button data-v="R" class="fc R" aria-label="Red">R</button><button data-v="G" class="fc G" aria-label="Green">G</button><button data-v="C" class="fc C" aria-label="Colorless">C</button></div></div>
@@ -179,13 +182,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.15.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v0.16.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.16.0</b> · Dec 15, 2026</p>
+        <p><b>Added</b>: card scanner (camera button in Search, Scan in the Judge): hold a card's name in the box and it opens the card or sends it to the Judge; Photo reads a picture instead · Prices on cards (this printing and the cheapest) and a Prices tab in Deck check with the deck's total · Offline mode in Settings: save every card and ruling to the phone, kept up to date weekly · Life counter: tap ⋯ on a panel to rename, recolor, track poison and commander damage; Who starts?, dice and coin.</p>
         <p><b>v0.15.0</b> · Dec 14, 2026</p>
         <p><b>Added</b>: a new life counter inspired by Lotus: 1 to 4 players in big colored panels; tap the right side to gain and the left side to lose, hold to change by 10 (and keep holding for more); the number faces each player around the table; single player is the default · Settings: Life counter players (1–4).</p>
         <p><b>v0.14.0</b> · Dec 14, 2026</p>
@@ -372,6 +377,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .dbadge{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font:700 20px Cinzel,serif;background:color-mix(in srgb,var(--G) 22%,var(--card2));color:var(--ink);margin-right:10px}
 .dtabs{display:flex;gap:6px;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none}.dtabs::-webkit-scrollbar{display:none}
 .dtabs button{flex:none;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--mute);font:600 13px Inter,sans-serif}
+.row .pv{font-variant-numeric:tabular-nums;margin-left:8px}
 .dtabs button[aria-pressed=true]{background:color-mix(in srgb,var(--vc) 22%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 45%,transparent)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
@@ -554,15 +560,32 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
 .lp .face i{font:600 13px Inter,sans-serif;font-style:normal;color:rgba(255,255,255,.75);margin-top:4px}
 .lp .pm{position:absolute;top:50%;transform:translateY(-50%);font:300 40px Inter,sans-serif;color:rgba(255,255,255,.55);pointer-events:none}.lp .pm.m{left:18px}.lp .pm.p{right:18px}
 .lp.dead .face b{opacity:.45}
+.lctools{display:flex;gap:6px;margin:0 2px 10px;overflow-x:auto;scrollbar-width:none}.lctools::-webkit-scrollbar{display:none}.lctools .cpill{flex:none}
+.lp .lpm{pointer-events:auto;border:0;background:rgba(0,0,0,.18);color:#fff;border-radius:999px;height:28px;min-width:44px;padding:0 10px;font:700 16px Inter,sans-serif;margin-bottom:4px}
+.lp .badges2{display:flex;gap:6px;margin-top:6px;min-height:22px}.lp .badges2 span{background:rgba(0,0,0,.25);color:#fff;border-radius:999px;padding:2px 9px;font:700 12px Inter,sans-serif}
+.lp .out{font:800 13px Inter,sans-serif;letter-spacing:1px;color:#fff;background:rgba(0,0,0,.35);border-radius:6px;padding:2px 8px;margin-top:6px}
+.lp.pick{box-shadow:inset 0 0 0 4px #fff,0 0 24px rgba(255,255,255,.5)}
+.lp.first::after{content:"Goes first!";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;font:800 13px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.4);border-radius:999px;padding:4px 12px;pointer-events:none}
+.lcpop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.lcpop-in{width:min(100%,460px);max-height:80vh;overflow-y:auto;background:var(--bg);border-radius:22px;padding:16px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+.lcpop-in h3{font:700 20px Cinzel,Georgia,serif;margin:0 0 10px}
+.lcrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.lcrow .t{flex:1;min-width:0}.lcrow .t small{display:block;color:var(--mute);font-size:12px}
+.step{display:flex;align-items:center;gap:6px}.step button{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);color:var(--ink);font:600 20px Inter,sans-serif}.step b{min-width:34px;text-align:center;font:700 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}.swatches button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}.swatches button[aria-pressed=true]{border-color:#fff}
+.dice{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}.dice button{height:46px;border-radius:12px;border:0;background:var(--card2);color:var(--ink);font:700 15px Inter,sans-serif}
+.droll{text-align:center;padding:10px 0 6px}.droll b{display:block;font:800 64px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}.droll small{color:var(--mute)}
+.droll.spin b{animation:dspin .5s ease-out}@keyframes dspin{0%{transform:scale(.4) rotate(-120deg);opacity:0}100%{transform:none;opacity:1}}
 </style>
 <section class="view" id="v-game">
   <div class="ghead"><h1 class="ttl">Game</h1><button class="btn" id="gundo" disabled>Undo</button><button class="btn" id="gnew">New game</button></div>
   <div class="seg" id="gmode" role="group" aria-label="Game mode"><button data-gm="life">Life counter</button><button data-gm="full">Full tracker</button></div>
   <div id="lc" hidden>
-    <div class="lctop"><div class="fopts" id="lcn" role="group" aria-label="Players"><button data-lcn="1">1 player</button><button data-lcn="2">2</button><button data-lcn="3">3</button><button data-lcn="4">4</button></div><button class="link" id="lcreset">New game</button></div>
+    <div class="lctop"><div class="fopts" id="lcn" role="group" aria-label="Players"><button data-lcn="1">1 player</button><button data-lcn="2">2</button><button data-lcn="3">3</button><button data-lcn="4">4</button></div></div>
+    <div class="lctools"><button class="cpill" id="lcfirst"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Who starts?</button><button class="cpill" id="lcdice"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg>Dice &amp; coin</button><button class="cpill" id="lcreset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>New game</button></div>
     <div class="lcgrid" id="lcgrid"></div>
-    <p class="chint" style="text-align:center">Tap the right side to gain life and the left side to lose it. Hold to change it by 10.</p>
+    <p class="chint" style="text-align:center">Tap the right side to gain life, the left side to lose it, hold for 10. Tap ⋯ for poison, commander damage, name and color.</p>
   </div>
+  <div class="lcpop" id="lcpop" hidden><div class="lcpop-in" id="lcpopin" role="dialog" aria-modal="true"></div></div>
   <div id="gfull">
   <div id="gsetup" hidden>
     <div class="lab">
@@ -651,6 +674,7 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
       <ul class="sugg" id="asksugg"></ul>
     </div>
     <div class="ctools">
+      <button class="cpill" id="askscan" aria-label="Scan a card"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>Scan</button>
       <button class="cpill" id="askaddbtn" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Card</button>
       <button class="cpill" id="askstack" title="Put the stack tracker's items in the question"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Stack</button>
       <label class="cpill" title="Slower; for tricky stacks and layers"><input type="checkbox" id="askthink"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Think</label>
@@ -667,6 +691,22 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
 </main>
 
 <style>
+/* card scanner */
+.scan{position:fixed;inset:0;z-index:35;background:#000;color:#fff}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanbox{position:absolute;left:6%;right:6%;top:30%;height:68px;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+.scanbox span{position:absolute;left:0;right:0;top:-28px;text-align:center;font:600 14px Inter,sans-serif;text-shadow:0 1px 4px #000}
+.scanbox.hit{border-color:#5dff9c;box-shadow:0 0 0 9999px rgba(0,0,0,.45),0 0 20px #5dff9c}
+.scanmsg{position:absolute;left:0;right:0;top:calc(30% + 84px);text-align:center;font:600 15px Inter,sans-serif;text-shadow:0 1px 4px #000;padding:0 20px}
+.scanres{position:absolute;left:12px;right:12px;bottom:calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.scanres .hitcard{background:rgba(30,20,12,.92);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center}
+.scanres .hitcard img{width:64px;border-radius:5px;flex:none}
+.scanres .hitcard .t{flex:1;min-width:0}.scanres .hitcard b{display:block;font-size:17px}.scanres .hitcard small{color:#cdb9a0}
+.scanres .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.scanres .acts button{height:36px;padding:0 12px;border-radius:999px;border:0;background:#f1e8c8;color:#1b140c;font:700 13px Inter,sans-serif}.scanres .acts button.alt{background:rgba(255,255,255,.14);color:#fff}
+.scanres .others{display:flex;gap:6px;flex-wrap:wrap}.scanres .others button{height:32px;padding:0 10px;border-radius:999px;border:0;background:rgba(0,0,0,.6);color:#fff;font:600 12px Inter,sans-serif}
+.scanbar{position:absolute;left:0;right:0;bottom:0;padding:14px 20px calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.scanbar .cpill{background:rgba(255,255,255,.16);color:#fff;min-width:76px;justify-content:center}
+.shutter{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25)}.shutter:active{background:#fff}
 #sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 #sheet.on{display:block}
 .sh-top{position:sticky;top:0;z-index:2;background:var(--bg);color:var(--ink);padding:calc(10px + env(safe-area-inset-top)) 0 6px;border-bottom:3px solid var(--vc)}
@@ -720,6 +760,18 @@ button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:un
 .ruling .d{font-size:13px;color:var(--mute);margin-bottom:2px}
 .kwbox{border-left:4px solid var(--vc);padding:8px 12px;margin:8px 0;background:var(--card);border-radius:0 10px 10px 0}
 </style>
+<div id="scan" class="scan" hidden role="dialog" aria-modal="true" aria-label="Card scanner">
+  <video id="scanv" playsinline muted autoplay></video>
+  <div class="scanshade"></div>
+  <div class="scanbox" id="scanbox"><span>Line up the card's name here</span></div>
+  <p class="scanmsg" id="scanmsg">Getting the scanner ready…</p>
+  <div class="scanres" id="scanres"></div>
+  <div class="scanbar">
+    <button class="cpill" id="scanx">Close</button>
+    <button class="shutter" id="scango" aria-label="Scan now"></button>
+    <label class="cpill">Photo<input type="file" id="scanf" accept="image/*" capture="environment" hidden></label>
+  </div>
+</div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle">
   <div class="sh-top"><div class="wrap"><button id="sback" aria-label="Back">‹</button><span id="stitle"></span><button id="sclose" aria-label="Close">×</button></div></div>
   <div class="wrap" id="sbody"></div>
@@ -802,7 +854,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 // Settings, saved on this phone (the Settings sheet changes them).
-const SET_DEF = {motion: 'full', neon: true, rotate: true, kwtips: true, life: 20, wake: true, lcPlayers: 1};
+const SET_DEF = {motion: 'full', neon: true, rotate: true, kwtips: true, life: 20, wake: true, lcPlayers: 1, cur: 'usd', packAuto: true};
 const SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(store.get('phy.set')) || {}; } catch (e) { return {}; } })());
 function applySet(){
   document.body.classList.toggle('calm', SET.motion === 'calm');
@@ -1006,7 +1058,7 @@ async function renderSheet(){
   else if (it.k === 'card') { $('#stitle').textContent = it.id; body.innerHTML = '<p class="empty">Loading card…</p>'; [title, h] = await cardView(it.id); if (stack[stack.length-1] !== it) return; }
   $('#stitle').textContent = title; body.innerHTML = h; sh.scrollTop = 0; body._arts = null; delete body.dataset.art;
   const tf = body.querySelector('.tcg'); sh.style.setProperty('--vc', tf ? tf.style.getPropertyValue('--f1') : ''); if (!tf) sh.style.removeProperty('--vc');
-  if (it.k === 'card') loadArt(body);
+  if (it.k === 'card') { loadArt(body); loadPrices(body.querySelector('.prices')); }
   if (it.k === 'card' || it.k === 'sf') body.querySelectorAll('.ruling, .cardface .ox').forEach(kwTips);
   const m = body.querySelector('.hl'); if (m) m.scrollIntoView({block:'center'});
 }
@@ -1150,6 +1202,7 @@ async function cardView(name){
     const fast = cat.some(x => x.id === 'fast');
     h += `<div class="kwbox small">${fast ? 'Permanent Fast Mana: not allowed in Bracket 3, counts toward both the six Game Changers and the three fast-mana slots in Bracket 4.' : 'Not allowed in Brackets 1–2. Counts toward the three Game Changers allowed in Bracket 3 and the six in Bracket 4.'} <button class="rl" data-tab="brackets">See brackets</button></div>`;
   }
+  h += `<div class="prices" data-price="${esc(c.n)}" data-oid="${esc(c.id)}"></div>`;
   h += `<div class="btns"><button class="btn" data-askcard="${esc(c.n)}">Ask about this card</button></div>`;
   const ims = c.im || [], perFace = ims.length === c.f.length && ims.length > 1;
   const fr = c.f.map((f, i) => frameHTML(f, c, (perFace ? ims[i] : (i === 0 ? ims[0] : '')) || '')).join('');
@@ -1294,7 +1347,7 @@ async function checkDeck(){
   const verdict = out.querySelector('.verdict'), details = document.createElement('div');
   details.dataset.dp = 'bracket';
   while (verdict.nextSibling) details.append(verdict.nextSibling);
-  verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket details</button><button data-dt="curve" aria-pressed="false">Curve &amp; colors</button><button data-dt="cards" aria-pressed="false">Cards</button></div><div id="dstats" data-dp="curve" hidden></div><div id="dpics" data-dp="cards" hidden></div>`);
+  verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket details</button><button data-dt="curve" aria-pressed="false">Curve &amp; colors</button><button data-dt="cards" aria-pressed="false">Cards</button><button data-dt="price" aria-pressed="false">Prices</button></div><div id="dstats" data-dp="curve" hidden></div><div id="dpics" data-dp="cards" hidden></div><div id="dprice" data-dp="price" hidden></div>`);
   out.append(details);
   deckStats(parseDeck(txt));
 }
@@ -1315,10 +1368,10 @@ const TYPES = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Arti
 const PIP = {W: '#f1e8c8', U: '#2f86d6', B: '#8a7697', R: '#e2513a', G: '#35a866'};
 async function deckStats(lines){
   const box = $('#dstats'); if (!box || !lines.length) return;
-  if (!canLive) { box.innerHTML = $('#dpics').innerHTML = '<p class="small mute">The mana curve and card pictures load from Scryfall in the GitHub version.</p>'; return; }
+  if (!canLive) { box.innerHTML = $('#dpics').innerHTML = $('#dprice').innerHTML = '<p class="small mute">The mana curve and card pictures load from Scryfall in the GitHub version.</p>'; return; }
   box.innerHTML = '<p class="small mute" style="margin:10px 4px">Loading the mana curve…</p>';
   $('#dpics').innerHTML = '<p class="small mute" style="margin:10px 4px">Loading card pictures…</p>';
-  try { await sfCollection(lines.map(l => l[1])); } catch (e) { box.innerHTML = $('#dpics').innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the curve and pictures.</p>'; return; }
+  try { await sfCollection(lines.map(l => l[1])); } catch (e) { box.innerHTML = $('#dpics').innerHTML = $('#dprice').innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the curve and pictures.</p>'; return; }
   const curve = new Array(8).fill(0), pips = {W: 0, U: 0, B: 0, R: 0, G: 0}, types = {}, cards = [];
   let spells = 0, mvSum = 0;
   for (const [q, n] of lines) {
@@ -1343,6 +1396,14 @@ async function deckStats(lines){
     <div class="dstat-h"><b>Card types</b></div>
     <div class="dtypes">${Object.entries(types).sort((a, b) => order(a[0]) - order(b[0])).map(([k, v]) => `<span><b>${v}</b>${k}${v === 1 || k.endsWith('y') ? '' : 's'}</span>`).join('')}</div>
 `;
+  // Prices of each card's usual printing, in the currency chosen in Settings.
+  const cur = SET.cur, priced = [];
+  let total = 0, missing = 0;
+  for (const [q, n] of lines) { const c = SFN.get(n.toLowerCase()); const v = c && priceOf(c, cur); if (c && /Basic Land/.test(c.type_line || '')) continue; if (v) { total += q * v; priced.push([c.name, q, +v]); } else missing++; }
+  priced.sort((a, b) => b[2] * b[1] - a[2] * a[1]);
+  $('#dprice').innerHTML = `<div class="pgrid" style="margin-top:10px"><div><b>${money(total, cur)}</b>deck total</div><div><b>${priced.length}</b>cards priced</div>${missing ? `<div><b>${missing}</b>no price</div>` : ''}</div>
+    <p class="small mute" style="margin:8px 4px">Each card's usual printing on ${cur === 'eur' ? 'Cardmarket' : 'TCGplayer'}, via Scryfall. Basic lands left out.</p>
+    <p class="sec">Most valuable</p><ul class="list">${priced.slice(0, 12).map(([n, q, v]) => `<li><button class="row" data-card="${esc(n)}"><span class="t">${q > 1 ? q + '× ' : ''}${esc(n)}</span><b class="pv">${money(v * q, cur)}</b></button></li>`).join('')}</ul>`;
   $('#dpics').innerHTML = `<p class="small mute" style="margin:8px 4px 0">${cards.reduce((a, c) => a + c.q, 0)} cards, by type and mana value. Tap one for its rulings.</p><div class="thumbs">${cards.map(c => `<button data-card="${esc(c.n)}">${c.im ? `<img src="${esc(c.im)}" alt="" loading="lazy" decoding="async">` : ''}<span>${c.q > 1 ? c.q + '× ' : ''}${esc(c.n)}</span></button>`).join('')}</div>`;
 }
 async function importDeck(){
@@ -1700,28 +1761,84 @@ const GCOL = ['W', 'U', 'B', 'R', 'G', 'M'];
 const GCV = {W: 'var(--W)', U: 'var(--U)', B: '#8a7699', R: 'var(--R)', G: 'var(--G)', M: 'var(--M)'};
 let G = null, gHist = [], gLock = null, gOn = false;
 let gMode = store.get('phy.gmode') || 'life', LC = (() => { try { return JSON.parse(store.get('phy.life')) || null; } catch (e) { return null; } })();
-const lcNew = n => ({start: SET.life, n, life: new Array(n).fill(SET.life)});
+const lcNew = (n, keep) => ({start: SET.life, n, life: new Array(n).fill(SET.life),
+  p: Array.from({length: n}, (_, i) => ({name: (keep && keep[i] && keep[i].name) || '', col: (keep && keep[i] && keep[i].col) || '', poison: 0, cmd: {}}))});
 if (!LC || !Array.isArray(LC.life)) LC = lcNew(SET.lcPlayers || 1);
 if (!LC.n) LC.n = LC.life.length; // saved by an older version (two players)
+if (!LC.p) LC.p = Array.from({length: LC.n}, () => ({name: '', col: '', poison: 0, cmd: {}}));
+const lcSave = () => store.set('phy.life', JSON.stringify(LC));
+const lcName = i => LC.p[i].name || (LC.n === 1 ? '' : (i === LC.n - 1 && LCLAY[LC.n][i][1] === 0 ? 'You' : `Player ${i + 1}`));
+const lcCmdMax = i => Math.max(0, ...Object.values(LC.p[i].cmd));
+const lcOut = i => LC.life[i] <= 0 ? '0 life' : LC.p[i].poison >= 10 ? '10 poison' : lcCmdMax(i) >= 21 ? '21 commander damage' : '';
 const lcD = [0, 0, 0, 0], lcT = [0, 0, 0, 0];
 // Panels: color, and which way the number faces (the player across or beside you).
 const LCLAY = {1: [['R', 0]], 2: [['U', 180], ['R', 0]], 3: [['U', 180], ['G', 90], ['R', 270]], 4: [['U', 90], ['B', 270], ['G', 90], ['R', 270]]};
-const LCCOL = {W: '#b9a678', U: '#2b6fb3', B: '#5b4a66', R: '#b8442f', G: '#2e8a55'};
+const LCCOL = {W: '#b9a678', U: '#2b6fb3', B: '#5b4a66', R: '#b8442f', G: '#2e8a55', P: '#6d4fa8', O: '#c46a1f', K: '#4b5260'};
 function renderLC(){
   const g = $('#lcgrid'), lay = LCLAY[LC.n];
   document.querySelectorAll('#lcn button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lcn === LC.n));
   if (g.childElementCount !== LC.n) {
     g.className = 'lcgrid n' + LC.n;
-    g.innerHTML = lay.map(([c, rot], i) => `<div class="lp" data-lp="${i}" style="--pc:${LCCOL[c]};--rot:${rot}deg;--fs:${LC.n === 1 ? '40vw' : LC.n === 2 ? '26vw' : '17vw'}" role="group" aria-label="Player ${i + 1}">
+    g.innerHTML = lay.map(([c, rot], i) => `<div class="lp" data-lp="${i}" style="--rot:${rot}deg;--fs:${LC.n === 1 ? '40vw' : LC.n === 2 ? '26vw' : '15vw'}" role="group" aria-label="Player ${i + 1}">
       <span class="zone m"></span><span class="zone p"></span>${rot % 180 ? '' : rot ? '<span class="pm m">+</span><span class="pm p">−</span>' : '<span class="pm m">−</span><span class="pm p">+</span>'}
-      <div class="face"><small></small><b></b><i>${LC.n > 1 ? (i === LC.n - 1 && rot === 0 ? 'You' : `Player ${i + 1}`) : ''}</i></div></div>`).join('');
+      <div class="face"><button class="lpm" data-lpm="${i}" aria-label="Player options">⋯</button><small></small><b></b><i></i><div class="badges2"></div></div></div>`).join('');
   }
   g.querySelectorAll('.lp').forEach((p, i) => {
+    const pl = LC.p[i], out = lcOut(i), cm = lcCmdMax(i);
+    p.style.setProperty('--pc', LCCOL[pl.col] || LCCOL[lay[i][0]]);
     p.querySelector('b').textContent = LC.life[i];
     p.querySelector('small').textContent = lcD[i] ? (lcD[i] > 0 ? '+' : '−') + Math.abs(lcD[i]) : '';
-    p.classList.toggle('dead', LC.life[i] <= 0);
+    p.querySelector('i').textContent = lcName(i);
+    p.querySelector('.badges2').innerHTML = (pl.poison ? `<span title="Poison">☠ ${pl.poison}</span>` : '') + (cm ? `<span title="Most commander damage from one commander">⚔ ${cm}</span>` : '') + (out ? `<span class="out">OUT · ${out}</span>` : '');
+    p.classList.toggle('dead', !!out);
   });
 }
+// Player options: name, color, poison and commander damage (commander damage also costs life).
+function lcPop(html){ $('#lcpopin').innerHTML = html; $('#lcpop').hidden = false; }
+function lcPlayerPop(i){
+  const pl = LC.p[i], others = LC.p.map((_, j) => j).filter(j => j !== i);
+  const step = (k, v, lab, sub) => `<div class="lcrow"><span class="t">${lab}${sub ? `<small>${sub}</small>` : ''}</span><div class="step"><button data-ps="${k}" data-v="-1" aria-label="Less">−</button><b>${v}</b><button data-ps="${k}" data-v="1" aria-label="More">+</button></div></div>`;
+  lcPop(`<h3>${esc(lcName(i) || 'Player')}</h3>
+    <input class="field" id="lcpname" value="${esc(pl.name)}" placeholder="Name" aria-label="Name" data-pi="${i}">
+    <div class="swatches">${Object.entries(LCCOL).map(([k, c]) => `<button data-pcol="${k}" style="background:${c}" aria-label="Color" aria-pressed="${(pl.col || LCLAY[LC.n][i][0]) === k}"></button>`).join('')}</div>
+    ${step('poison', pl.poison, 'Poison counters', '10 or more and they lose')}
+    ${others.length ? `<p class="small mute" style="margin:12px 0 0">Commander damage taken. It also takes away life; 21 from one commander and they lose.</p>` + others.map(j => step('cmd' + j, pl.cmd[j] || 0, 'From ' + esc(lcName(j) || 'Player ' + (j + 1)))).join('') : ''}
+    <div class="btns" style="margin-bottom:0"><button class="btn pri" data-lcclose>Done</button></div>`);
+  $('#lcpopin').dataset.pi = i;
+}
+$('#lcgrid').addEventListener('click', e => { const b = e.target.closest('[data-lpm]'); if (b) lcPlayerPop(+b.dataset.lpm); });
+$('#lcpop').addEventListener('click', e => {
+  if (e.target === $('#lcpop') || e.target.closest('[data-lcclose]')) { $('#lcpop').hidden = true; return; }
+  const i = +$('#lcpopin').dataset.pi, pl = LC.p[i];
+  const sw = e.target.closest('[data-pcol]'); if (sw) { pl.col = sw.dataset.pcol; lcSave(); renderLC(); $('#lcpopin').querySelectorAll('[data-pcol]').forEach(x => x.setAttribute('aria-pressed', x === sw)); return; }
+  const st = e.target.closest('[data-ps]'); if (st) {
+    const k = st.dataset.ps, v = +st.dataset.v;
+    if (k === 'poison') pl.poison = Math.max(0, pl.poison + v);
+    else { const j = +k.slice(3), now = pl.cmd[j] || 0, nv = Math.max(0, now + v); if (nv !== now) { pl.cmd[j] = nv; lcChange(i, -(nv - now)); } }
+    lcSave(); renderLC(); st.parentElement.querySelector('b').textContent = k === 'poison' ? pl.poison : pl.cmd[+k.slice(3)] || 0;
+    return;
+  }
+  const dv = e.target.closest('[data-die]'); if (dv) { const n = dv.dataset.die, r = n === 'coin' ? (Math.random() < .5 ? 'Heads' : 'Tails') : 1 + Math.floor(Math.random() * +n);
+    const box = $('#droll'); box.classList.remove('spin'); void box.offsetWidth; box.classList.add('spin');
+    box.innerHTML = `<b>${r}</b><small>${n === 'coin' ? 'Coin flip' : 'd' + n}</small>`;
+    const h = $('#dhist'); h.textContent = [`${n === 'coin' ? 'coin' : 'd' + n}: ${r}`].concat(h.textContent ? h.textContent.split(' · ') : []).slice(0, 6).join(' · '); }
+});
+$('#lcpop').addEventListener('input', e => { if (e.target.id === 'lcpname') { LC.p[+e.target.dataset.pi].name = e.target.value.trim().slice(0, 18); lcSave(); renderLC(); } });
+$('#lcdice').addEventListener('click', () => lcPop(`<h3>Dice &amp; coin</h3><div class="droll" id="droll"><b>–</b><small>Tap a die</small></div>
+  <div class="dice">${['4', '6', '8', '10', '12', '20'].map(n => `<button data-die="${n}">d${n}</button>`).join('')}<button data-die="coin" style="grid-column:span 2">Flip a coin</button></div>
+  <p class="small mute" id="dhist" style="min-height:18px;text-align:center"></p><div class="btns" style="margin-bottom:0"><button class="btn pri" data-lcclose>Done</button></div>`));
+// Who starts: the highlight runs around the table and slows down on a random player.
+$('#lcfirst').addEventListener('click', () => {
+  const ps = [...$('#lcgrid').querySelectorAll('.lp')]; if (!ps.length) return;
+  ps.forEach(x => x.classList.remove('first', 'pick'));
+  const win = Math.floor(Math.random() * ps.length);
+  if (SET.motion === 'calm' || ps.length === 1) { ps[win].classList.add('first'); return; }
+  const steps = ps.length * 3 + win; let k = 0;
+  const tick = () => { ps.forEach(x => x.classList.remove('pick')); ps[k % ps.length].classList.add('pick');
+    if (k === steps) { setTimeout(() => { ps[win].classList.remove('pick'); ps[win].classList.add('first'); navigator.vibrate && navigator.vibrate(30); }, 350); return; }
+    k++; setTimeout(tick, 70 + k * k * 1.6); };
+  tick();
+});
 function lcChange(i, v){
   LC.life[i] += v; lcD[i] += v; clearTimeout(lcT[i]); lcT[i] = setTimeout(() => { lcD[i] = 0; renderLC(); }, 2500);
   store.set('phy.life', JSON.stringify(LC)); renderLC();
@@ -1965,6 +2082,177 @@ document.addEventListener('click', e => {
 }, true);
 addEventListener('scroll', () => { const pop = $('#kwpop'); if (pop) pop.hidden = true; }, {passive: true});
 
+/* ---------- prices (Scryfall: TCGplayer in US dollars, Cardmarket in euros) ---------- */
+const money = (v, cur = SET.cur) => v == null || v === '' ? '' : (cur === 'eur' ? '€' : '$') + Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const priceOf = (c, cur = SET.cur) => { const p = c.prices || {}; return cur === 'eur' ? (p.eur ?? p.eur_foil) : (p.usd ?? p.usd_foil ?? p.usd_etched); };
+async function loadPrices(box){
+  if (!box || !canLive) return;
+  const name = box.dataset.price, oid = box.dataset.oid, cur = SET.cur, src = cur === 'eur' ? 'Cardmarket' : 'TCGplayer';
+  try {
+    const [def, low] = await Promise.all([
+      fetch(`https://api.scryfall.com/cards/named?exact=${encodeURIComponent(name)}`, {headers: {Accept: 'application/json'}}).then(r => r.ok ? r.json() : null),
+      fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(`oracleid:${oid} ${cur}>0`)}&order=${cur}&dir=asc&unique=prints`, {headers: {Accept: 'application/json'}}).then(r => r.ok ? r.json() : null),
+    ]);
+    if (!box.isConnected || !def) return;
+    const p = def.prices || {}, cheap = low && low.data && low.data[0];
+    const main = cur === 'eur' ? p.eur : p.usd, foil = cur === 'eur' ? p.eur_foil : p.usd_foil;
+    const buy = cur === 'eur' ? (def.purchase_uris || {}).cardmarket : (def.purchase_uris || {}).tcgplayer;
+    if (!main && !foil && !cheap) { box.innerHTML = '<p class="small mute">No current price for this card.</p>'; return; }
+    box.innerHTML = `<p class="sec">Price · ${src}</p><div class="pgrid">
+      ${main ? `<div><b>${money(main, cur)}</b>${esc(def.set_name)}</div>` : ''}${foil ? `<div><b>${money(foil, cur)}</b>Foil</div>` : ''}
+      ${cheap && cheap.id !== def.id ? `<div><b>${money(priceOf(cheap, cur), cur)}</b>Cheapest: ${esc(cheap.set_name)}</div>` : ''}</div>
+      ${buy ? `<p class="small"><a href="${esc(buy)}" target="_blank" rel="noopener">See it on ${src} ↗︎</a></p>` : ''}`;
+  } catch (e) { /* prices are a bonus; say nothing offline */ }
+}
+
+/* ---------- offline mode: every card and ruling kept on the phone ---------- */
+const PACK = 'phylactory-pack', PACK_FILES = ['data/brackets.json', 'data/rules.json', 'data/cards.json', 'data/thumbs.json', 'data/combos.json', 'data/upcoming.json']
+  .concat(Array.from({length: 128}, (_, i) => `data/c/${String(i).padStart(3, '0')}.json`));
+const packInfo = () => { try { return JSON.parse(store.get('phy.pack')) || null; } catch (e) { return null; } };
+let packRun = null;
+async function savePack(onProgress){
+  if (packRun) return packRun;
+  packRun = (async () => {
+    const c = await caches.open(PACK); let done = 0, bytes = 0;
+    const queue = PACK_FILES.slice();
+    const worker = async () => { for (let f; (f = queue.shift());) {
+      const url = new URL(f, location.href).href, r = await fetch(url, {cache: 'no-cache'});
+      if (!r.ok) throw new Error(f + ' ' + r.status);
+      const b = await r.clone().arrayBuffer(); bytes += b.byteLength; await c.put(url, r);
+      done++; onProgress && onProgress(done, PACK_FILES.length, bytes);
+    } };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    store.set('phy.pack', JSON.stringify({t: Date.now(), bytes, n: done}));
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  })();
+  try { await packRun; } finally { packRun = null; }
+}
+async function dropPack(){ if (window.caches) await caches.delete(PACK); store.set('phy.pack', ''); }
+// Keep the offline copy fresh: once a week, in the background, when online.
+function packAutoRefresh(){
+  const info = packInfo();
+  if (!info || !SET.packAuto || !navigator.onLine || !window.caches || Date.now() - info.t < 7 * 864e5) return;
+  setTimeout(() => savePack().catch(() => {}), 15000);
+}
+function packRow(){
+  const info = packInfo();
+  return `<li class="srow"><div class="t">Save everything for offline<small id="packst">${info ? `Saved ${new Date(info.t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})} · ${(info.bytes / 1048576).toFixed(0)} MB · all ${C ? C.length.toLocaleString() : ''} cards and rulings` : 'Every card and ruling on your phone, for games with no signal (about 40 MB)'}</small></div><button class="link" data-act="pack">${info ? 'Update' : 'Save'}</button>${info ? '<button class="link" data-act="unpack" style="margin-left:10px">Remove</button>' : ''}</li>`;
+}
+
+/* ---------- card scanner: the camera reads the card's name (Tesseract OCR, on the phone) ---------- */
+// The name is matched against all card names by shared letter triples, so small reading mistakes still find the card.
+let TRI = null;
+const tri = t => { t = ` ${t} `; const out = new Set(); for (let i = 0; i < t.length - 2; i++) out.add(t.slice(i, i + 3)); return out; };
+const cleanName = t => t.toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9', -]/g, ' ').replace(/\s+/g, ' ').trim();
+function matchNames(text, k = 4){
+  if (!C) return [];
+  if (!TRI) TRI = C.map(c => { const n = c[0].split(' // ')[0]; return [c[0], tri(cleanName(n)), n.length]; });
+  const words = cleanName(text).split(' ').filter(Boolean);
+  // Mana symbols read as letters at the end of the line: also try the line without its last few words.
+  const tries = []; for (let cut = 0; cut <= Math.min(3, words.length - 1); cut++) { const t = words.slice(0, words.length - cut).join(' '); if (t.replace(/[^a-z]/g, '').length >= 3) tries.push(tri(t)); }
+  if (!tries.length) return [];
+  const best = new Map();
+  for (const [name, ts] of TRI) {
+    let sc = 0;
+    for (const q of tries) { let both = 0; for (const g of q) if (ts.has(g)) both++; const d = 2 * both / (q.size + ts.size); if (d > sc) sc = d; }
+    if (sc > 0.45 && (!best.has(name) || best.get(name) < sc)) best.set(name, sc);
+  }
+  return [...best].sort((a, b) => b[1] - a[1]).slice(0, k);
+}
+const SCAN = {worker: null, stream: null, busy: false, loop: 0, mode: 'open', last: ''};
+async function scanWorker(){
+  if (SCAN.worker) return SCAN.worker;
+  if (!window.Tesseract) await new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js'; sc.onload = ok; sc.onerror = () => bad(new Error('Couldn\'t load the scanner. It needs the internet the first time.')); document.head.append(sc); });
+  const w = await Tesseract.createWorker('eng', 1, {workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js'});
+  await w.setParameters({tessedit_pageseg_mode: '7', tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',-. "});
+  return (SCAN.worker = w);
+}
+// Crop the part of the picture inside the guide box, enlarge it and make it black text on white.
+function scanCrop(src, sw, sh, box){
+  const cv = document.createElement('canvas'), H = 96, W = Math.round(H * box.w / box.h);
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', {willReadFrequently: true});
+  g.drawImage(src, box.x, box.y, box.w, box.h, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H), px = d.data; let sum = 0;
+  for (let i = 0; i < px.length; i += 4) { const v = 0.3 * px[i] + 0.59 * px[i + 1] + 0.11 * px[i + 2]; px[i] = px[i + 1] = px[i + 2] = v; sum += v; }
+  const mean = sum / (px.length / 4), inv = mean < 110;
+  for (let i = 0; i < px.length; i += 4) { let v = px[i]; if (inv) v = 255 - v; v = Math.max(0, Math.min(255, (v - 128) * 1.6 + 128)); px[i] = px[i + 1] = px[i + 2] = v; }
+  g.putImageData(d, 0, 0);
+  return cv;
+}
+function videoBox(){
+  const v = $('#scanv'), b = $('#scanbox').getBoundingClientRect(), r = v.getBoundingClientRect();
+  const vW = v.videoWidth, vH = v.videoHeight; if (!vW) return null;
+  const sc = Math.max(r.width / vW, r.height / vH), ox = (r.width - vW * sc) / 2, oy = (r.height - vH * sc) / 2;
+  return {x: Math.max(0, (b.left - r.left - ox) / sc), y: Math.max(0, (b.top - r.top - oy) / sc), w: b.width / sc, h: b.height / sc};
+}
+async function scanOnce(fromPhoto){
+  if (SCAN.busy) return; SCAN.busy = true;
+  try {
+    const w = await scanWorker(); let texts = [];
+    if (fromPhoto) {
+      // A photo of the whole card: read the top strip, where the name is, a few ways.
+      const img = fromPhoto, W = img.naturalWidth || img.width, Hh = img.naturalHeight || img.height;
+      for (const [top, h] of [[0.03, 0.09], [0.02, 0.12], [0.05, 0.08]]) texts.push((await w.recognize(scanCrop(img, W, Hh, {x: W * 0.04, y: Hh * top, w: W * 0.92, h: Hh * h}))).data.text);
+    } else {
+      const box = videoBox(); if (!box) return;
+      texts.push((await w.recognize(scanCrop($('#scanv'), 0, 0, box))).data.text);
+    }
+    let best = [];
+    for (const t of texts) for (const line of t.split('\n')) { const m = matchNames(line); if (m.length && (!best.length || m[0][1] > best[0][1])) best = m; }
+    if (best.length && best[0][1] >= (fromPhoto ? 0.5 : 0.62)) scanShow(best);
+    else if (fromPhoto) $('#scanmsg').textContent = 'Couldn\'t read a card name. Try a photo with the card filling the picture, or use the live camera.';
+  } catch (e) { $('#scanmsg').textContent = e.message; }
+  finally { SCAN.busy = false; }
+}
+function scanShow(best){
+  const [name, sc] = best[0];
+  if (name === SCAN.last && $('#scanres').childElementCount) return;
+  SCAN.last = name; clearInterval(SCAN.loop); SCAN.loop = 0;
+  $('#scanbox').classList.add('hit'); navigator.vibrate && navigator.vibrate(25);
+  $('#scanmsg').textContent = sc > 0.8 ? 'Found it' : 'Is this it?';
+  const e = CIdx.get(norm(name)), h = e && THUMBS && THUMBS[e[4]];
+  const pic = h ? `https://cards.scryfall.io/small/front/${h[0]}/${h[1]}/${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}.jpg` : '';
+  $('#scanres').innerHTML = `<div class="hitcard">${pic ? `<img src="${pic}" alt="">` : ''}<div class="t"><b>${esc(name)}</b><small>${Math.round(sc * 100)}% match</small>
+    <div class="acts"><button data-scanopen="${esc(name)}">Open card</button><button data-scanjudge="${esc(name)}">${SCAN.mode === 'judge' ? 'Add to the Judge' : 'Ask the Judge'}</button><button class="alt" data-scanagain>Scan another</button></div></div></div>
+    ${best.length > 1 ? `<div class="others">${best.slice(1).map(([n]) => `<button data-scanpick="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}`;
+}
+async function scanOpen(mode){
+  SCAN.mode = mode; SCAN.last = '';
+  $('#scan').hidden = false; $('#scanres').innerHTML = ''; $('#scanbox').classList.remove('hit');
+  $('#scanmsg').textContent = 'Getting the scanner ready…';
+  try {
+    SCAN.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 1920}, height: {ideal: 1080}}, audio: false});
+    $('#scanv').srcObject = SCAN.stream; await $('#scanv').play().catch(() => {});
+  } catch (e) { $('#scanmsg').textContent = 'The camera isn\'t available. Allow camera access, or tap Photo to pick a picture.'; }
+  try { await scanWorker(); } catch (e) { $('#scanmsg').textContent = e.message; return; }
+  if (SCAN.stream) { $('#scanmsg').textContent = 'Hold the card so its name sits in the box'; scanLoop(); }
+}
+function scanLoop(){ clearInterval(SCAN.loop); SCAN.loop = setInterval(() => { if (!document.hidden) scanOnce(); }, 900); }
+function scanClose(){
+  clearInterval(SCAN.loop); SCAN.loop = 0;
+  if (SCAN.stream) { SCAN.stream.getTracks().forEach(t => t.stop()); SCAN.stream = null; }
+  $('#scanv').srcObject = null; $('#scan').hidden = true;
+}
+$('#scanbtn').addEventListener('click', () => scanOpen('open'));
+$('#askscan').addEventListener('click', () => scanOpen('judge'));
+$('#scanx').addEventListener('click', scanClose);
+$('#scango').addEventListener('click', () => scanOnce());
+$('#scanf').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => { $('#scanmsg').textContent = 'Reading the photo…'; scanOnce(img).finally(() => URL.revokeObjectURL(img.src)); };
+  img.src = URL.createObjectURL(f); e.target.value = '';
+});
+$('#scan').addEventListener('click', e => {
+  const t = e.target.closest('[data-scanopen],[data-scanjudge],[data-scanagain],[data-scanpick]'); if (!t) return;
+  const d = t.dataset;
+  if (d.scanpick) { scanShow([[d.scanpick, 1]]); return; }
+  if (d.scanagain) { SCAN.last = ''; $('#scanres').innerHTML = ''; $('#scanbox').classList.remove('hit'); $('#scanmsg').textContent = 'Hold the card so its name sits in the box'; if (SCAN.stream) scanLoop(); return; }
+  const name = d.scanopen || d.scanjudge; scanClose();
+  if (d.scanopen) openItem({k: 'card', id: name});
+  else { askAddCard(name); location.hash = 'ask'; setTimeout(() => $('#askq').focus(), 150); }
+});
+
 /* ---------- settings ---------- */
 const swRow = (key, title, sub, on) => `<li class="srow"><label><span class="t">${title}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" class="sw" data-opt="${key}"${on ? ' checked' : ''}></label></li>`;
 const segRow = (key, title, opts) => `<li class="srow"><div class="t">${title}</div><div class="fopts">${opts.map(([v, l]) => `<button data-opt="${key}" data-v="${v}" aria-pressed="${String(SET[key]) === String(v)}">${l}</button>`).join('')}</div></li>`;
@@ -1996,6 +2284,13 @@ function settingsView(){
     ${swRow('think', 'Think it through by default', 'Slower, for tricky stacks and layers', $('#askthink').checked)}
     <li class="srow"><div class="t">Your PC<small>${esc(HELPER.replace('https://', ''))}</small></div><button class="link" data-act="ping">Test</button></li>
   </ul>
+  <p class="sec">Prices</p><ul class="list slist">
+    ${segRow('cur', 'Show prices in', [['usd', 'US $ · TCGplayer'], ['eur', '€ · Cardmarket']])}
+  </ul>
+  <p class="sec">Offline</p><ul class="list slist">
+    ${packRow()}
+    ${swRow('packAuto', 'Keep it up to date', 'Refreshes the offline copy once a week when you are online', SET.packAuto)}
+  </ul>
   <p class="sec">Data on this phone</p><ul class="list slist">
     <li class="srow"><div class="t">Past questions<small>${asks} saved</small></div><button class="link" data-act="clrasks"${asks ? '' : ' disabled'}>Clear</button></li>
     <li class="srow"><div class="t">Saved decks<small>${nd} saved</small></div><button class="link" data-act="clrdecks"${nd ? '' : ' disabled'}>Delete all</button></li>
@@ -2006,7 +2301,7 @@ function settingsView(){
     ${B ? B.sources.map(x => `<li><a class="row" href="${esc(x.u)}" target="_blank" rel="noopener"><span class="t">${esc(x.t)}<small>Brackets and Game Changers</small></span></a></li>`).join('') : ''}
   </ul>
   <p class="sec">About</p>
-  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v0.15.0</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
+  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v0.16.0</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
   ${log ? log.outerHTML : ''}`];
 }
 document.addEventListener('change', e => {
@@ -2021,6 +2316,10 @@ document.addEventListener('click', e => {
     if ((b.dataset.opt === 'life' || b.dataset.opt === 'lcPlayers') && LC.life.every(x => x === LC.start)) { LC = lcNew(SET.lcPlayers); lcD.fill(0); store.set('phy.life', JSON.stringify(LC)); $('#lcgrid').innerHTML = ''; renderLC(); } return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
   if (a.dataset.act === 'ping') { a.textContent = 'Testing…'; helperGet('/api/status', 8000).then(st => { a.textContent = st.app === 'phylactory-helper' ? `Connected ✓ (helper ${st.version})` : 'Not the helper'; }).catch(() => { a.textContent = 'No answer'; }); }
+  else if (a.dataset.act === 'pack') { if (!window.caches) { a.textContent = 'Not supported here'; return; } a.disabled = true;
+    savePack((d, n, b) => { const st = $('#packst'); if (st) st.textContent = `Saving… ${Math.floor(d * 100 / n)}% (${(b / 1048576).toFixed(0)} MB)`; })
+      .then(() => { if (stack.length) renderSheet(); }).catch(err => { a.disabled = false; const st = $('#packst'); if (st) st.textContent = 'Couldn\'t finish: ' + err.message + '. Try again on a better connection.'; }); }
+  else if (a.dataset.act === 'unpack') { if (confirmDel(a)) dropPack().then(() => renderSheet()); }
   else if (a.dataset.act === 'clrasks') { if (confirmDel(a)) { store.set('phy.asks', '[]'); renderAskHist(); renderSheet(); } }
   else if (a.dataset.act === 'clrdecks') { if (confirmDel(a)) { saveDecks([]); renderDecks(); renderSheet(); } }
   else if (a.dataset.act === 'clrcache') { if (confirmDel(a)) { (window.caches ? caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('phylactory-')).map(x => caches.delete(x)))) : Promise.resolve()).then(() => location.reload()); } }
@@ -2161,7 +2460,7 @@ $('#gmode').addEventListener('click', e => { const b = e.target.closest('[data-g
   const flash = (p, s) => { const z = p.querySelector(s < 0 ? '.zone.m' : '.zone.p'); z.classList.add('flash'); setTimeout(() => z.classList.remove('flash'), 140); };
   const end = () => { if (hold) { clearTimeout(hold.t); clearInterval(hold.r); hold = null; } };
   $('#lcgrid').addEventListener('pointerdown', e => {
-    const p = e.target.closest('.lp'); if (!p) return;
+    const p = e.target.closest('.lp'); if (!p || e.target.closest('.lpm')) return;
     end();
     const i = +p.dataset.lp, s = sideOf(p, e);
     hold = {i, s, big: false, x: e.clientX, y: e.clientY};
@@ -2178,8 +2477,8 @@ $('#gmode').addEventListener('click', e => { const b = e.target.closest('[data-g
   ['pointercancel', 'pointerleave'].forEach(ev => $('#lcgrid').addEventListener(ev, end));
   $('#lcgrid').addEventListener('contextmenu', e => e.preventDefault());
 }
-$('#lcn').addEventListener('click', e => { const b = e.target.closest('[data-lcn]'); if (!b) return; LC = lcNew(+b.dataset.lcn); lcD.fill(0); store.set('phy.life', JSON.stringify(LC)); $('#lcgrid').innerHTML = ''; renderLC(); });
-$('#lcreset').addEventListener('click', () => { LC = lcNew(LC.n); lcD.fill(0); store.set('phy.life', JSON.stringify(LC)); renderLC(); });
+$('#lcn').addEventListener('click', e => { const b = e.target.closest('[data-lcn]'); if (!b) return; LC = lcNew(+b.dataset.lcn, LC.p); lcD.fill(0); store.set('phy.life', JSON.stringify(LC)); $('#lcgrid').innerHTML = ''; renderLC(); });
+$('#lcreset').addEventListener('click', () => { LC = lcNew(LC.n, LC.p); $('#lcgrid').querySelectorAll('.lp').forEach(x => x.classList.remove('first')); lcD.fill(0); store.set('phy.life', JSON.stringify(LC)); renderLC(); });
 $('#gundo').addEventListener('click', () => { if (!gHist.length) return; G = JSON.parse(gHist.pop()); gSave(); renderGame(); });
 $('#gnew').addEventListener('click', () => {
   if (G) { gSet.n = G.players.length; gSet.life = G.start; G.players.forEach((p, i) => { gSet.names[i] = p.n; gSet.partner[i] = !!p.partner; }); }
@@ -2273,6 +2572,7 @@ $('#dl').value = store.get('mtgr.deck') || '';
     $('#about').insertAdjacentHTML('beforeend', `<li><a class="row" href="https://scryfall.com/docs/api/bulk-data" target="_blank" rel="noopener"><span class="t">Cards and rulings<small>Oracle text and rulings via Scryfall · ${C.length.toLocaleString()} cards · ${fmtDate(cj.updated)}</small></span></a></li>`);
     setStatus(''); runSearch();
     deckAlerts();
+    packAutoRefresh();
     fetch('data/thumbs.json').then(r => r.json()).then(t => { THUMBS = t.t; if ($('#q').value.trim()) runSearch(); }).catch(() => {});
   } catch (err) { setStatus('Load failed'); $('#results').innerHTML = `<p class="empty">Couldn't load data: ${esc(err.message)}</p>`; }
 })();

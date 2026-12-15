@@ -1,10 +1,12 @@
 // MTG Officiated service worker: opens instantly from the phone's cache, keeps data fresh in the background,
 // and works offline. Bump VERSION with every release; caches from older versions are deleted on activate.
-const VERSION = 'v0.15.0';
+const VERSION = 'v0.16.0';
 const SHELL = `phylactory-shell-${VERSION}`; // the app itself
 const DATA = `phylactory-data-${VERSION}`;   // rules, cards and lists; fresh per release so new code never reads old formats
 const ART = 'phylactory-art';                // card images (never change for a given address)
 const FONTS = 'phylactory-fonts';
+const PACK = 'phylactory-pack';
+const LIBS = 'phylactory-libs';             // the card scanner's reading engine (Tesseract), from jsDelivr             // the offline copy saved from Settings; kept across releases
 const ART_MAX = 800;
 const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 const DATA_FILES = ['data/brackets.json', 'data/rules.json', 'data/cards.json', 'data/upcoming.json'];
@@ -17,7 +19,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  const keep = new Set([SHELL, DATA, ART, FONTS]);
+  const keep = new Set([SHELL, DATA, ART, FONTS, PACK, LIBS]);
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith('phylactory-') && !keep.has(k)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
@@ -40,10 +42,15 @@ async function networkFirst(req, cacheName, ignoreSearch = true, wait = 3000) {
   return hit || net;
 }
 
-// Cached copy at once, refreshed in the background for next time.
+// Cached copy at once, refreshed in the background for next time. Data files also fall back to the offline copy,
+// and a fresh download also refreshes the offline copy when there is one.
 async function staleWhileRevalidate(e, req, cacheName) {
-  const c = await caches.open(cacheName), hit = await c.match(req, {ignoreSearch: true});
-  const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; });
+  const c = await caches.open(cacheName), pack = cacheName === DATA ? await caches.open(PACK) : null;
+  const hit = (await c.match(req, {ignoreSearch: true})) || (pack && await pack.match(req, {ignoreSearch: true}));
+  const net = fetch(req).then(async res => {
+    if (res.ok) { c.put(req, res.clone()); if (pack && await pack.match(req, {ignoreSearch: true})) pack.put(req, res.clone()); }
+    return res;
+  });
   if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
   return net;
 }
@@ -63,6 +70,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const h = url.hostname;
   if (h === 'cards.scryfall.io' || h === 'svgs.scryfall.io') { e.respondWith(cacheFirst(req, ART, ART_MAX)); return; }
+  if (h === 'cdn.jsdelivr.net') { e.respondWith(cacheFirst(req, LIBS)); return; } // versioned addresses, so they never change
   if (h === 'fonts.gstatic.com') { e.respondWith(cacheFirst(req, FONTS)); return; }
   if (h === 'fonts.googleapis.com') { e.respondWith(staleWhileRevalidate(e, req, FONTS)); return; }
   // Each Scryfall query is its own answer, so match the full address when offline.
