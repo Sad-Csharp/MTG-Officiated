@@ -2,6 +2,9 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.0.0 · 2026-12-15
+First full release. No feature changes from v0.19.0: this marks the app as complete and tested end to end (every tab at four phone widths, offline start, the Judge against ten kinds of helper replies, the card scanner on real card photos, and speed on a slowed processor).
+
 ## v0.19.0 · 2026-12-15
 ### Added
 - Settings → Animations: Full / Calm / Off (Calm now stops only the effects that keep moving, Off stops everything, as Calm used to); Speed (slow, normal, fast) for the stripe, name shine, tab shine and tab switching; Switching tabs (instant, fade, slide); App name (moving colors, still colors, gold, white); Color stripe (five colors, section color, gold, off; replaces the on/off switch); Tab bar shine on/off. Reset in Colors & brightness also resets these.
