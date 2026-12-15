@@ -2,6 +2,14 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.9.2 · 2026-12-14
+### Changed
+- The title is bigger and brighter with a neon glow; the color stripe is thinner with a softer glow.
+### Fixed
+- The ↗ arrows showed as blue emoji boxes on iPhone (now forced to text style).
+- Content no longer shows hard edges around and below the floating tab bar (it fades out under it).
+- Removed the dark halo around the top-right buttons and the double outline on the chosen tab.
+
 ## v0.9.1 · 2026-12-14
 ### Changed
 - Neon title bar: the five-color stripe is brighter, glows and slowly flows along, and the name shimmers in brighter colors with a soft glow.
