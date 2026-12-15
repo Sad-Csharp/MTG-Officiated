@@ -1,13 +1,14 @@
-"""Download the latest official data and rebuild data/ for The Phylactory.
+"""Download the latest official data and rebuild data/ for MTG Officiated.
 
 Sources: the Comprehensive Rules text from magic.wizards.com/en/rules, Scryfall's
-Oracle Cards and Rulings bulk files, and Commander Spellbook's combo export. Run: python tools/refresh.py
+Oracle Cards and Rulings bulk files, Commander Spellbook's combo export, and Scryfall's
+Secret Lair and set lists. Run: python tools/refresh.py
 """
 import gzip, json, pathlib, re, subprocess, sys, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / ".raw"
-HEADERS = {"User-Agent": "ThePhylactory/0.3 (+https://github.com/Sad-Csharp/The-Phylactory)",
+HEADERS = {"User-Agent": "MTGOfficiated/0.8 (+https://github.com/Sad-Csharp/MTG-Officiated)",
            "Accept": "application/json;q=0.9,*/*;q=0.8"}
 
 
@@ -49,6 +50,12 @@ def main() -> None:
         subprocess.run([sys.executable, str(ROOT / "tools" / "combos.py"), str(RAW / "variants.json"), str(ROOT / "data" / "combos.json")], check=True)
     except Exception as e:  # keep last week's combo list rather than failing the whole refresh
         print(f"::warning::Could not refresh two-card combos from Commander Spellbook: {e}")
+
+    # Secret Lair drops and new sets for the Search tab (the app also loads these live).
+    try:
+        subprocess.run([sys.executable, str(ROOT / "tools" / "upcoming.py"), str(ROOT / "data" / "upcoming.json")], check=True)
+    except Exception as e:
+        print(f"::warning::Could not refresh Secret Lair drops and sets from Scryfall: {e}")
 
     # Warn when Scryfall's Game Changer flags no longer match data/brackets.json (the official list there is hand-kept).
     ours = {n for c in json.loads((ROOT / "data" / "brackets.json").read_text())["gameChangers"]["categories"] for n in c["cards"]}

@@ -1,10 +1,11 @@
 package helper
 
-// The helper's web API, used by The Phylactory app on your phone through Tailscale:
+// The helper's web API, used by the MTG Officiated app on your phone through Tailscale:
 //   GET  /api/ping    -> "phylactory-helper"
 //   GET  /api/status  -> version, AI state, data dates
 //   POST /api/setup   -> download the AI (once)
 //   POST /api/ask     -> answer a rules question, streamed as server-sent events
+//   POST /api/warm    -> load the AI now, so the next question does not wait for it
 //   POST /api/quit    -> close the helper (this PC only; used by the installer)
 
 import (
@@ -113,6 +114,7 @@ func (s *Server) Serve(l net.Listener) error {
 	mux.HandleFunc("/api/status", s.status)
 	mux.HandleFunc("/api/setup", s.setup)
 	mux.HandleFunc("/api/ask", s.ask)
+	mux.HandleFunc("/api/warm", s.warm)
 	mux.HandleFunc("/api/quit", s.quit)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
@@ -122,7 +124,7 @@ func (s *Server) Serve(l net.Listener) error {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		fmt.Fprintf(w, `<!doctype html><meta name="viewport" content="width=device-width"><title>Phylactory Helper</title>`+
 			`<body style="font:16px system-ui;background:#2e1f14;color:#f5ecdf;padding:24px"><h1>Phylactory Helper %s</h1>`+
-			`<p>This is the local AI for The Phylactory. Open <a style="color:#8fc0ff" href="%s#ask">The Phylactory</a>, go to the Ask tab, and paste this page's address.</p>`, s.Version, s.Site)
+			`<p>This is the local AI for MTG Officiated. Open <a style="color:#8fc0ff" href="%s#ask">MTG Officiated</a>, go to the Ask tab, and paste this page's address.</p>`, s.Version, s.Site)
 	})
 	srv := &http.Server{Handler: s.cors(mux), ReadHeaderTimeout: 20 * time.Second}
 	return srv.Serve(l)
@@ -206,13 +208,15 @@ func (s *Server) quit(w http.ResponseWriter, r *http.Request) {
 type askReq struct {
 	Question string   `json:"question"`
 	Cards    []string `json:"cards"`
+	Think    bool     `json:"think"` // reason step by step first: slower, for tricky stacks
 	History  []struct {
 		Q string `json:"q"`
 		A string `json:"a"`
 	} `json:"history"`
 }
 
-const systemPrompt = `<|think|>You are a certified Magic: The Gathering rules judge helping a player during a casual Commander game.
+// systemPrompt is the judge's brief. Gemma 4 reasons first only when <|think|> leads the prompt; ask adds it on request.
+const systemPrompt = `You are a certified Magic: The Gathering rules judge helping a player during a casual Commander game.
 
 Answer ONLY from the SOURCES given with the question: Comprehensive Rules excerpts, Oracle card text and rulings. Do not rely on memory for card text or rules. If the sources do not settle the question, say exactly what is missing instead of guessing.
 
@@ -271,7 +275,11 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	send(map[string]any{"t": "status", "text": "Looking up the rules and cards"})
-	ctx := s.Store.Gather(q.Question, q.Cards, 30000)
+	budget, maxTokens, prompt := 20000, 1200, systemPrompt // fast: fewer sources to read, no reasoning pass
+	if q.Think {
+		budget, maxTokens, prompt = 30000, 4096, "<|think|>"+systemPrompt
+	}
+	ctx := s.Store.Gather(q.Question, q.Cards, budget)
 	var cards, rules []string
 	var src strings.Builder
 	src.WriteString("SOURCES\n\n")
@@ -292,7 +300,7 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 	send(map[string]any{"t": "sources", "cards": cards, "rules": rules})
 	s.Logf("Question from %s: %q (%d cards, %d rules)", who(r), trim(q.Question, 120), len(cards), len(rules))
 
-	msgs := []chatMsg{{Role: "system", Content: systemPrompt}}
+	msgs := []chatMsg{{Role: "system", Content: prompt}}
 	for i, h := range q.History {
 		if i >= 3 {
 			break
@@ -302,12 +310,12 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 	msgs = append(msgs, chatMsg{Role: "user", Content: src.String() + "\nQUESTION: " + q.Question})
 
 	if s.AI.Status()["state"] != "running" {
-		send(map[string]any{"t": "status", "text": "Waking up the AI on your PC (about 10 seconds)"})
+		send(map[string]any{"t": "status", "text": "Waking up the AI on your PC (a few seconds)"})
 	}
 	thinkingSent := false
 	t0 := time.Now()
 	n := 0
-	err := s.AI.Chat(msgs, 4096, func() {
+	err := s.AI.Chat(msgs, maxTokens, q.Think, func() {
 		if !thinkingSent {
 			thinkingSent = true
 			send(map[string]any{"t": "status", "text": "Thinking it through"})
@@ -325,8 +333,19 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 		fail("The AI did not write an answer. Try asking again.")
 		return
 	}
-	s.Logf("Answered in %.1f s", time.Since(t0).Seconds())
+	s.Logf("Answered in %.1f s (think: %v)", time.Since(t0).Seconds(), q.Think)
 	send(map[string]any{"t": "done"})
+}
+
+// warm loads the AI in the background when the app opens, so the first question is answered right away.
+func (s *Server) warm(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(map[string]any{"warming": s.AI.Warm()})
 }
 
 func trim(s string, n int) string {

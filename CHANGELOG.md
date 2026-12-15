@@ -1,6 +1,22 @@
 # Changelog
 
-All notable changes to The Phylactory are listed here. Versions follow semantic versioning.
+All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
+
+## v0.8.0 · 2026-12-14
+### Added
+- Secret Lair on the Search tab: recent and coming drops with dates and cards (Scryfall), named when announced (`tools/secretlair.json`). Tap a drop to see its cards.
+- New and upcoming sets on the Search tab; tap one to see its cards.
+- Small card pictures next to card results in search (`data/thumbs.json`, loaded after the index).
+- Basic two-player life counter in Game, with the full tracker one tap away.
+- Ask: a Think it through switch (off answers fastest), and the app wakes the AI on your PC when it opens.
+### Changed
+- Renamed to MTG Officiated™; the site is now sad-csharp.github.io/MTG-Officiated. The name shimmers and now and then shows one of its other names.
+- Calmer layout modeled on iOS: large page titles, grouped lists, fewer borders and glows.
+- One search bar, on the Search tab. Floating tab bar with Search, Rules, Brackets and Ask; Stack is part of Rules; Game and About open from the top-right buttons.
+- Keywords to know shows four random keywords from a pool of 47 on each visit, with Shuffle.
+- Jump to a rule is now Most looked up, in Rules. The version number moved to the bottom of Search and to About.
+### Fixed
+- Offline, a Scryfall lookup could show the saved answer to a different lookup.
 
 ## v0.7.0 · 2026-12-14
 ### Added

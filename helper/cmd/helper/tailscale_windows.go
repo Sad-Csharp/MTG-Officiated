@@ -86,7 +86,7 @@ func tsCheck() bool {
 	link := "https://" + name + ":" + strconv.Itoa(helper.HTTPSPort)
 	if cfg, err := tsRun(exe, 15*time.Second, "serve", "status", "--json"); err == nil && strings.Contains(string(cfg), target) {
 		if was, _ := tsInfo(); was == "" {
-			balloon("Phone address ready", "In The Phylactory's Ask tab, use "+link+" (right-click this icon to copy it)")
+			balloon("Phone address ready", "In MTG Officiated's Ask tab, use "+link+" (right-click this icon to copy it)")
 		}
 		setTs(link, "")
 		return true
@@ -118,7 +118,7 @@ func tsCheck() bool {
 	}
 	if cfg, err := tsRun(exe, 15*time.Second, "serve", "status", "--json"); err == nil && strings.Contains(string(cfg), target) {
 		setTs(link, "")
-		balloon("Phone address ready", "In The Phylactory's Ask tab, use "+link+" (right-click this icon to copy it)")
+		balloon("Phone address ready", "In MTG Officiated's Ask tab, use "+link+" (right-click this icon to copy it)")
 		return true
 	}
 	if _, s := tsInfo(); s == "Turning on Tailscale HTTPS..." {

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Phylactory™</title>
-<meta name="claude:search" content="The Phylactory, a phone-first Magic: The Gathering rules reference. Search the Comprehensive Rules, keyword abilities, keyword actions and the glossary, look up any card's Oracle text and official rulings, and see Commander bracket limits and the Game Changers list at a glance. Includes a decklist checker that counts Game Changers and flags banned cards. Like a judge's pocket rulebook or a rules lookup app.">
+<title>MTG Officiated™</title>
+<meta name="claude:search" content="MTG Officiated (formerly The Phylactory), a phone-first Magic: The Gathering rules reference. Search the Comprehensive Rules, keyword abilities, keyword actions and the glossary, look up any card's Oracle text and official rulings, and see Commander bracket limits and the Game Changers list at a glance. Includes a decklist checker that counts Game Changers and flags banned cards. Like a judge's pocket rulebook or a rules lookup app.">
 <meta name="theme-color" content="#24170e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Phylactory">
+<meta name="apple-mobile-web-app-title" content="Officiated">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,8 +20,8 @@
 --W:#f1e8c8;--U:#2f86d6;--B:#a993b3;--R:#e2513a;--G:#35a866;--M:#d8b25a;--vc:var(--W);--vci:#1b1710;--band:var(--vc)}
 body[data-v=game]{--vc:var(--U);--vci:#fff}body[data-v=rules]{--vc:var(--B);--vci:#140f17}body[data-v=stack]{--vc:var(--R);--vci:#fff}body[data-v=brackets]{--vc:var(--G);--vci:#fff}body[data-v=ask]{--vc:var(--M);--vci:#1b1505}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
 a{color:var(--acc)}button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -34,37 +34,48 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <body>
 
 <style>
-header{background:var(--hdr);color:var(--ink);padding:calc(14px + env(safe-area-inset-top)) 0 16px;position:relative;border-bottom:1px solid var(--line)}
-header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:linear-gradient(90deg,var(--W) 0 20%,var(--U) 20% 40%,#4a3d52 40% 60%,var(--R) 60% 80%,var(--G) 80%)}
-.pips{display:flex;gap:3px;margin-left:auto}.pip{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#15121a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
-.pip.W{background:var(--W)}.pip.U{background:var(--U);color:#fff}.pip.B{background:#4a3d52;color:#d9cce0}.pip.R{background:var(--R);color:#fff}.pip.G{background:var(--G);color:#fff}
-header .top{display:flex;align-items:center;gap:10px}
-header .top{flex-wrap:wrap;row-gap:8px}
-header h1{font-size:26px;letter-spacing:.5px;color:var(--W);white-space:nowrap}
-.tm{font:600 .45em Inter,sans-serif;vertical-align:1.1em;margin-left:2px}
-@media (max-width:520px){header .pips{order:3;flex-basis:100%;margin-left:0}}
-.ver{font:600 12px Inter,sans-serif;background:var(--card2);border:1px solid var(--line);padding:2px 8px;border-radius:999px;color:var(--mute)}
-#status{display:block;font-size:13px;color:var(--mute);margin-top:6px}#status:empty{display:none}
-.sbox{margin-top:12px;position:relative}
-.sbox input{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 44px 0 16px;font-size:17px;background:var(--card);color:var(--ink);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
-.sbox input:focus{border-color:var(--vc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--vc) 35%,transparent)}
+.appbar{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);padding-top:env(safe-area-inset-top)}
+.appbar::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--W) 0 20%,var(--U) 20% 40%,#6e5a78 40% 60%,var(--R) 60% 80%,var(--G) 80%);opacity:.85}
+.appbar .wrap{display:flex;align-items:center;gap:10px;min-height:56px;padding-top:4px}
+.brand{flex:1;display:flex;align-items:center;gap:8px;font:700 16px Cinzel,Georgia,serif;color:var(--W);white-space:nowrap}
+.tm{font:600 .5em Inter,sans-serif;vertical-align:1em;margin-left:1px}
+.ver{font:600 11px Inter,sans-serif;background:var(--card);padding:2px 8px;border-radius:999px;color:var(--mute)}
+.bn{display:inline-block;background:linear-gradient(90deg,var(--W) 0%,#f0cf7e 18%,var(--W) 36%,#b9d4f2 54%,var(--W) 72%,#e9a99b 86%,var(--W) 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 18s linear infinite;transition:opacity .45s ease,transform .45s ease}
+.bn.out{opacity:0;transform:translateY(-5px)}
+@keyframes shine{from{background-position:0 0}to{background-position:300% 0}}
+.appver{text-align:center;font-size:12px;color:var(--mute);opacity:.75;margin:30px 0 4px}
+.qa{display:flex;align-items:center;background:var(--card);border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.qa a,.qa button{width:42px;height:38px;display:grid;place-items:center;border:0;background:none;border-radius:999px;color:var(--mute)}
+.qa svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qa a[aria-current=page]{background:color-mix(in srgb,var(--U) 22%,transparent);color:var(--U)}
+.qa i{width:1px;height:20px;background:var(--line)}
+#status{display:block;font-size:13px;color:var(--mute);margin:8px 2px 0}#status:empty{display:none}
+.sbox{position:relative;margin:2px 0 6px}
+.sbox svg{position:absolute;left:13px;top:13px;width:20px;height:20px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.sbox input{width:100%;height:46px;border:0;border-radius:13px;padding:0 44px 0 42px;font-size:17px;background:var(--card);color:var(--ink)}
+.sbox input::placeholder{color:color-mix(in srgb,var(--mute) 80%,transparent)}
+.sbox input:focus{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--vc) 55%,transparent)}
 input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
-.sbox button{position:absolute;right:4px;top:3px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);display:none}
+.sbox button{position:absolute;right:2px;top:1px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);display:none}
 .sbox.has button{display:block}
 </style>
-<header>
+<header class="appbar">
   <div class="wrap">
-    <div class="top"><h1>The Phylactory<sup class="tm">™</sup></h1><span class="ver">v0.7.0</span><span class="pips" aria-hidden="true"><i class="pip W">W</i><i class="pip U">U</i><i class="pip B">B</i><i class="pip R">R</i><i class="pip G">G</i></span></div>
-    <div class="sbox" id="sbox"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Search rules, keywords, cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
-    <span id="status" role="status">Loading rules…</span>
+    <div class="brand" role="img" aria-label="MTG Officiated"><span class="bn" id="bname" aria-hidden="true">MTG Officiated<sup class="tm">™</sup></span></div>
+    <div class="qa" role="group" aria-label="Quick actions">
+      <a href="#game" aria-label="Game tracker" title="Game tracker"><svg viewBox="0 0 24 24"><path d="M5 5v14M9 5v14M13 5v14M17 5v14M3 15 19 9"/></svg></a>
+      <i aria-hidden="true"></i>
+      <button id="aboutbtn" aria-label="About and data" title="About and data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+    </div>
   </div>
 </header>
 
 <style>
-main.wrap{padding:34px 16px 24px}
+main.wrap{padding:8px 16px 24px}
 .view{display:none}.view.on{display:block}
-.sec{margin:24px 0 8px;font:700 14px Cinzel,serif;letter-spacing:.3px;color:var(--vc);display:flex;align-items:center;gap:8px}
-.sec::before{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--vc);flex:none}
+.sec{margin:26px 4px 8px;font:600 13px Inter,sans-serif;letter-spacing:.2px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.ttl{font:700 32px/1.1 Cinzel,Georgia,serif;margin:6px 0 14px;color:var(--ink)}
+.ttl::after{content:"";display:block;width:28px;height:3px;border-radius:2px;background:var(--vc);margin-top:8px;opacity:.9}
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .list li{border-bottom:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 4px;background:none;border:0;text-align:left}
@@ -84,6 +95,7 @@ a.row{color:inherit;text-decoration:none}
 .acc summary i{font:700 18px Cinzel,serif;font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--vc);color:var(--vci);flex:none}
 .acc summary span{font-weight:600}.acc summary small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .acc .list{margin:0 12px 8px;border-top:1px solid var(--line)}
+.th{flex:none;width:34px;height:47px;border-radius:3px;background:var(--card2);overflow:hidden}.th img{width:100%;height:100%;object-fit:cover;display:block}
 .row .t{flex:1}.row .t small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}
 .row::after{content:"›";color:var(--mute);font-size:20px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -103,26 +115,30 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 <main class="wrap">
 
 <section class="view" id="v-search">
+  <h1 class="ttl">Search</h1>
+  <div class="sbox" id="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Rules, keywords and cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
+  <span id="status" role="status">Loading rules…</span>
   <div id="results"></div>
   <div id="home">
-    <p class="sec">Common keywords</p>
+    <div class="sec"><span class="st">Keywords to know</span><button class="link" id="kwshuf">Shuffle</button></div>
     <div class="tiles" id="popular"></div>
     <button class="more" data-tab="keywords" id="allkw">All keywords ›</button>
-    <p class="sec">Jump to a rule</p>
-    <div class="tiles">
-      <button class="tile" data-rule="903"><b>Commander <small>903</small></b><span>Deck building, command zone, commander damage</span></button>
-      <button class="tile" data-rule="405"><b>The stack <small>405</small></b><span>How spells and abilities wait to resolve</span></button>
-      <button class="tile" data-rule="613"><b>Layers <small>613</small></b><span>Order continuous effects apply in</span></button>
-      <button class="tile" data-rule="704"><b>State-based actions <small>704</small></b><span>Checks the game makes before priority</span></button>
-      <button class="tile" data-rule="614"><b>Replacement effects <small>614</small></b><span>"Instead" and "as it enters" effects</span></button>
-      <button class="tile" data-rule="603"><b>Triggered abilities <small>603</small></b><span>When, whenever and at abilities</span></button>
-      <button class="tile" data-rule="506"><b>Combat <small>506</small></b><span>Attacking, blocking and damage steps</span></button>
-      <button class="tile" data-rule="800"><b>Multiplayer <small>800</small></b><span>Rules for games with more than two players</span></button>
-    </div>
+    <div class="sec"><span class="st">Secret Lair</span><a class="link" href="https://secretlair.wizards.com/us" target="_blank" rel="noopener">Store ↗</a></div>
+    <ul class="list" id="sllist"><li><p class="empty">Loading drops…</p></li></ul>
+    <p class="small mute foot" id="slnote"></p>
+    <p class="sec">New and upcoming sets</p>
+    <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
+    <p class="appver">MTG Officiated™ v0.8.0 · <button class="link" id="aboutlink">About and data</button></p>
+  </div>
+  <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.8.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: Secret Lair on the Search tab: recent and coming drops with their dates and cards, named when they've been announced · New and upcoming sets, and tap one to see its cards · small card pictures next to cards in search results · a basic two-player life counter in Game (the full tracker is one tap away) · Ask: a Think it through switch; with it off, answers come fastest · Ask: opening the app reaches your PC's helper and wakes the AI, so it's ready when you ask.</p>
+        <p><b>Changed</b>: renamed to MTG Officiated™, at sad-csharp.github.io/MTG-Officiated; the name shimmers and now and then shows one of its other names · calmer layout: large page titles, grouped lists, fewer borders and glows · one search bar, on the Search tab · floating tab bar with Search, Rules, Brackets and Ask; Stack is a part of Rules · Game and About open from the buttons at the top right · Keywords to know shows four different keywords each visit, with Shuffle · Jump to a rule is now Most looked up, in Rules · the version number moved to the bottom of Search and to About.</p>
+        <p><b>Fixed</b>: offline, a Scryfall lookup could show the saved answer to a different lookup.</p>
         <p><b>v0.7.0</b> · Dec 14, 2026</p>
         <p><b>Added</b>: Game tab: a table-side tracker for 2–6 players with life, poison, commander damage (partners counted separately, and it also takes away life), monarch, initiative, whose turn it is, undo, and losses flagged with their rule. Saved on your phone, and the screen stays on while it's open.</p>
         <p><b>Changed</b>: one search bar: the Keywords and Game Changers filter boxes are gone, and top-bar search now lists up to 40 keywords · Keywords moved into the Rules tab as a second panel; the Keywords tab is now Game.</p>
@@ -163,13 +179,17 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 
 
 <section class="view" id="v-rules">
-  <h2 style="font-size:28px;margin-bottom:10px">Comprehensive Rules</h2>
+  <h1 class="ttl">Rules</h1>
   <div class="seg" id="rseg" role="group" aria-label="Rules view">
     <button data-rs="sections" aria-pressed="true">Sections</button>
     <button data-rs="keywords" aria-pressed="false">Keywords</button>
+    <button data-rs="stack" aria-pressed="false">Stack</button>
   </div>
   <div id="rp-sections">
-    <p class="small mute" id="rinfo"></p>
+    <p class="sec">Most looked up</p>
+    <ul class="list" id="jump"></ul>
+    <p class="sec">Comprehensive Rules</p>
+    <p class="small mute" id="rinfo" style="margin:0 4px 8px"></p>
     <div id="rtree"></div>
   </div>
   <div id="rp-keywords" hidden>
@@ -209,7 +229,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .defs dt{font-weight:700;margin-top:12px}.defs dd{margin:2px 0 0}
 </style>
 <section class="view" id="v-brackets">
-  <h2 style="font-size:28px">Commander brackets</h2>
+  <h1 class="ttl">Brackets</h1>
   <p class="small mute" id="bdate"></p>
   <p class="small" id="bnames"></p>
   <div class="scroll"><table class="grid" id="bgrid" aria-label="Bracket limits"></table></div>
@@ -282,7 +302,13 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .trk input,.trk select{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--card)}
 </style>
 <section class="view" id="v-stack">
-  <h2 style="font-size:28px">The stack</h2>
+  <h1 class="ttl">Rules</h1>
+  <div class="seg" role="group" aria-label="Rules view">
+    <button data-rs="sections" aria-pressed="false">Sections</button>
+    <button data-rs="keywords" aria-pressed="false">Keywords</button>
+    <button data-rs="stack" aria-pressed="true">Stack</button>
+  </div>
+  <h2 class="h2">The stack</h2>
   <p class="lead">Only the top item resolves, and anything new goes on top of it. After every resolution, the game checks state-based actions, puts new triggers on the stack, and gives the active player priority again.</p>
 
   <div class="lab" id="lab">
@@ -340,7 +366,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 </section>
 
 <style>
-.ghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ghead h2{flex:1}
+.ghead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.ghead h1{flex:1;margin-bottom:6px}
 .gturn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .gturn .t{flex:1;min-width:150px}.gturn b{color:var(--ink)}
 .gplayers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
@@ -376,9 +402,25 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .gname label{display:flex!important;align-items:center;gap:6px;margin:0!important;white-space:nowrap}
 .gname input[type=checkbox]{width:20px;height:20px}
 @media (max-width:359px){.gplayers{grid-template-columns:minmax(0,1fr)}}
+.lcp{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;height:max(170px,calc((100dvh - 330px) / 2));border-radius:20px;background:color-mix(in srgb,var(--R) 16%,var(--card));margin-bottom:10px;overflow:hidden}
+.lcp.top{transform:rotate(180deg);background:color-mix(in srgb,var(--U) 16%,var(--card))}
+.lcp button{border:0;background:none;font-size:34px;font-weight:300;color:var(--mute);-webkit-tap-highlight-color:transparent}
+.lcp button:active{background:rgba(255,255,255,.05)}
+.lcn{display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.lcn b{font:700 clamp(64px,22vw,110px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.lcn small{font:700 15px Inter,sans-serif;color:var(--mute);min-height:20px}
+.lcbar{justify-content:center}
 </style>
 <section class="view" id="v-game">
-  <div class="ghead"><h2 style="font-size:28px">Game</h2><button class="btn" id="gundo" disabled>Undo</button><button class="btn" id="gnew">New game</button></div>
+  <div class="ghead"><h1 class="ttl">Game</h1><button class="btn" id="gundo" disabled>Undo</button><button class="btn" id="gnew">New game</button></div>
+  <div class="seg" id="gmode" role="group" aria-label="Game mode"><button data-gm="life">Life counter</button><button data-gm="full">Full tracker</button></div>
+  <div id="lc" hidden>
+    <div class="lcp top"><button data-lc="1" data-v="-1" aria-label="Opponent loses 1 life">−</button><div class="lcn"><b id="lcv1">20</b><small id="lcd1"></small></div><button data-lc="1" data-v="1" aria-label="Opponent gains 1 life">+</button></div>
+    <div class="lcp"><button data-lc="0" data-v="-1" aria-label="You lose 1 life">−</button><div class="lcn"><b id="lcv0">20</b><small id="lcd0"></small></div><button data-lc="0" data-v="1" aria-label="You gain 1 life">+</button></div>
+    <div class="btns lcbar"><button class="btn" data-lcstart="20">New game · 20</button><button class="btn" data-lcstart="40">New game · 40</button></div>
+    <p class="small mute" style="text-align:center">The top half faces the player across from you. Saved on this phone; the screen stays on.</p>
+  </div>
+  <div id="gfull">
   <div id="gsetup" hidden>
     <div class="lab">
       <label>Players</label>
@@ -397,6 +439,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <div class="gtok" id="gini"></div>
     <p class="small mute" id="grules">A player loses at 0 life (rule 704.5a), 10 poison counters (rule 704.5c) or 21 combat damage from one commander (rule 903.10a). Commander damage also takes away life. See the monarch (rule 726) and the initiative (rule 727). The game is saved on this phone, and the screen stays on while this tab is open.</p>
   </div>
+</div>
 </section>
 
 <style>
@@ -423,9 +466,12 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .ans .src .gcards button{font-size:13px;min-height:34px;padding:4px 10px}
 .ans .warn{color:var(--bad);font-size:13px;margin-top:6px}
 .ans .err{color:var(--bad)}
+.tgl{display:flex;align-items:flex-start;gap:10px;margin:12px 0 2px;font-weight:600;cursor:pointer}
+.tgl input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--vc);flex:none}
+.tgl small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 </style>
 <section class="view" id="v-ask">
-  <h2 style="font-size:28px">Ask a judge</h2>
+  <h1 class="ttl">Ask</h1>
   <p class="small">Your own AI on your PC answers from the official rules, Oracle text and rulings, and cites rule numbers you can tap to check.</p>
 
   <div class="lab" id="askconn">
@@ -449,6 +495,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <ul class="sugg" id="asksugg"></ul>
     <p class="small mute" style="margin:12px 0 4px">Your question</p>
     <textarea id="askq" placeholder="I attack with a 5/5 trample. They block with a 2/2 deathtouch. How much damage goes through?" aria-label="Question"></textarea>
+    <label class="tgl"><input type="checkbox" id="askthink"><span>Think it through<small>Slower, for tricky stacks and layer questions. Off answers fastest.</small></span></label>
     <div class="btns"><button class="btn pri" id="askgo">Ask</button><button class="btn" id="askstack">Use my stack</button><button class="btn" id="asknew">New topic</button></div>
     <p class="small mute" id="askthread" hidden>Follow-up mode: the AI sees this conversation's last answers.</p>
   </div>
@@ -521,25 +568,55 @@ button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:un
 </div>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--hdr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav .wrap{display:flex;padding:0 4px}
-nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;gap:2px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;width:min(calc(100% - 24px),440px);background:color-mix(in srgb,var(--hdr) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.07);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:5px}
+nav .wrap{display:flex;gap:2px;padding:0;max-width:none}
+nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;border-radius:999px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;gap:2px}
 nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav a{--c:var(--W)}nav a[href="#game"]{--c:var(--U)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#stack"]{--c:var(--R)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#ask"]{--c:var(--M)}
-nav a svg{color:color-mix(in srgb,var(--c) 70%,var(--mute))}
-nav a[aria-current=page]{color:var(--c)}nav a[aria-current=page] svg{color:var(--c);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
-@media (max-width:359px){nav a{font-size:11px;letter-spacing:-.2px}}
-nav a[aria-current=page]::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--c);margin-top:2px}
+nav a{--c:var(--W)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#ask"]{--c:var(--M)}
+nav a[aria-current=page]{color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
 </style>
 <nav aria-label="Sections"><div class="wrap">
   <a href="#search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</a>
-  <a href="#game"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Game</a>
   <a href="#rules"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a>
-  <a href="#stack"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Stack</a>
   <a href="#brackets"><svg viewBox="0 0 24 24"><path d="M4 20V14M9 20V10M14 20V7M19 20V4"/></svg>Brackets</a>
   <a href="#ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg>Ask</a>
 </div></nav>
 
+<style>
+/* v0.8 calm look: grouped lists, fewer borders and glows */
+.seg{border:0;background:var(--card);border-radius:12px;padding:3px;gap:3px}
+.seg button{border-radius:9px;min-height:40px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.3),inset 0 -2px 0 var(--vc)}
+.list{border-top:0;background:var(--card);border-radius:14px;overflow:hidden}
+.list li{border-bottom:1px solid rgba(255,255,255,.06)}.list li:last-child{border-bottom:0}
+.row{padding:11px 14px;min-height:50px}
+.acc{border:0}.acc .list{background:transparent;border-radius:0;margin:0 0 6px}
+.tile{border:0;box-shadow:none;border-radius:14px}.tile:hover{background:var(--card2)}
+.chip,.lab,.verdict{box-shadow:none}.lab,.bk{border:0}
+.view>h2::before{display:none}
+.h2{font-size:22px;margin:6px 0 4px}
+.sec .st{flex:1}
+.link{border:0;background:none;color:var(--vc);font:600 13px Inter,sans-serif;text-decoration:none;padding:4px 0;min-height:32px;display:inline-flex;align-items:center}
+.foot{margin:6px 4px 0}.foot:empty{display:none}
+.sh-top{border-bottom:1px solid var(--line)}
+.empty{padding:14px}
+.xrow{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 14px;background:none;border:0;text-align:left;color:inherit;text-decoration:none}
+.xrow .t{flex:1;min-width:0}.xrow .t b{display:block;font-weight:600;line-height:1.3}
+.xrow .t small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.xrow::after{content:"›";color:var(--mute);font-size:20px}
+.cal{flex:none;width:44px;height:46px;border-radius:10px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.cal small{font:700 10px Inter,sans-serif;color:var(--R);letter-spacing:.5px;text-transform:uppercase}
+.cal b{font:700 19px Inter,sans-serif;margin-top:3px}.cal.tba b{font-size:13px}
+.seticon{flex:none;width:44px;height:44px;border-radius:10px;background:var(--card2);display:grid;place-items:center}
+.seticon img{width:26px;height:26px;filter:invert(1) sepia(.35) brightness(.95)}
+.pill{display:inline-block;font:700 11px Inter,sans-serif;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--G) 22%,transparent);color:#7fdba3;white-space:nowrap;vertical-align:1px;margin-left:4px}
+.pill.soon{background:color-mix(in srgb,var(--M) 22%,transparent);color:var(--M)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px 10px;margin:14px 0}
+.thumbs button{padding:0;border:0;background:none;text-align:left;color:var(--mute);font-size:12px;line-height:1.3}
+.thumbs img{width:100%;aspect-ratio:146/204;border-radius:6px;display:block;background:var(--card2)}
+.thumbs span{display:block;padding:5px 2px 0;overflow-wrap:anywhere}
+.sfimg{width:min(100%,340px);aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;margin:6px auto 12px;box-shadow:0 10px 28px rgba(0,0,0,.5);background:var(--card2)}
+</style>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -549,7 +626,7 @@ const norm = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ')
 const setStatus = t => { $('#status').textContent = t; };
 const fmtDate = d => { const [y,m,dd] = d.split('-').map(Number); return new Date(y, m-1, dd).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); };
 
-let R = null, B = null, C = null;
+let R = null, B = null, C = null, THUMBS = null;
 const RI = new Map(), CH = new Map(), KW = new Map(), CIdx = new Map(), shards = new Map();
 let ruleText = [], allKw = [], gcCat = new Map(), gcNew = new Set();
 
@@ -589,15 +666,23 @@ function route(){
   const h = location.hash.slice(1);
   if (h === 'deck') { location.replace('#brackets'); setTimeout(() => $('#deckcheck').scrollIntoView(), 50); return; }
   if (h === 'keywords') { rulesPanel('keywords'); location.replace('#rules'); return; }
-  const v = VIEWS.includes(h) ? h : 'search';
+  const v = VIEWS.includes(h) ? h : 'search', tab = v === 'stack' ? 'rules' : v;
   if (v === 'ask') askOpen();
   gameVisible(v === 'game');
+  if (document.body.dataset.v && document.body.dataset.v !== v) window.scrollTo(0, 0);
   for (const x of VIEWS) $('#v-' + x).classList.toggle('on', x === v);
   document.body.dataset.v = v;
-  document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav a, .qa a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
 }
 
 /* ---------- search ---------- */
+// Scryfall's small image for an index entry, from the id list in data/thumbs.json.
+function thumbHTML(i){
+  if (!THUMBS) return ''; // pictures not loaded (offline, or a copy that can't load them)
+  const h = THUMBS[i];
+  const u = h ? `https://cards.scryfall.io/small/front/${h[0]}/${h[1]}/${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}.jpg` : '';
+  return `<span class="th">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`;
+}
 let qTimer = 0;
 function runSearch(){
   const q = $('#q').value.trim(), out = $('#results');
@@ -620,7 +705,7 @@ function runSearch(){
     const starts = [], has = [];
     for (const c of C) { const n = c[3]; if (n.startsWith(ql)) starts.push(c); else if (n.includes(ql)) has.push(c); if (starts.length >= 10) break; }
     const cs = starts.concat(has).slice(0, 10);
-    if (cs.length) h += `<p class="sec">Cards</p><ul class="list">${cs.map(c => row(`data-card="${esc(c[0])}"`, '', hl(c[0], terms), cardTags(c[2]))).join('')}</ul>`;
+    if (cs.length) h += `<p class="sec">Cards</p><ul class="list">${cs.map(c => `<li><button class="row" data-card="${esc(c[0])}">${thumbHTML(c[4])}<span class="t">${hl(c[0], terms)}${cardTags(c[2]) ? `<small>${cardTags(c[2])}</small>` : ''}</span></button></li>`).join('')}</ul>`;
   } else h += '<p class="small mute">Card names are still loading…</p>';
   if (ql.length > 2) {
     const hits = [];
@@ -652,6 +737,10 @@ async function renderSheet(){
   else if (it.k === 'gloss') [title, h] = glossView(it.id);
   else if (it.k === 'glosslist') [title, h] = glossList();
   else if (it.k === 'aw') [title, h] = awView(it.id);
+  else if (it.k === 'about') [title, h] = aboutView();
+  else if (it.k === 'drop') [title, h] = dropView(it.id);
+  else if (it.k === 'sf') [title, h] = sfView(it.id);
+  else if (it.k === 'set') { $('#stitle').textContent = it.name; body.innerHTML = '<p class="empty">Loading cards…</p>'; [title, h] = await setView(it.id, it.name); if (stack[stack.length-1] !== it) return; }
   else if (it.k === 'card') { $('#stitle').textContent = it.id; body.innerHTML = '<p class="empty">Loading card…</p>'; [title, h] = await cardView(it.id); if (stack[stack.length-1] !== it) return; }
   $('#stitle').textContent = title; body.innerHTML = h; sh.scrollTop = 0; body._arts = null; delete body.dataset.art;
   const tf = body.querySelector('.tcg'); sh.style.setProperty('--vc', tf ? tf.style.getPropertyValue('--f1') : ''); if (!tf) sh.style.removeProperty('--vc');
@@ -753,7 +842,7 @@ async function showArts(body, oid, btn){
     info.textContent = list.length > 1 ? 'Tap an art to show it above.' : 'This card has one artwork.';
   } catch (e) {
     btn.disabled = false;
-    info.innerHTML = `Couldn't reach Scryfall for art versions. They load in the <a href="https://sad-csharp.github.io/The-Phylactory/" target="_blank" rel="noopener">GitHub version</a> when you're online.`;
+    info.innerHTML = `Couldn't reach Scryfall for art versions. They load in the <a href="https://sad-csharp.github.io/MTG-Officiated/" target="_blank" rel="noopener">GitHub version</a> when you're online.`;
   }
 }
 const ptOf = f => f.p || (f.l ? 'Loyalty ' + f.l : f.d ? 'Defense ' + f.d : '');
@@ -1009,7 +1098,7 @@ function askConn(kind, text){ $('#askdot').className = 'dot' + (kind ? ' ' + kin
 async function askCheck(){
   clearTimeout(ASK.poll);
   if (!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)) {
-    askConn('bad', 'Ask works in the GitHub version of The Phylactory: sad-csharp.github.io/The-Phylactory');
+    askConn('bad', 'Ask works in the GitHub version of MTG Officiated: sad-csharp.github.io/MTG-Officiated');
     $('#askaddrbox').hidden = true; return;
   }
   if (!ASK.addr) { askConn('', 'Not connected'); $('#askaddrbox').hidden = false; $('#askchange').hidden = true; $('#askdl').hidden = true; return; }
@@ -1039,6 +1128,12 @@ async function askCheck(){
     askConn('bad', `Can't reach the helper (${e.message}). Check that your PC is on, Phylactory Helper is running and Tailscale is on, on both devices.`);
     $('#askaddrbox').hidden = false; $('#askchange').hidden = true; $('#askdl').hidden = true;
   }
+}
+// The helper address is saved on this phone. On every app open, quietly reach the helper and have it load the AI,
+// so it is ready by the time a question is asked (the helper frees the graphics card again after 30 idle minutes).
+function askWarm(){
+  if (!ASK.addr || !/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)) return;
+  fetch(ASK.addr + '/api/warm', {method: 'POST', cache: 'no-store'}).then(() => { if (location.hash === '#ask') askCheck(); }).catch(() => {});
 }
 function askOpen(){ if (!ASK.opened) { ASK.opened = true; renderAskHist(); renderAskCards(); } askCheck(); }
 function renderAskCards(){
@@ -1089,7 +1184,7 @@ async function askGo(){
   let text = '', src = {cards: [], rules: []};
   try {
     const r = await fetch(ASK.addr + '/api/ask', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({question: q, cards: ASK.cards, history: ASK.thread.slice(-3)})});
+      body: JSON.stringify({question: q, cards: ASK.cards, history: ASK.thread.slice(-3), think: $('#askthink').checked})});
     if (!r.ok || !r.body) throw new Error('The helper answered ' + r.status + '.');
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -1138,6 +1233,17 @@ function askShowHist(i){
 const GCOL = ['W', 'U', 'B', 'R', 'G', 'M'];
 const GCV = {W: 'var(--W)', U: 'var(--U)', B: '#8a7699', R: 'var(--R)', G: 'var(--G)', M: 'var(--M)'};
 let G = null, gHist = [], gLock = null, gOn = false;
+let gMode = store.get('phy.gmode') || 'life', LC = (() => { try { return JSON.parse(store.get('phy.life')) || null; } catch (e) { return null; } })() || {start: 20, life: [20, 20]};
+const lcD = [0, 0], lcT = [0, 0];
+function renderLC(){
+  for (const i of [0, 1]) { $('#lcv' + i).textContent = LC.life[i]; $('#lcd' + i).textContent = lcD[i] ? (lcD[i] > 0 ? '+' : '−') + Math.abs(lcD[i]) : ''; }
+}
+function renderMode(){
+  document.querySelectorAll('#gmode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.gm === gMode));
+  $('#lc').hidden = gMode !== 'life'; $('#gfull').hidden = gMode === 'life';
+  $('#gundo').hidden = $('#gnew').hidden = gMode === 'life';
+  if (gMode === 'life') renderLC(); else renderGame();
+}
 const gSet = {n: 4, life: 40, names: ['You', 'Opp 1', 'Opp 2', 'Opp 3', 'Opp 4', 'Opp 5'], partner: [false, false, false, false, false, false]};
 const gDeltas = {};
 try { const x = JSON.parse(store.get('phy.game') || 'null'); if (x && Array.isArray(x.players)) G = x; } catch (e) {}
@@ -1164,7 +1270,7 @@ function renderSetup(){
 function renderGame(){
   const setup = !G || $('#gsetup').dataset.open === '1';
   $('#gsetup').hidden = !setup; $('#gboard').hidden = setup;
-  $('#gundo').disabled = setup || !gHist.length; $('#gnew').hidden = setup;
+  $('#gundo').disabled = setup || !gHist.length; $('#gnew').hidden = setup || gMode === 'life';
   if (setup) { renderSetup(); return; }
   const open = new Set([...document.querySelectorAll('#gplayers details[open]')].map(d => d.closest('.pl').dataset.pi));
   const act = G.players[G.active];
@@ -1190,13 +1296,139 @@ function gDelta(i, v){
 }
 async function gameVisible(on){
   gOn = on;
-  if (on) renderGame();
+  if (on) renderMode();
   try {
-    if (on && G && !gLock && 'wakeLock' in navigator) { gLock = await navigator.wakeLock.request('screen'); gLock.addEventListener('release', () => { gLock = null; }); }
+    if (on && (G || gMode === 'life') && !gLock && 'wakeLock' in navigator) { gLock = await navigator.wakeLock.request('screen'); gLock.addEventListener('release', () => { gLock = null; }); }
     if (!on && gLock) { await gLock.release(); gLock = null; }
   } catch (e) { gLock = null; }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && gOn) gameVisible(true); });
+
+/* ---------- keywords to know: a fresh handful every visit ---------- */
+const KWPOOL = [
+  ['Flying','Can be blocked only by creatures with flying or reach.'],['Reach','Can block creatures with flying.'],
+  ['Trample','Excess combat damage goes past its blockers.'],['Deathtouch','Any damage it deals to a creature is enough to destroy it.'],
+  ['Lifelink','Damage it deals also gains its controller that much life.'],['Haste','Can attack and use {T} abilities right away.'],
+  ['Hexproof','Can\'t be the target of opponents\' spells or abilities.'],['Shroud','Can\'t be the target of any spells or abilities.'],
+  ['Indestructible','Lethal damage and "destroy" effects don\'t destroy it.'],['Ward','Opponents\' spells and abilities that target it are countered unless they pay.'],
+  ['Menace','Can\'t be blocked except by two or more creatures.'],['Flash','Cast it any time you could cast an instant.'],
+  ['Protection','Can\'t be damaged, enchanted or equipped, blocked, or targeted by the named quality.'],['Cascade','When you cast it, cast a cheaper nonland card from your library for free.'],
+  ['First strike','Deals combat damage before creatures without first strike.'],['Double strike','Deals both first-strike and regular combat damage.'],
+  ['Vigilance','Attacking doesn\'t cause it to tap.'],['Defender','Can\'t attack.'],
+  ['Infect','Damages creatures with -1/-1 counters and players with poison counters.'],['Toxic','Combat damage to a player also gives them that many poison counters.'],
+  ['Flashback','Cast it from your graveyard for its flashback cost, then exile it.'],['Convoke','Your creatures help pay: each one tapped pays {1} or one mana of its color.'],
+  ['Partner','Two commanders that both have partner can lead one deck.'],['Storm','When you cast it, copy it for each spell cast before it this turn.'],
+  ['Cycling','Pay the cost and discard it to draw a card.'],['Kicker','Pay an extra cost as you cast it for a bonus effect.'],
+  ['Prowess','Whenever you cast a noncreature spell, it gets +1/+1 until end of turn.'],['Affinity','Costs {1} less for each permanent of the named type you control.'],
+  ['Delve','Exile cards from your graveyard to help pay its generic cost.'],['Persist','If it dies with no -1/-1 counter, it returns with one.'],
+  ['Undying','If it dies with no +1/+1 counter, it returns with one.'],['Equip','Attach it to a creature you control, only as a sorcery.'],
+  ['Annihilator','Whenever it attacks, the defending player sacrifices that many permanents.'],['Exalted','Whenever a creature you control attacks alone, it gets +1/+1 for each exalted.'],
+  ['Split second','While it\'s on the stack, players can\'t cast spells or activate non-mana abilities.'],['Changeling','It is every creature type, in every zone.'],
+  ['Myriad','When it attacks, token copies attack each other opponent, then leave at end of combat.'],
+  ['Scry','Look at the top cards; put any on the bottom and the rest back in any order.'],['Surveil','Look at the top cards; put any into your graveyard and the rest back.'],
+  ['Mill','Put the top cards of a library into its owner\'s graveyard.'],['Proliferate','Give each chosen permanent and player one more of each counter already there.'],
+  ['Investigate','Create a Clue: {2}, sacrifice it to draw a card.'],['Fight','Each creature deals damage equal to its power to the other.'],
+  ['Goad','Until your next turn, it attacks each combat, and attacks someone other than you if able.'],['Populate','Create a copy of a creature token you control.'],
+  ['Explore','Reveal the top card: a land goes to hand; otherwise a +1/+1 counter, and you may put that card in your graveyard.'],
+  ['Amass','Put +1/+1 counters on your Army, making a 0/0 Army first if you have none.']
+];
+function renderPopular(){
+  if (!R) return;
+  const pool = KWPOOL.filter(([n]) => KW.has(n.toLowerCase()));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  $('#popular').innerHTML = pool.slice(0, 4).map(([n, d]) => { const id = KW.get(n.toLowerCase()); return `<button class="tile" data-rule="${id}"><b>${n} <small>${id}</small></b><span>${mana(esc(d))}</span></button>`; }).join('');
+}
+const JUMP = [['903','Commander','Deck building, command zone, commander damage'],['405','The stack','How spells and abilities wait to resolve'],['613','Layers','The order continuous effects apply in'],['704','State-based actions','Checks the game makes before priority'],['614','Replacement effects','"Instead" and "as it enters" effects'],['603','Triggered abilities','When, whenever and at abilities'],['506','Combat','Attacking, blocking and damage steps'],['800','Multiplayer','Rules for games with more than two players']];
+$('#jump').innerHTML = JUMP.map(([id, t, d]) => row(`data-rule="${id}"`, id, t, d)).join('');
+
+/* ---------- Secret Lair drops and new sets ---------- */
+// Scryfall gives the cards and dates; tools/secretlair.json adds drop names. Live from Scryfall when allowed, else the weekly snapshot.
+const UP = {cards: [], drops: [], sets: [], groups: [], updated: ''};
+const SF = new Map();
+const localDay = (d = new Date()) => d.toLocaleDateString('en-CA');
+const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return localDay(d); };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const calBox = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? `<span class="cal" aria-hidden="true"><small>${MON[+d.slice(5,7) - 1]}</small><b>${+d.slice(8)}</b></span>` : `<span class="cal tba" aria-hidden="true"><small>${esc(d.slice(0,4)) || 'TBA'}</small><b>TBA</b></span>`;
+const sfSlim = c => { const f = (c.card_faces || [c])[0], im = c.image_uris || f.image_uris || {}; return {id: c.id, n: c.name, fn: c.flavor_name || '', d: c.released_at, s: c.set, m: f.mana_cost || '', t: f.type_line || c.type_line || '', o: f.oracle_text || '', a: c.artist || '', img: im.small || '', lg: im.normal || '', u: (c.scryfall_uri || '').split('?')[0]}; };
+const canLive = /(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+async function sfGet(url){ const r = await fetch(url, {headers: {Accept: 'application/json'}}); if (r.status === 404) return {data: []}; if (!r.ok) throw new Error('Scryfall ' + r.status); return r.json(); }
+function buildGroups(){
+  const by = new Map(), today = localDay();
+  for (const c of UP.cards) { SF.set(c.id, c); if (!by.has(c.d)) by.set(c.d, []); by.get(c.d).push(c); }
+  const named = new Map(UP.drops.map(d => [d.date, d]));
+  const g = [...by].map(([d, cards]) => ({d, cards, info: named.get(d) || null}));
+  for (const d of UP.drops) if (!by.has(d.date) && (d.date.length < 10 || d.date >= addDays(-21))) g.push({d: d.date, cards: [], info: d});
+  // Coming drops first (soonest first, undated last), then recent ones (newest first); five at most.
+  const key = x => x.d.length < 10 ? x.d + '-99' : x.d, soon = x => x.d.length < 10 || x.d > today;
+  g.sort((a, b) => soon(b) - soon(a) || (soon(a) ? key(a).localeCompare(key(b)) : key(b).localeCompare(key(a))));
+  UP.groups = g.slice(0, 5).map(x => ({...x, soon: soon(x)}));
+}
+function renderUpcoming(){
+  buildGroups();
+  const gl = UP.groups;
+  $('#sllist').innerHTML = gl.length ? gl.map((g, i) => {
+    const nm = g.info ? g.info.name : (g.cards[0].s === 'slp' ? 'Secret Lair promo' : 'Secret Lair drop'), when = g.d.length < 10 ? `Coming ${g.d}` : `${g.soon ? 'Coming' : 'Released'} ${fmtDate(g.d)}`;
+    const sub = g.cards.length ? `${g.cards.length} card${g.cards.length > 1 ? 's' : ''} · ${esc([...new Set(g.cards.map(c => c.n))].slice(0, 3).join(', '))}${g.cards.length > 3 ? '…' : ''}` : esc(g.info?.note || 'Cards not revealed yet');
+    return `<li><button class="xrow" data-drop="${i}">${calBox(g.d)}<span class="t"><b>${esc(nm)}${g.soon ? '<span class="pill soon">Soon</span>' : ''}</b><small>${esc(when)} · ${sub}</small></span></button></li>`;
+  }).join('') : '<li><p class="empty">No Secret Lair drops in the last three weeks or coming up.</p></li>';
+  $('#slnote').textContent = UP.updated ? `Dates are Scryfall release dates${UP.live ? '' : ` (saved ${fmtDate(UP.updated)})`}. Sales can open earlier for preorder.` : '';
+  const today = localDay();
+  const sets = UP.sets.slice().sort((a, b) => (b.d > today) - (a.d > today) || (a.d > today ? a.d.localeCompare(b.d) : b.d.localeCompare(a.d))).slice(0, 5);
+  $('#setlist').innerHTML = sets.length ? sets.map(x => `<li><button class="xrow" data-set="${esc(x.code)}" data-setname="${esc(x.n)}"><span class="seticon">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="t"><b>${esc(x.n)}${x.d > today ? '<span class="pill soon">Upcoming</span>' : ''}</b><small>${x.d > today ? 'Releases' : 'Released'} ${fmtDate(x.d)} · ${x.k.toLocaleString()} card${x.k === 1 ? '' : 's'}${x.d > today ? ' revealed' : ''}</small></span></button></li>`).join('') : '<li><p class="empty">No new sets right now.</p></li>';
+}
+async function loadUpcoming(){
+  try { const u = await (await fetch('data/upcoming.json')).json(); Object.assign(UP, {cards: u.slCards, drops: u.slDrops, sets: u.sets, updated: u.updated}); renderUpcoming(); }
+  catch (e) { $('#sllist').innerHTML = $('#setlist').innerHTML = '<li><p class="empty">Couldn\'t load this list.</p></li>'; }
+  if (!canLive) return;
+  try {
+    const q = encodeURIComponent(`e:sld date>=${addDays(-21)}`);
+    let url = `https://api.scryfall.com/cards/search?q=${q}&order=released&dir=asc&unique=prints`, cards = [];
+    for (let n = 0; url && n < 4; n++) { const pg = await sfGet(url); cards = cards.concat(pg.data.map(sfSlim)); url = pg.has_more ? pg.next_page : ''; if (url) await new Promise(r => setTimeout(r, 550)); }
+    const sj = await sfGet('https://api.scryfall.com/sets'), since = addDays(-60), MAIN = new Set(['expansion','core','masters','commander','draft_innovation','funny','starter']);
+    const sets = sj.data.filter(x => MAIN.has(x.set_type) && !x.digital && !x.parent_set_code && (x.released_at || '') >= since).map(x => ({code: x.code, n: x.name, d: x.released_at, k: x.card_count, icon: x.icon_svg_uri || ''}));
+    Object.assign(UP, {cards, sets, live: true, updated: localDay()}); renderUpcoming();
+  } catch (e) { /* keep the saved snapshot */ }
+}
+function dropView(i){
+  const g = UP.groups[+i]; if (!g) return ['Secret Lair', '<p class="empty">This drop is no longer listed.</p>'];
+  const nm = g.info ? g.info.name : (g.cards[0]?.s === 'slp' ? 'Secret Lair promo' : 'Secret Lair drop');
+  const when = g.d.length < 10 ? `Coming ${g.d}, no date yet` : `${g.soon ? 'Coming' : 'Released'} ${fmtDate(g.d)}`;
+  let h = `<h2>${esc(nm)}</h2><p class="small mute">${esc(when)}</p>`;
+  if (g.info) h += `<p>${esc(g.info.note)} <a href="${esc(g.info.source)}" target="_blank" rel="noopener">Source ↗</a></p>`;
+  h += g.cards.length ? `<div class="thumbs">${g.cards.map(c => `<button data-sf="${c.id}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : ''}<span>${esc(c.fn || c.n)}${c.fn ? `<br><i>${esc(c.n)}</i>` : ''}</span></button>`).join('')}</div>` : '<p class="small mute">Scryfall hasn\'t listed any cards for it yet.</p>';
+  h += `<p class="small mute">Card list and dates from <a href="https://scryfall.com/sets/sld" target="_blank" rel="noopener">Scryfall ↗</a>. Buy at <a href="https://secretlair.wizards.com/us" target="_blank" rel="noopener">secretlair.wizards.com ↗</a>.</p>`;
+  return [nm, h];
+}
+function sfView(id){
+  const c = SF.get(id); if (!c) return ['Card', '<p class="empty">Card not found.</p>'];
+  const known = C && CIdx.has(norm(c.n));
+  let h = c.lg ? `<img class="sfimg" src="${esc(c.lg)}" alt="${esc(c.n)}">` : '';
+  h += `<h2>${esc(c.fn || c.n)}</h2>${c.fn ? `<p class="small mute">Printed as ${esc(c.n)}</p>` : ''}<div class="cardface"><div class="nm"><span>${esc(c.n)}</span><span>${mana(esc(c.m))}</span></div><div class="ty">${esc(c.t)}</div><div class="ox">${c.o.split('\n').map(x => `<p>${mana(esc(x))}</p>`).join('')}</div></div>`;
+  h += `<p class="small mute">${esc(fmtDate(c.d))}${c.a ? ' · Art by ' + esc(c.a) : ''}</p>`;
+  h += known ? `<div class="btns"><button class="btn pri" data-card="${esc(CIdx.get(norm(c.n))[0])}">Rulings and full card</button></div>` : '<p class="small">This card is new, so its rulings arrive with the next weekly data update.</p>';
+  if (c.u) h += `<p class="small"><a href="${esc(c.u)}" target="_blank" rel="noopener">View on Scryfall ↗</a></p>`;
+  return [c.fn || c.n, h];
+}
+async function setView(code, name){
+  let cards = [];
+  try { const pg = await sfGet(`https://api.scryfall.com/cards/search?q=${encodeURIComponent('e:' + code)}&order=set&unique=prints`); cards = pg.data.map(sfSlim); cards.forEach(c => SF.set(c.id, c)); }
+  catch (e) { return [name, `<h2>${esc(name)}</h2><p class="empty">Couldn't reach Scryfall. Check your connection and try again.</p>`]; }
+  const x = UP.sets.find(s => s.code === code);
+  let h = `<h2>${esc(name)}</h2><p class="small mute">${x ? `${x.d > localDay() ? 'Releases' : 'Released'} ${fmtDate(x.d)} · ` : ''}${cards.length ? `showing ${cards.length}${x && x.k > cards.length ? ' of ' + x.k.toLocaleString() : ''} cards` : 'no cards revealed yet'}</p>`;
+  h += cards.length ? `<div class="thumbs">${cards.map(c => `<button data-sf="${c.id}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : ''}<span>${esc(c.n)}</span></button>`).join('')}</div>` : '';
+  h += `<p class="small"><a href="https://scryfall.com/sets/${encodeURIComponent(code)}" target="_blank" rel="noopener">Full set on Scryfall ↗</a></p>`;
+  return [name, h];
+}
+function aboutView(){
+  const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.8.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
+  if (t.dataset.drop) openItem({k: 'drop', id: t.dataset.drop});
+  else if (t.dataset.set) openItem({k: 'set', id: t.dataset.set, name: t.dataset.setname});
+  else if (t.dataset.sf) openItem({k: 'sf', id: t.dataset.sf});
+});
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
@@ -1250,6 +1482,10 @@ $('#askdlgo').addEventListener('click', async () => {
   setTimeout(askCheck, 800);
 });
 $('#askcard').addEventListener('input', askSuggest);
+$('#askthink').checked = store.get('phy.think') === '1';
+$('#askthink').addEventListener('change', e => store.set('phy.think', e.target.checked ? '1' : ''));
+askWarm();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') askWarm(); });
 $('#askgo').addEventListener('click', askGo);
 $('#asknew').addEventListener('click', () => { ASK.thread = []; ASK.cards = []; renderAskCards(); $('#askout').innerHTML = ''; $('#askthread').hidden = true; $('#askq').value = ''; $('#askq').focus(); });
 $('#askstack').addEventListener('click', () => {
@@ -1279,6 +1515,13 @@ $('#gnext').addEventListener('click', () => {
   for (let k = 0; k < G.players.length; k++) { n = (n + 1) % G.players.length; if (!gOut(G.players[n]).length) break; }
   G.active = n; G.turn++; gSave(); renderGame();
 });
+$('#gmode').addEventListener('click', e => { const b = e.target.closest('[data-gm]'); if (!b) return; gMode = b.dataset.gm; store.set('phy.gmode', gMode); renderMode(); gameVisible(true); });
+$('#lc').addEventListener('click', e => {
+  const b = e.target.closest('[data-lc],[data-lcstart]'); if (!b) return;
+  if (b.dataset.lcstart) { LC = {start: +b.dataset.lcstart, life: [+b.dataset.lcstart, +b.dataset.lcstart]}; lcD[0] = lcD[1] = 0; }
+  else { const i = +b.dataset.lc, v = +b.dataset.v; LC.life[i] += v; lcD[i] += v; clearTimeout(lcT[i]); lcT[i] = setTimeout(() => { lcD[i] = 0; renderLC(); }, 2500); }
+  store.set('phy.life', JSON.stringify(LC)); renderLC();
+});
 $('#gundo').addEventListener('click', () => { if (!gHist.length) return; G = JSON.parse(gHist.pop()); gSave(); renderGame(); });
 $('#gnew').addEventListener('click', () => {
   if (G) { gSet.n = G.players.length; gSet.life = G.start; G.players.forEach((p, i) => { gSet.names[i] = p.n; gSet.partner[i] = !!p.partner; }); }
@@ -1306,13 +1549,27 @@ function rulesPanel(which){
   document.querySelectorAll('#rseg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.rs === which));
   $('#rp-sections').hidden = which !== 'sections'; $('#rp-keywords').hidden = which !== 'keywords';
 }
-document.querySelectorAll('#rseg button').forEach(b => b.addEventListener('click', () => rulesPanel(b.dataset.rs)));
+document.querySelectorAll('[data-rs]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.rs === 'stack') { location.hash = 'stack'; return; }
+  rulesPanel(b.dataset.rs); if (location.hash !== '#rules') location.hash = 'rules';
+}));
+$('#aboutbtn').addEventListener('click', () => openItem({k: 'about'}));
+$('#aboutlink').addEventListener('click', () => openItem({k: 'about'}));
+{ // The name gently shimmers, and now and then shows one of its other names for a few seconds.
+  const MAIN = 'MTG Officiated™', ALT = ['The Phylactory™', 'MTG Rules', 'The Officiated One', 'The Rulekeeper', 'Stack Sage', "The Judge's Grimoire"];
+  const el = $('#bname'); let i = 0;
+  const show = t => { el.classList.add('out'); setTimeout(() => { el.innerHTML = esc(t).replace('™', '<sup class="tm">™</sup>'); el.classList.remove('out'); }, 450); };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(() => { if (document.hidden) return; show(ALT[i++ % ALT.length]); setTimeout(() => show(MAIN), 4500); }, 20000);
+}
+$('#kwshuf').addEventListener('click', renderPopular);
 $('#dgo').addEventListener('click', checkDeck);
 $('#dclr').addEventListener('click', () => { $('#dl').value = ''; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; });
 window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 route();
 renderEx(); renderQuiz(); renderTk('');
+loadUpcoming();
 $('#dl').value = store.get('mtgr.deck') || '';
 
 /* ---------- boot ---------- */
@@ -1330,18 +1587,18 @@ $('#dl').value = store.get('mtgr.deck') || '';
     allKw = R.kwAbilities.map(([id, n]) => ({id, n, l: n.toLowerCase(), kind: 'Keyword ability', attr: `data-rule="${id}"`}))
       .concat(R.kwActions.map(([id, n]) => ({id, n, l: n.toLowerCase(), kind: 'Keyword action', attr: `data-rule="${id}"`})))
       .concat(R.abilityWords.map(w => ({id: '', n: w[0].toUpperCase() + w.slice(1), l: w, kind: 'Ability word (no rules meaning)', attr: `data-aw="${esc(w)}"`})));
-    const pop = [['Flying','Only creatures with flying or reach can block it.'],['Trample','Excess combat damage goes past its blockers.'],['Deathtouch','Any damage it deals to a creature destroys it.'],['Lifelink','Damage it deals gains you that much life.'],['Haste','Can attack and tap the turn it arrives.'],['Hexproof','Opponents can\'t target it.'],['Indestructible','Damage and destroy effects don\'t kill it.'],['Ward','Opponents\' targeting is countered unless they pay.'],['Menace','Needs two or more blockers.'],['Flash','Cast it any time you could cast an instant.'],['Protection','Stops damage, enchanting, blocking and targeting from one quality.'],['Cascade','When cast, you may cast a cheaper card from your library free.']];
-    $('#popular').innerHTML = pop.filter(([n]) => KW.has(n.toLowerCase())).map(([n, d]) => { const id = KW.get(n.toLowerCase()); return `<button class="tile" data-rule="${id}"><b>${n} <small>${id}</small></b><span>${mana(esc(d))}</span></button>`; }).join('');
+    renderPopular();
     $('#allkw').textContent = `All ${R.kwAbilities.length + R.kwActions.length + R.abilityWords.length} keywords ›`;
     renderKeywords(); renderRules(); runSearch(); renderEx(); renderQuiz();
     document.querySelectorAll('#v-stack .loop li, #v-stack .list small, #grules').forEach(el => { el.innerHTML = linkRules(el.innerHTML); });
     $('#about').innerHTML = row('data-tab="rules"', '', 'Comprehensive Rules', `Effective ${esc(R.effective)} · ${R.rules.length} rules, ${R.glossary.length} glossary terms`) + row('data-tab="brackets"', '', 'Brackets and Game Changers', `Wizards of the Coast · checked ${fmtDate(B.lastChecked)}`);
     const cj = await load('data/cards.json', 'Loading cards');
-    C = cj.cards.map(c => [c[0], c[1], c[2], norm(c[0])]);
+    C = cj.cards.map((c, i) => [c[0], c[1], c[2], norm(c[0]), i]);
     for (const c of C) { CIdx.set(c[3], c); const front = c[3].split(' // ')[0]; if (front !== c[3] && !CIdx.has(front)) CIdx.set(front, c); }
     $('#about').insertAdjacentHTML('beforeend', `<li><a class="row" href="https://commanderspellbook.com" target="_blank" rel="noopener"><span class="t">Two-card combos<small>From Commander Spellbook, refreshed weekly</small></span></a></li>`);
     $('#about').insertAdjacentHTML('beforeend', `<li><a class="row" href="https://scryfall.com/docs/api/bulk-data" target="_blank" rel="noopener"><span class="t">Cards and rulings<small>Oracle text and rulings via Scryfall · ${C.length.toLocaleString()} cards · ${fmtDate(cj.updated)}</small></span></a></li>`);
     setStatus(''); runSearch();
+    fetch('data/thumbs.json').then(r => r.json()).then(t => { THUMBS = t.t; if ($('#q').value.trim()) runSearch(); }).catch(() => {});
   } catch (err) { setStatus('Load failed'); $('#results').innerHTML = `<p class="empty">Couldn't load data: ${esc(err.message)}</p>`; }
 })();
 }

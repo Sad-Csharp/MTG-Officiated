@@ -109,7 +109,7 @@ func main() {
 	var notes []string
 	for _, d := range []string{"desktop", "programs"} {
 		if dir := winx.SpecialDir(d); dir != "" {
-			if err := winx.CreateShortcut(filepath.Join(dir, appName+".lnk"), exe, "", dest, exe, "Local AI rules helper for The Phylactory"); err != nil {
+			if err := winx.CreateShortcut(filepath.Join(dir, appName+".lnk"), exe, "", dest, exe, "Local AI rules helper for MTG Officiated"); err != nil {
 				notes = append(notes, "Could not create the "+d+" shortcut.")
 			}
 		}
@@ -119,7 +119,7 @@ func main() {
 	}
 	winx.RegSetString(regUninstall, "DisplayName", appName)
 	winx.RegSetString(regUninstall, "DisplayVersion", Version)
-	winx.RegSetString(regUninstall, "Publisher", "The Phylactory")
+	winx.RegSetString(regUninstall, "Publisher", "MTG Officiated")
 	winx.RegSetString(regUninstall, "InstallLocation", dest)
 	winx.RegSetString(regUninstall, "DisplayIcon", exe)
 	winx.RegSetString(regUninstall, "UninstallString", `"`+exe+`" --uninstall`)
@@ -136,7 +136,7 @@ func main() {
 	if oldVer != "" {
 		msg = "Phylactory Helper was updated to " + Version + " and restarted."
 	} else {
-		msg += "\n\nNext: right-click the icon and choose Download the AI (about 7.7 GB, once). Then copy the phone address from the same menu into The Phylactory's Ask tab."
+		msg += "\n\nNext: right-click the icon and choose Download the AI (about 7.7 GB, once). Then copy the phone address from the same menu into MTG Officiated's Ask tab."
 	}
 	if len(notes) > 0 {
 		msg += "\n\n" + strings.Join(notes, "\n")

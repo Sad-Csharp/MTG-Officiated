@@ -2,7 +2,7 @@ package helper
 
 // The local AI: llama.cpp's llama-server running Google's Gemma 4 12B (QAT Q4_0, Apache 2.0) on the PC's graphics
 // card. Both are downloaded once, on request, into data/ai and checked against pinned checksums. The model is loaded
-// when a question comes in and closed after 15 idle minutes, so it only holds graphics card memory while in use.
+// when a question comes in and closed after 30 idle minutes, so it only holds graphics card memory while in use.
 
 import (
 	"archive/zip"
@@ -45,7 +45,7 @@ var (
 
 const (
 	ModelLabel = "Gemma 4 12B"
-	aiIdle     = 15 * time.Minute
+	aiIdle     = 30 * time.Minute
 	ctxSize    = 16384
 )
 
@@ -58,6 +58,7 @@ type AI struct {
 	ModelPath string
 
 	mu         sync.Mutex
+	load       sync.Mutex // one model load at a time
 	state      string // missing, downloading, ready, loading, running, error
 	errMsg     string
 	progDone   int64
@@ -527,8 +528,25 @@ func unzip(zp, dir string) error {
 	return nil
 }
 
+// Warm starts loading the AI in the background, so the next question doesn't wait for it.
+// It reports false when the AI isn't downloaded yet.
+func (a *AI) Warm() bool {
+	if !a.Installed() {
+		return false
+	}
+	go func() {
+		if _, err := a.ensure(); err != nil {
+			a.logf("Warming up the AI failed: %v", err)
+		}
+	}()
+	return true
+}
+
 // ensure starts llama-server if it is not running and waits until the model is loaded.
+// A question that arrives while a warm-up is loading waits for it instead of starting a second copy.
 func (a *AI) ensure() (int, error) {
+	a.load.Lock()
+	defer a.load.Unlock()
 	a.mu.Lock()
 	if a.proc != nil {
 		a.last = time.Now()
@@ -654,14 +672,14 @@ type chatMsg struct {
 }
 
 // Chat streams an answer. onText gets the visible answer as it grows; onThinking is called while the model reasons.
-func (a *AI) Chat(msgs []chatMsg, maxTokens int, onThinking func(), onText func(string)) error {
+func (a *AI) Chat(msgs []chatMsg, maxTokens int, think bool, onThinking func(), onText func(string)) error {
 	port, err := a.ensure()
 	if err != nil {
 		return err
 	}
 	body, _ := json.Marshal(map[string]any{
 		"messages": msgs, "stream": true, "temperature": 0.7, "top_p": 0.95, "top_k": 64, "max_tokens": maxTokens,
-		"chat_template_kwargs": map[string]any{"enable_thinking": true},
+		"chat_template_kwargs": map[string]any{"enable_thinking": think}, "cache_prompt": true,
 	})
 	resp, err := http.Post(fmt.Sprintf("http://127.0.0.1:%d/v1/chat/completions", port), "application/json", bytes.NewReader(body))
 	if err != nil {

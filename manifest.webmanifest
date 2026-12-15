@@ -1,6 +1,6 @@
 {
-  "name": "The Phylactory",
-  "short_name": "Phylactory",
+  "name": "MTG Officiated",
+  "short_name": "Officiated",
   "description": "Magic: The Gathering rules, keywords, card rulings, the stack and Commander brackets.",
   "start_url": "./",
   "scope": "./",

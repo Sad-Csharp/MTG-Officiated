@@ -1,6 +1,16 @@
 # Phylactory Helper changelog
 
-The helper is the local AI for The Phylactory's Ask tab. It runs on your Windows PC and is versioned on its own.
+The helper is the local AI for MTG Officiated's Ask tab (the app was called The Phylactory). It runs on your Windows PC and is versioned on its own.
+
+## v0.2.0 · 2026-12-14
+### Added
+- Fast answers by default: the AI answers straight away without a reasoning pass, from a tighter set of rules. The app's Think it through switch turns the reasoning pass back on for tricky stacks.
+- `POST /api/warm`: the app calls it when it opens, so the AI is already loaded when you ask.
+### Changed
+- The AI stays loaded for 30 idle minutes (was 15).
+- The app is now MTG Officiated at https://sad-csharp.github.io/MTG-Officiated/; the helper's links, tray menu and updates point there. The helper keeps its name and install folder, so nothing moves on your PC.
+### Fixed
+- A question that arrived while the AI was still loading could start a second copy of it.
 
 ## v0.1.1 · 2026-12-14
 ### Fixed

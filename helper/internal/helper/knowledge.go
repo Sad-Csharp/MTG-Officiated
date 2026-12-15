@@ -18,7 +18,7 @@ import (
 )
 
 // DefaultSite is where the app (and its data) is published.
-const DefaultSite = "https://sad-csharp.github.io/The-Phylactory/"
+const DefaultSite = "https://sad-csharp.github.io/MTG-Officiated/"
 
 type Rule struct {
 	ID   string

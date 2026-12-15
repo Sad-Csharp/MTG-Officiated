@@ -1,7 +1,7 @@
 """Build compact data files for the MTG Rules app from official sources.
 
 Inputs (raw/): cr.txt (Comprehensive Rules), oracle.jsonl.gz, rulings.jsonl.gz (Scryfall bulk).
-Outputs (app/data/): rules.json, cards.json (search index), c/NN.json (card + rulings shards).
+Outputs (app/data/): rules.json, cards.json (search index), thumbs.json (search pictures), c/NN.json (card + rulings shards).
 """
 import gzip, json, re, sys, hashlib, collections, pathlib
 
@@ -112,7 +112,7 @@ with gzip.open(RAW / "rulings.jsonl.gz", "rt", encoding="utf-8") as f:
 def shard_of(oid):
     return int(hashlib.md5(oid.encode()).hexdigest()[:4], 16) % SHARDS
 
-index, shards = [], collections.defaultdict(dict)
+index, shards, thumb = [], collections.defaultdict(dict), {}
 seen = set()
 with gzip.open(RAW / "oracle.jsonl.gz", "rt", encoding="utf-8") as f:
     for line in f:
@@ -159,6 +159,7 @@ with gzip.open(RAW / "oracle.jsonl.gz", "rt", encoding="utf-8") as f:
             im = [imkey((x.get("image_uris") or {}).get("normal")) for x in (cd.get("card_faces") or [])]
         im = [x for x in im if x]
         if im: rec["im"] = im
+        thumb[name] = im[0].split("/")[-1].replace("-", "") if im else ""
         shards[sh][name] = rec
         index.append([name, sh, flags])
 
@@ -166,6 +167,8 @@ index.sort(key=lambda x: x[0].lower())
 for sh, d in shards.items():
     (OUT / "c" / f"{sh:03d}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 (OUT / "cards.json").write_text(json.dumps({"updated": sys.argv[3], "cards": index}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+# Small search-result pictures: one Scryfall image id per index entry, same order, loaded after the index.
+(OUT / "thumbs.json").write_text(json.dumps({"updated": sys.argv[3], "t": [thumb.get(i[0], "") for i in index]}, separators=(",", ":")), encoding="utf-8")
 
 missing = sorted(n for n in gc_names if not any(i[0] == n or i[0].split(" // ")[0] == n for i in index))
 print("cards", len(index), "shards", len(shards), "rulings for", sum(1 for i in index if shards[i[1]][i[0]]["r"]), "GC missing:", missing)

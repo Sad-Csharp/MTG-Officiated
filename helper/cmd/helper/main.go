@@ -12,7 +12,7 @@ import (
 var Version = "dev"
 
 // Repo is where new versions are published (GitHub releases tagged helper-vX.Y.Z with PhylactoryHelper-Setup.exe attached).
-const Repo = "Sad-Csharp/The-Phylactory"
+const Repo = "Sad-Csharp/MTG-Officiated"
 
 func appRoot() string {
 	if r := os.Getenv("PH_ROOT"); r != "" {

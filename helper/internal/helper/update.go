@@ -54,7 +54,7 @@ func parseVer(s string) ([3]int, bool) {
 	return v, true
 }
 
-// Updater checks the GitHub releases of The Phylactory repo (tags helper-vX.Y.Z) and installs a newer PhylactoryHelper-Setup.exe.
+// Updater checks the GitHub releases of the MTG Officiated repo (tags helper-vX.Y.Z) and installs a newer PhylactoryHelper-Setup.exe.
 type Updater struct {
 	Repo    string // owner/name
 	Current string

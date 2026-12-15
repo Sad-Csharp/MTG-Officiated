@@ -198,7 +198,7 @@ func addItem(m uintptr, flags uintptr, id uintptr, label string) {
 
 func showMenu() {
 	m, _, _ := pCreatePopup.Call()
-	addItem(m, 0, idOpen, "Open The Phylactory")
+	addItem(m, 0, idOpen, "Open MTG Officiated")
 	addItem(m, 0x800, 0, "")
 	addItem(m, 0x3, 0, "Phylactory Helper "+Version+" is running")
 	addItem(m, 0x3, 0, aiLine())
@@ -252,7 +252,7 @@ func command(id int) {
 				time.Sleep(10 * time.Second)
 				switch srv.AI.Status()["state"] {
 				case "ready":
-					balloon("The AI is ready", "Ask rules questions from The Phylactory's Ask tab.")
+					balloon("The AI is ready", "Ask rules questions from MTG Officiated's Ask tab.")
 					return
 				case "error":
 					balloon("The AI download stopped", fmt.Sprint(srv.AI.Status()["error"]))
@@ -367,7 +367,7 @@ func main() {
 	if b, err := os.ReadFile(seen); err == nil && strings.TrimSpace(string(b)) != Version {
 		balloon("Phylactory Helper updated", "Updated to "+Version+".")
 	} else if err != nil && !srv.AI.Installed() {
-		balloon("Phylactory Helper is running", "Right-click this icon to download the AI, or tap Download in The Phylactory's Ask tab.")
+		balloon("Phylactory Helper is running", "Right-click this icon to download the AI, or tap Download in MTG Officiated's Ask tab.")
 	}
 	os.MkdirAll(filepath.Join(root, "data"), 0o755)
 	os.WriteFile(seen, []byte(Version), 0o644)
