@@ -38,12 +38,16 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <style>
 .appbar{position:sticky;top:0;z-index:12;background:var(--bg);padding-top:calc(env(safe-area-inset-top) + 6px)}
 .appbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
-.appbar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--W) 0 20%,var(--U) 20% 40%,#6e5a78 40% 60%,var(--R) 60% 80%,var(--G) 80%);opacity:.85}
+.appbar::before{display:none}
+.neon{position:absolute;left:0;right:0;bottom:-1px;height:3px;z-index:1;pointer-events:none;--neon:linear-gradient(90deg,#fff1b8 0%,#ffe27a 6%,#2fb4ff 13%,#1f8bff 19%,#c47bff 25%,#a25bff 29%,#ff4f6d 33%,#ff3b2f 38%,#27f08a 43%,#19d97a 46%,#fff1b8 50%,#ffe27a 56%,#2fb4ff 63%,#1f8bff 69%,#c47bff 75%,#a25bff 79%,#ff4f6d 83%,#ff3b2f 88%,#27f08a 93%,#19d97a 96%,#fff1b8 100%);background:var(--neon);background-size:200% 100%;animation:neonflow 14s linear infinite}
+.neon::after{content:"";position:absolute;left:0;right:0;top:-5px;height:13px;background:var(--neon);background-size:200% 100%;filter:blur(7px);opacity:.9;animation:neonflow 14s linear infinite,neonpulse 4.5s ease-in-out infinite}
+@keyframes neonflow{from{background-position:0 0}to{background-position:-200% 0}}
+@keyframes neonpulse{0%,100%{opacity:.7}50%{opacity:1}}
 .appbar .wrap{display:flex;align-items:center;gap:10px;min-height:58px;padding-bottom:6px}
-.brand{flex:1;display:flex;align-items:center;gap:8px;font:700 clamp(21px,6.4vw,27px)/1.4 Cinzel,Georgia,serif;color:var(--W);white-space:nowrap;overflow:hidden;padding:2px 0;letter-spacing:.3px}
+.brand{flex:1;display:flex;align-items:center;gap:8px;font:700 clamp(21px,6.4vw,27px)/1.4 Cinzel,Georgia,serif;color:var(--W);white-space:nowrap;padding:2px 0;letter-spacing:.3px}
 .tm{font:600 .42em Inter,sans-serif;vertical-align:1.25em;margin-left:1px}
 .ver{font:600 11px Inter,sans-serif;background:var(--card);padding:2px 8px;border-radius:999px;color:var(--mute)}
-.bn{display:inline-block;background:linear-gradient(90deg,var(--W) 0%,#f0cf7e 18%,var(--W) 36%,#b9d4f2 54%,var(--W) 72%,#e9a99b 86%,var(--W) 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 18s linear infinite;transition:opacity .45s ease,transform .45s ease}
+.bn{display:inline-block;background:linear-gradient(90deg,#fff4c9 0%,#ffd84d 12%,#fff4c9 24%,#5cc8ff 38%,#fff4c9 50%,#d08cff 62%,#fff4c9 72%,#ff6b6b 82%,#fff4c9 90%,#3dfc96 96%,#fff4c9 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,214,120,.45)) drop-shadow(0 0 14px rgba(255,190,90,.22));animation:shine 18s linear infinite;transition:opacity .45s ease,transform .45s ease}
 .bn.out{opacity:0;transform:translateY(-5px)}
 @keyframes shine{from{background-position:0 0}to{background-position:300% 0}}
 .appver{text-align:center;font-size:12px;color:var(--mute);opacity:.75;margin:30px 0 4px}
@@ -63,6 +67,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .sbox.has button{display:block}
 </style>
 <header class="appbar">
+  <i class="neon" aria-hidden="true"></i>
   <div class="wrap">
     <div class="brand" role="img" aria-label="MTG Officiated"><span class="bn" id="bname" aria-hidden="true">MTG Officiated<sup class="tm">™</sup></span></div>
     <div class="qa" role="group" aria-label="Quick actions">
@@ -132,13 +137,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.9.0 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.9.1 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.9.1</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: neon title bar: the five-color stripe is brighter, glows and slowly flows along, and the MTG Officiated name shimmers in brighter colors with a soft glow.</p>
         <p><b>v0.9.0</b> · Dec 14, 2026</p>
         <p><b>Changed</b>: The Judge connects to your PC by itself: the address box is gone, and the question box comes first · Stack is split into Learn, Examples, Tracker and Quiz, and the six steps open one at a time · Brackets is split into Overview, Game Changers and Deck check, with the long explanations folded away · Most looked up rules are compact tiles · keyword summaries stay at two lines · the five-color stripe sits under the title bar, where you can see it, and the top of the screen stays solid under the iPhone's status bar · the app remembers which part of Stack and Brackets you used last.</p>
         <p><b>v0.8.3</b> · Dec 14, 2026</p>
@@ -1473,7 +1480,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.1</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;

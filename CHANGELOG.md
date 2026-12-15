@@ -2,6 +2,10 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.9.1 · 2026-12-14
+### Changed
+- Neon title bar: the five-color stripe is brighter, glows and slowly flows along, and the name shimmers in brighter colors with a soft glow.
+
 ## v0.9.0 · 2026-12-14
 ### Changed
 - The Judge connects to the PC's helper by itself (mancave-pc on Tailscale); the address box is gone and the question box comes first.
