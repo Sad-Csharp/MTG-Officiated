@@ -22,7 +22,9 @@ body[data-v=game]{--vc:var(--U);--vci:#fff}body[data-v=rules]{--vc:var(--B);--vc
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 .rule,#klist li,.acc .list li,.qz,.ruling{content-visibility:auto;contain-intrinsic-size:auto 64px}
-html{scroll-padding-top:calc(80px + env(safe-area-inset-top));-webkit-text-size-adjust:100%;touch-action:manipulation}
+html{scroll-padding-top:calc(80px + env(safe-area-inset-top));-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+body{overscroll-behavior:none}
+main.wrap{min-height:100svh}
 button,a,input,textarea,select,label{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
@@ -141,13 +143,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.9.5 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.9.6 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.9.6</b> · Dec 14, 2026</p>
+        <p><b>Fixed</b>: going to Brackets or The Judge made the tab bar jump: on pages too short to scroll, iPhone bounced the whole screen, tab bar included. The screen no longer bounces, and the tab bar is pinned in place without any movement of its own.</p>
         <p><b>v0.9.5</b> · Dec 14, 2026</p>
         <p><b>Changed</b>: faster start: the rules, cards and brackets load at the same time, and after the first visit the app opens straight from your phone's storage while it checks for new data in the background · smoother animations: the color stripe and its glow move on the graphics chip instead of being redrawn every frame, and the title's glow no longer redraws with its shimmer · smoother scrolling: the tab bar no longer blurs what's behind it live · long rule pages open more than twice as fast · fonts are saved on your phone · links point to sad-csharp.github.io/The-Phylactory again, since the repo keeps that name.</p>
         <p><b>Fixed</b>: The Judge waited forever when your PC was off; it now says so after 20 seconds.</p>
@@ -600,10 +604,10 @@ button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:un
 </div>
 
 <style>
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;width:min(calc(100% - 24px),440px);background:color-mix(in srgb,var(--hdr) 96%,transparent);border:0;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:5px}
+nav{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;width:min(calc(100% - 24px),440px);background:color-mix(in srgb,var(--hdr) 96%,transparent);border:0;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:5px}
 .botfade{position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));z-index:9;pointer-events:none;background:linear-gradient(transparent,var(--bg) 62%)}
 nav .wrap{position:relative;display:flex;gap:2px;padding:0;max-width:none}
-nav .ind{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:color-mix(in srgb,var(--c,var(--W)) 18%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--c,var(--W)) 18%,transparent);transition:transform .42s cubic-bezier(.3,1.35,.5,1),width .42s cubic-bezier(.3,1.35,.5,1),background-color .35s,box-shadow .35s;pointer-events:none}
+nav .ind{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:color-mix(in srgb,var(--c,var(--W)) 18%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--c,var(--W)) 18%,transparent);transition:transform .38s cubic-bezier(.25,1,.5,1),width .38s cubic-bezier(.25,1,.5,1),background-color .35s,box-shadow .35s;pointer-events:none}
 nav a{position:relative;z-index:1;transition:color .3s}
 nav a svg{transition:transform .3s}
 nav a[aria-current=page] svg{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
@@ -612,7 +616,7 @@ nav .ind{overflow:hidden}
 nav .ind::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.08) 38%,color-mix(in srgb,var(--c,#fff) 45%,rgba(255,255,255,.5)) 50%,rgba(255,255,255,.08) 62%,transparent 75%);transform:translateX(-130%);animation:glint 5s ease-in-out .5s infinite}
 nav .ind.go::after{animation:glint 5s ease-in-out .35s infinite}
 @keyframes glint{0%{transform:translateX(-130%)}22%,100%{transform:translateX(130%)}}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.22) translateY(-2px)}100%{transform:scale(1)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 @keyframes breathe{0%,100%{opacity:.85}50%{opacity:1}}
 nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;border-radius:999px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;gap:2px}
 nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1501,7 +1505,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.5</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.6</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
