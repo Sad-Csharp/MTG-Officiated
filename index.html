@@ -52,8 +52,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .brand{flex:1;display:flex;align-items:center;gap:8px;font:800 clamp(23px,7.2vw,31px)/1.4 Cinzel,Georgia,serif;color:var(--W);white-space:nowrap;padding:2px 0;letter-spacing:.3px}
 .tm{font:600 .42em Inter,sans-serif;vertical-align:1.25em;margin-left:1px}
 .ver{font:600 11px Inter,sans-serif;background:var(--card);padding:2px 8px;border-radius:999px;color:var(--mute)}
-.bn{display:inline-block;background:linear-gradient(90deg,#fff8dc 0%,#ffe066 12%,#fff8dc 24%,#6fd3ff 38%,#fff8dc 50%,#dc9cff 62%,#fff8dc 72%,#ff7d7d 82%,#fff8dc 90%,#52ffa6 96%,#fff8dc 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;isolation:isolate;animation:shine 18s linear infinite;transition:opacity .45s ease,transform .45s ease}
-.bn::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 0 3px rgba(255,236,170,.7),0 0 10px rgba(255,190,90,.5),0 0 22px rgba(130,170,255,.3)}
+.bn{display:inline-block;background:linear-gradient(90deg,#fffaf0 0%,#ffd23f 12%,#fffaf0 24%,#4cc3ff 38%,#fffaf0 50%,#c98bff 62%,#fffaf0 72%,#ff6464 82%,#fffaf0 90%,#3df59a 96%,#fffaf0 100%);-webkit-font-smoothing:antialiased;background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;isolation:isolate;animation:shine 18s linear infinite;transition:opacity .45s ease,transform .45s ease}
 .bn.out{opacity:0;transform:translateY(-5px)}
 @keyframes shine{from{background-position:0 0}to{background-position:300% 0}}
 .appver{text-align:center;font-size:12px;color:var(--mute);opacity:.75;margin:30px 0 4px}
@@ -143,13 +142,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.9.6 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.9.7 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.9.7</b> · Dec 14, 2026</p>
+        <p><b>Fixed</b>: the title looked blurry: its soft glow is gone, so the letters are sharp, with stronger shimmer colors instead.</p>
         <p><b>v0.9.6</b> · Dec 14, 2026</p>
         <p><b>Fixed</b>: going to Brackets or The Judge made the tab bar jump: on pages too short to scroll, iPhone bounced the whole screen, tab bar included. The screen no longer bounces, and the tab bar is pinned in place without any movement of its own.</p>
         <p><b>v0.9.5</b> · Dec 14, 2026</p>
@@ -1505,7 +1506,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.6</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.7</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;

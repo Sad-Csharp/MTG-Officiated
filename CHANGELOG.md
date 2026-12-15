@@ -2,6 +2,10 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.9.7 · 2026-12-14
+### Fixed
+- The title looked blurry: removed its soft glow layer so the letters are sharp, with stronger shimmer colors instead.
+
 ## v0.9.6 · 2026-12-14
 ### Fixed
 - Going to Brackets or The Judge made the tab bar jump on iPhone: pages too short to scroll let iOS bounce the whole screen. Added `overscroll-behavior: none` and a full-height page minimum; the tab bar is centered with margins instead of a transform; the chosen icon's hop and the sliding pill no longer move outside their space.
