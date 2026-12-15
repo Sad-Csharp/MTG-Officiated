@@ -36,15 +36,15 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <style>
 .appbar{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);padding-top:env(safe-area-inset-top)}
 .appbar::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--W) 0 20%,var(--U) 20% 40%,#6e5a78 40% 60%,var(--R) 60% 80%,var(--G) 80%);opacity:.85}
-.appbar .wrap{display:flex;align-items:center;gap:10px;min-height:56px;padding-top:4px}
-.brand{flex:1;display:flex;align-items:center;gap:8px;font:700 16px Cinzel,Georgia,serif;color:var(--W);white-space:nowrap}
-.tm{font:600 .5em Inter,sans-serif;vertical-align:1em;margin-left:1px}
+.appbar .wrap{display:flex;align-items:center;gap:10px;min-height:62px;padding-top:6px}
+.brand{flex:1;display:flex;align-items:center;gap:8px;font:700 clamp(21px,6.4vw,27px)/1.1 Cinzel,Georgia,serif;color:var(--W);white-space:nowrap;overflow:hidden;letter-spacing:.3px}
+.tm{font:600 .42em Inter,sans-serif;vertical-align:1.25em;margin-left:1px}
 .ver{font:600 11px Inter,sans-serif;background:var(--card);padding:2px 8px;border-radius:999px;color:var(--mute)}
 .bn{display:inline-block;background:linear-gradient(90deg,var(--W) 0%,#f0cf7e 18%,var(--W) 36%,#b9d4f2 54%,var(--W) 72%,#e9a99b 86%,var(--W) 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 18s linear infinite;transition:opacity .45s ease,transform .45s ease}
 .bn.out{opacity:0;transform:translateY(-5px)}
 @keyframes shine{from{background-position:0 0}to{background-position:300% 0}}
 .appver{text-align:center;font-size:12px;color:var(--mute);opacity:.75;margin:30px 0 4px}
-.qa{display:flex;align-items:center;background:var(--card);border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.qa{flex:none;display:flex;align-items:center;background:var(--card);border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .qa a,.qa button{width:42px;height:38px;display:grid;place-items:center;border:0;background:none;border-radius:999px;color:var(--mute)}
 .qa svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .qa a[aria-current=page]{background:color-mix(in srgb,var(--U) 22%,transparent);color:var(--U)}
@@ -128,13 +128,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.8.0 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.8.1 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.8.1</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: the Ask tab is now The Judge, with a gavel icon · the MTG Officiated name is bigger, and longer names it rotates to shrink just enough to fit · the tab bar's colored pill glides to the tab you choose, and its icon gives a small hop.</p>
         <p><b>v0.8.0</b> · Dec 14, 2026</p>
         <p><b>Added</b>: Secret Lair on the Search tab: recent and coming drops with their dates and cards, named when they've been announced · New and upcoming sets, and tap one to see its cards · small card pictures next to cards in search results · a basic two-player life counter in Game (the full tracker is one tap away) · Ask: a Think it through switch; with it off, answers come fastest · Ask: opening the app reaches your PC's helper and wakes the AI, so it's ready when you ask.</p>
         <p><b>Changed</b>: renamed to MTG Officiated™, at sad-csharp.github.io/MTG-Officiated; the name shimmers and now and then shows one of its other names · calmer layout: large page titles, grouped lists, fewer borders and glows · one search bar, on the Search tab · floating tab bar with Search, Rules, Brackets and Ask; Stack is a part of Rules · Game and About open from the buttons at the top right · Keywords to know shows four different keywords each visit, with Shuffle · Jump to a rule is now Most looked up, in Rules · the version number moved to the bottom of Search and to About.</p>
@@ -471,7 +473,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .tgl small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 </style>
 <section class="view" id="v-ask">
-  <h1 class="ttl">Ask</h1>
+  <h1 class="ttl">The Judge</h1>
   <p class="small">Your own AI on your PC answers from the official rules, Oracle text and rulings, and cites rule numbers you can tap to check.</p>
 
   <div class="lab" id="askconn">
@@ -569,17 +571,25 @@ button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:un
 
 <style>
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;width:min(calc(100% - 24px),440px);background:color-mix(in srgb,var(--hdr) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.07);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:5px}
-nav .wrap{display:flex;gap:2px;padding:0;max-width:none}
+nav .wrap{position:relative;display:flex;gap:2px;padding:0;max-width:none}
+nav .ind{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:color-mix(in srgb,var(--c,var(--W)) 18%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c,var(--W)) 22%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--c,var(--W)) 25%,transparent);transition:transform .42s cubic-bezier(.3,1.35,.5,1),width .42s cubic-bezier(.3,1.35,.5,1),background-color .35s,box-shadow .35s;pointer-events:none}
+nav a{position:relative;z-index:1;transition:color .3s}
+nav a svg{transition:transform .3s}
+nav a[aria-current=page] svg{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+nav a[aria-current=page] svg.idle{animation:none}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.22) translateY(-2px)}100%{transform:scale(1)}}
+@keyframes breathe{0%,100%{opacity:.85}50%{opacity:1}}
 nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;border-radius:999px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;gap:2px}
 nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav a{--c:var(--W)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#ask"]{--c:var(--M)}
-nav a[aria-current=page]{color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+nav a[aria-current=page]{color:var(--c)}
 </style>
 <nav aria-label="Sections"><div class="wrap">
+  <span class="ind" aria-hidden="true"></span>
   <a href="#search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</a>
   <a href="#rules"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a>
   <a href="#brackets"><svg viewBox="0 0 24 24"><path d="M4 20V14M9 20V10M14 20V7M19 20V4"/></svg>Brackets</a>
-  <a href="#ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg>Ask</a>
+  <a href="#ask"><svg viewBox="0 0 24 24"><g transform="rotate(-45 12 11)"><rect x="7" y="2.5" width="10" height="5.5" rx="1.2"/><path d="M5.5 2.5v5.5M18.5 2.5v5.5M12 8v12"/></g><path d="M13 21h8"/></svg>The Judge</a>
 </div></nav>
 
 <style>
@@ -673,7 +683,17 @@ function route(){
   for (const x of VIEWS) $('#v-' + x).classList.toggle('on', x === v);
   document.body.dataset.v = v;
   document.querySelectorAll('nav a, .qa a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  moveInd();
 }
+
+/* The tab bar's colored pill glides to the chosen tab (and hides on Game, which has no tab). */
+function moveInd(){
+  const ind = $('nav .ind'), a = $('nav a[aria-current=page]');
+  if (!a) { ind.style.opacity = 0; return; }
+  ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`;
+  ind.style.setProperty('--c', getComputedStyle(a).getPropertyValue('--c'));
+}
+addEventListener('resize', moveInd);
 
 /* ---------- search ---------- */
 // Scryfall's small image for an index entry, from the id list in data/thumbs.json.
@@ -1421,7 +1441,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.8.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.8.1</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
@@ -1558,7 +1578,10 @@ $('#aboutlink').addEventListener('click', () => openItem({k: 'about'}));
 { // The name gently shimmers, and now and then shows one of its other names for a few seconds.
   const MAIN = 'MTG Officiated™', ALT = ['The Phylactory™', 'MTG Rules', 'The Officiated One', 'The Rulekeeper', 'Stack Sage', "The Judge's Grimoire"];
   const el = $('#bname'); let i = 0;
-  const show = t => { el.classList.add('out'); setTimeout(() => { el.innerHTML = esc(t).replace('™', '<sup class="tm">™</sup>'); el.classList.remove('out'); }, 450); };
+  // Long names shrink just enough to fit beside the buttons.
+  const fit = () => { el.style.fontSize = ''; const box = el.parentElement.clientWidth; for (let f = parseFloat(getComputedStyle(el).fontSize); el.scrollWidth > box && f > 14; f -= 1) el.style.fontSize = f - 1 + 'px'; };
+  const show = t => { el.classList.add('out'); setTimeout(() => { el.innerHTML = esc(t).replace('™', '<sup class="tm">™</sup>'); fit(); el.classList.remove('out'); }, 450); };
+  fit(); addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
     setInterval(() => { if (document.hidden) return; show(ALT[i++ % ALT.length]); setTimeout(() => show(MAIN), 4500); }, 20000);
 }

@@ -2,6 +2,12 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.8.1 · 2026-12-14
+### Changed
+- The Ask tab is now The Judge, with a gavel icon (links to #ask still work).
+- The MTG Officiated name is bigger; longer names it rotates to shrink just enough to fit.
+- The tab bar's colored pill glides to the chosen tab, and the chosen icon gives a small hop.
+
 ## v0.8.0 · 2026-12-14
 ### Added
 - Secret Lair on the Search tab: recent and coming drops with dates and cards (Scryfall), named when announced (`tools/secretlair.json`). Tap a drop to see its cards.
