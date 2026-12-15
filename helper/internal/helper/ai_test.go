@@ -2,13 +2,19 @@ package helper
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -86,5 +92,45 @@ func TestBadChecksumDeletes(t *testing.T) {
 		if _, err := os.Stat(p); err == nil {
 			t.Fatalf("%s should not exist", p)
 		}
+	}
+}
+
+// A phone that stops waiting must stop the AI at once, so the next question isn't told it's busy.
+func TestChatStopsWhenCancelled(t *testing.T) {
+	stopped := make(chan struct{})
+	fake := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fl := w.(http.Flusher)
+		for i := 0; i < 100; i++ {
+			select {
+			case <-r.Context().Done():
+				close(stopped)
+				return
+			case <-time.After(50 * time.Millisecond):
+			}
+			fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"word \"}}]}\n\n")
+			fl.Flush()
+		}
+	}))
+	defer fake.Close()
+	port, _ := strconv.Atoi(fake.URL[strings.LastIndex(fake.URL, ":")+1:])
+	a := &AI{Dir: t.TempDir(), proc: &exec.Cmd{}, port: port}
+	ctx, cancel := context.WithCancel(context.Background())
+	got := 0
+	t0 := time.Now()
+	go func() { time.Sleep(300 * time.Millisecond); cancel() }()
+	err := a.Chat(ctx, []chatMsg{{Role: "user", Content: "hi"}}, 100, false, nil, func(string) { got++ })
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("want context.Canceled, got %v", err)
+	}
+	if time.Since(t0) > 2*time.Second {
+		t.Fatalf("Chat kept going for %v after the phone left", time.Since(t0))
+	}
+	if got == 0 {
+		t.Fatal("no words arrived before cancelling")
+	}
+	select {
+	case <-stopped:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the AI server was not told to stop")
 	}
 }

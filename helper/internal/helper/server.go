@@ -249,13 +249,39 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Accel-Buffering", "no")
+	var wmu sync.Mutex // the keep-alive below writes from another goroutine
 	send := func(v map[string]any) {
 		b, _ := json.Marshal(v)
+		wmu.Lock()
+		defer wmu.Unlock()
 		fmt.Fprintf(w, "data: %s\n\n", b)
 		if fl != nil {
 			fl.Flush()
 		}
 	}
+	// Keep-alive: a comment line every 10 s, so the phone can tell a slow answer (model loading, thinking)
+	// from a PC that went to sleep. The app ignores lines that don't start with "data: ".
+	stopPing := make(chan struct{})
+	defer close(stopPing)
+	go func() {
+		tk := time.NewTicker(10 * time.Second)
+		defer tk.Stop()
+		for {
+			select {
+			case <-stopPing:
+				return
+			case <-r.Context().Done():
+				return
+			case <-tk.C:
+				wmu.Lock()
+				fmt.Fprint(w, ": ping\n\n")
+				if fl != nil {
+					fl.Flush()
+				}
+				wmu.Unlock()
+			}
+		}
+	}()
 	fail := func(msg string) { send(map[string]any{"t": "error", "text": msg}) }
 
 	if !s.AI.ask.TryLock() {
@@ -319,7 +345,7 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 	t0 := time.Now()
 	n := 0
 	var full strings.Builder
-	err := s.AI.Chat(msgs, maxTokens, q.Think, func() {
+	err := s.AI.Chat(r.Context(), msgs, maxTokens, q.Think, func() {
 		if !thinkingSent {
 			thinkingSent = true
 			send(map[string]any{"t": "status", "text": "Thinking it through"})
@@ -329,6 +355,10 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 		full.WriteString(delta)
 		send(map[string]any{"t": "text", "text": delta})
 	})
+	if r.Context().Err() != nil {
+		s.Logf("The phone stopped waiting; answer cancelled after %.1f s", time.Since(t0).Seconds())
+		return
+	}
 	if err != nil {
 		s.Logf("Answer failed: %v", err)
 		fail(err.Error())
@@ -345,7 +375,7 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 		fix := append(msgs, chatMsg{Role: "assistant", Content: full.String()},
 			chatMsg{Role: "user", Content: "These rule numbers are not in the SOURCES: " + strings.Join(bad, ", ") + ". Rewrite your whole answer in the same format, citing only rule numbers that appear in the SOURCES. Keep everything else that is correct."})
 		started := false
-		if err := s.AI.Chat(fix, maxTokens, false, nil, func(delta string) {
+		if err := s.AI.Chat(r.Context(), fix, maxTokens, false, nil, func(delta string) {
 			if !started {
 				started = true
 				send(map[string]any{"t": "replace"})

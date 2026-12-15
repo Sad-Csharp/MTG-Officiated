@@ -2,6 +2,21 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.19.0 · 2026-12-15
+### Added
+- Settings → Animations: Full / Calm / Off (Calm now stops only the effects that keep moving, Off stops everything, as Calm used to); Speed (slow, normal, fast) for the stripe, name shine, tab shine and tab switching; Switching tabs (instant, fade, slide); App name (moving colors, still colors, gold, white); Color stripe (five colors, section color, gold, off; replaces the on/off switch); Tab bar shine on/off. Reset in Colors & brightness also resets these.
+- Settings → Layout: Open the app on (Search, Rules, Brackets, The Judge, Game, or where you left off); keyword tiles on Search (none, 4, 6, 8); show Secret Lair drops and new sets on Search; card pictures in search results; card picture size (S, M, L) for picture grids.
+### Changed
+- Banned tab: one row per group with a fan of three cards; tapping a row opens the group as a grid of card pictures, and each picture opens its card (like Secret Lair drops).
+- Game Changers tab: the same rows and picture grids for each category, with a "new" count on categories that gained cards, and an Added / Removed section for the latest change (date from the data, no longer written into the page).
+- The Judge: the answer redraws at most once per frame while it streams; if the PC goes quiet for 45 s mid-answer, the app stops waiting, keeps what arrived and says the PC may have gone to sleep (works with the helper's new keep-alive).
+- Card scanner: name matching uses a letter-triple index (about 6 MB instead of 38 MB, about 7× faster per frame); the reading engine is released a minute after the scanner closes.
+### Fixed
+- Scanner: a name that is also the start of another card's name ("Lightning" vs "Lightning Bolt") now prefers the full name.
+- Full screen life counter: the title bar, tab bar and page behind it are no longer drawn or animated while it's open.
+### Removed
+- Unused code: the old Brackets sources list builder and an unused address helper.
+
 ## v0.18.0 · 2026-12-15
 ### Added
 - Settings → Colors & brightness:

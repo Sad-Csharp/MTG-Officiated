@@ -8,6 +8,7 @@ import (
 	"archive/zip"
 	"bufio"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -770,7 +771,8 @@ type chatMsg struct {
 }
 
 // Chat streams an answer. onText gets the visible answer as it grows; onThinking is called while the model reasons.
-func (a *AI) Chat(msgs []chatMsg, maxTokens int, think bool, onThinking func(), onText func(string)) error {
+// Cancelling ctx (the phone went away) stops the AI at once, so it is free for the next question.
+func (a *AI) Chat(ctx context.Context, msgs []chatMsg, maxTokens int, think bool, onThinking func(), onText func(string)) error {
 	port, err := a.ensure()
 	if err != nil {
 		return err
@@ -779,8 +781,16 @@ func (a *AI) Chat(msgs []chatMsg, maxTokens int, think bool, onThinking func(), 
 		"messages": msgs, "stream": true, "temperature": 0.3, "top_p": 0.9, "top_k": 40, "max_tokens": maxTokens, // low temperature: steadier, more literal rules answers
 		"chat_template_kwargs": map[string]any{"enable_thinking": think}, "cache_prompt": true,
 	})
-	resp, err := http.Post(fmt.Sprintf("http://127.0.0.1:%d/v1/chat/completions", port), "application/json", bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("http://127.0.0.1:%d/v1/chat/completions", port), bytes.NewReader(body))
 	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
 		return fmt.Errorf("the AI did not answer: %v", err)
 	}
 	defer resp.Body.Close()
