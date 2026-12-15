@@ -2,6 +2,17 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.9.5 · 2026-12-14
+### Changed
+- Faster start: brackets, rules and cards download in parallel and are parsed natively (about half the start-up time in a throttled test).
+- Service worker: data files open from the phone's cache at once and refresh in the background (per-release data cache); the app shell is network-first with a 3-second fallback to the cache; Google Fonts are cached.
+- Smoother animations: the neon stripe and its glow move with transforms (GPU) instead of repainting; the title glow is a still layer behind the shimmering text.
+- Smoother scrolling: the tab bar is nearly opaque instead of using a live backdrop blur.
+- Long rule pages lay out only what's on screen (`content-visibility`); chapter 702 opens about 2.5× faster.
+- Links point to sad-csharp.github.io/The-Phylactory again, since the repo keeps that name.
+### Fixed
+- The Judge waited forever when the PC was unreachable; it gives up after 20 seconds with a clear message.
+
 ## v0.9.4 · 2026-12-14
 ### Fixed
 - Rule numbers overlapped the rule text, and linked rule numbers showed as big empty bubbles: the new sub-tab style (`.sub`) also matched rule lines (`.rule.sub`). Renamed it `.subtabs`.

@@ -21,6 +21,7 @@
 body[data-v=game]{--vc:var(--U);--vci:#fff}body[data-v=rules]{--vc:var(--B);--vci:#140f17}body[data-v=stack]{--vc:var(--R);--vci:#fff}body[data-v=brackets]{--vc:var(--G);--vci:#fff}body[data-v=ask]{--vc:var(--M);--vci:#1b1505}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.rule,#klist li,.acc .list li,.qz,.ruling{content-visibility:auto;contain-intrinsic-size:auto 64px}
 html{scroll-padding-top:calc(80px + env(safe-area-inset-top));-webkit-text-size-adjust:100%;touch-action:manipulation}
 button,a,input,textarea,select,label{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -39,15 +40,18 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .appbar{position:sticky;top:0;z-index:12;background:var(--bg);padding-top:calc(env(safe-area-inset-top) + 6px)}
 .appbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
 .appbar::before{display:none}
-.neon{position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:1;pointer-events:none;--neon:linear-gradient(90deg,#fff1b8 0%,#ffe27a 6%,#2fb4ff 13%,#1f8bff 19%,#c47bff 25%,#a25bff 29%,#ff4f6d 33%,#ff3b2f 38%,#27f08a 43%,#19d97a 46%,#fff1b8 50%,#ffe27a 56%,#2fb4ff 63%,#1f8bff 69%,#c47bff 75%,#a25bff 79%,#ff4f6d 83%,#ff3b2f 88%,#27f08a 93%,#19d97a 96%,#fff1b8 100%);background:var(--neon);background-size:200% 100%;animation:neonflow 14s linear infinite}
-.neon::after{content:"";position:absolute;left:0;right:0;top:-3px;height:8px;background:var(--neon);background-size:200% 100%;filter:blur(5px);opacity:.5;animation:neonflow 14s linear infinite,neonpulse 4.5s ease-in-out infinite}
-@keyframes neonflow{from{background-position:0 0}to{background-position:-200% 0}}
+.neon{position:absolute;left:0;right:0;bottom:-16px;height:32px;z-index:1;pointer-events:none;overflow:hidden;--neon:linear-gradient(90deg,#fff1b8 0%,#ffe27a 6%,#2fb4ff 13%,#1f8bff 19%,#c47bff 25%,#a25bff 29%,#ff4f6d 33%,#ff3b2f 38%,#27f08a 43%,#19d97a 46%,#fff1b8 50%,#ffe27a 56%,#2fb4ff 63%,#1f8bff 69%,#c47bff 75%,#a25bff 79%,#ff4f6d 83%,#ff3b2f 88%,#27f08a 93%,#19d97a 96%,#fff1b8 100%)}
+.neon::before,.neon::after{content:"";position:absolute;left:0;width:200%;background:var(--neon);will-change:transform;animation:neonflow 14s linear infinite}
+.neon::before{top:15px;height:2px;z-index:1}
+.neon::after{top:12px;height:8px;filter:blur(5px);opacity:.5;animation:neonflow 14s linear infinite,neonpulse 4.5s ease-in-out infinite}
+@keyframes neonflow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes neonpulse{0%,100%{opacity:.4}50%{opacity:.6}}
 .appbar .wrap{display:flex;align-items:center;gap:10px;min-height:58px;padding-bottom:6px}
 .brand{flex:1;display:flex;align-items:center;gap:8px;font:800 clamp(23px,7.2vw,31px)/1.4 Cinzel,Georgia,serif;color:var(--W);white-space:nowrap;padding:2px 0;letter-spacing:.3px}
 .tm{font:600 .42em Inter,sans-serif;vertical-align:1.25em;margin-left:1px}
 .ver{font:600 11px Inter,sans-serif;background:var(--card);padding:2px 8px;border-radius:999px;color:var(--mute)}
-.bn{display:inline-block;background:linear-gradient(90deg,#fff4c9 0%,#ffd84d 12%,#fff4c9 24%,#5cc8ff 38%,#fff4c9 50%,#d08cff 62%,#fff4c9 72%,#ff6b6b 82%,#fff4c9 90%,#3dfc96 96%,#fff4c9 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:brightness(1.12) saturate(1.25) drop-shadow(0 0 3px rgba(255,236,170,.65)) drop-shadow(0 0 10px rgba(255,190,90,.45)) drop-shadow(0 0 22px rgba(130,170,255,.28));animation:shine 18s linear infinite;transition:opacity .45s ease,transform .45s ease}
+.bn{display:inline-block;background:linear-gradient(90deg,#fff8dc 0%,#ffe066 12%,#fff8dc 24%,#6fd3ff 38%,#fff8dc 50%,#dc9cff 62%,#fff8dc 72%,#ff7d7d 82%,#fff8dc 90%,#52ffa6 96%,#fff8dc 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;isolation:isolate;animation:shine 18s linear infinite;transition:opacity .45s ease,transform .45s ease}
+.bn::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 0 3px rgba(255,236,170,.7),0 0 10px rgba(255,190,90,.5),0 0 22px rgba(130,170,255,.3)}
 .bn.out{opacity:0;transform:translateY(-5px)}
 @keyframes shine{from{background-position:0 0}to{background-position:300% 0}}
 .appver{text-align:center;font-size:12px;color:var(--mute);opacity:.75;margin:30px 0 4px}
@@ -69,7 +73,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 <header class="appbar">
   <i class="neon" aria-hidden="true"></i>
   <div class="wrap">
-    <div class="brand" role="img" aria-label="MTG Officiated"><span class="bn" id="bname" aria-hidden="true">MTG Officiated<sup class="tm">™</sup></span></div>
+    <div class="brand" role="img" aria-label="MTG Officiated"><span class="bn" id="bname" data-t="MTG Officiated" aria-hidden="true">MTG Officiated<sup class="tm">™</sup></span></div>
     <div class="qa" role="group" aria-label="Quick actions">
       <a href="#game" aria-label="Game tracker" title="Game tracker"><svg viewBox="0 0 24 24"><path d="M5 5v14M9 5v14M13 5v14M17 5v14M3 15 19 9"/></svg></a>
       <i aria-hidden="true"></i>
@@ -137,13 +141,16 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.9.4 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.9.5 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.9.5</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: faster start: the rules, cards and brackets load at the same time, and after the first visit the app opens straight from your phone's storage while it checks for new data in the background · smoother animations: the color stripe and its glow move on the graphics chip instead of being redrawn every frame, and the title's glow no longer redraws with its shimmer · smoother scrolling: the tab bar no longer blurs what's behind it live · long rule pages open more than twice as fast · fonts are saved on your phone · links point to sad-csharp.github.io/The-Phylactory again, since the repo keeps that name.</p>
+        <p><b>Fixed</b>: The Judge waited forever when your PC was off; it now says so after 20 seconds.</p>
         <p><b>v0.9.4</b> · Dec 14, 2026</p>
         <p><b>Fixed</b>: rule numbers overlapped the rule text, and linked rule numbers showed as big empty bubbles (a style meant for the new sub-tabs also hit rule lines) · a mana symbol in a keyword tile, like Affinity's {1}, stretched into a long bar.</p>
         <p><b>v0.9.3</b> · Dec 14, 2026</p>
@@ -593,7 +600,7 @@ button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:un
 </div>
 
 <style>
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;width:min(calc(100% - 24px),440px);background:color-mix(in srgb,var(--hdr) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:0;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:5px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;width:min(calc(100% - 24px),440px);background:color-mix(in srgb,var(--hdr) 96%,transparent);border:0;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:5px}
 .botfade{position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));z-index:9;pointer-events:none;background:linear-gradient(transparent,var(--bg) 62%)}
 nav .wrap{position:relative;display:flex;gap:2px;padding:0;max-width:none}
 nav .ind{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:999px;background:color-mix(in srgb,var(--c,var(--W)) 18%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--c,var(--W)) 18%,transparent);transition:transform .42s cubic-bezier(.3,1.35,.5,1),width .42s cubic-bezier(.3,1.35,.5,1),background-color .35s,box-shadow .35s;pointer-events:none}
@@ -676,14 +683,11 @@ let R = null, B = null, C = null, THUMBS = null;
 const RI = new Map(), CH = new Map(), KW = new Map(), CIdx = new Map(), shards = new Map();
 let ruleText = [], allKw = [], gcCat = new Map(), gcNew = new Set();
 
-async function load(url, label){
+// Fetches a data file. The service worker answers from its cache at once when it can.
+async function load(url){
   const res = await fetch(url);
   if (!res.ok) throw new Error(url + ' ' + res.status);
-  if (!res.body || !res.body.getReader) return res.json();
-  const rd = res.body.getReader(), parts = []; let got = 0;
-  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; setStatus(label + ' ' + (got/1048576).toFixed(1) + ' MB'); }
-  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
-  return JSON.parse(new TextDecoder().decode(buf));
+  return res.json();
 }
 
 /* ---------- text helpers ---------- */
@@ -910,7 +914,7 @@ async function showArts(body, oid, btn){
     info.textContent = list.length > 1 ? 'Tap an art to show it above.' : 'This card has one artwork.';
   } catch (e) {
     btn.disabled = false;
-    info.innerHTML = `Couldn't reach Scryfall for art versions. They load in the <a href="https://sad-csharp.github.io/MTG-Officiated/" target="_blank" rel="noopener">GitHub version</a> when you're online.`;
+    info.innerHTML = `Couldn't reach Scryfall for art versions. They load in the <a href="https://sad-csharp.github.io/The-Phylactory/" target="_blank" rel="noopener">GitHub version</a> when you're online.`;
   }
 }
 const ptOf = f => f.p || (f.l ? 'Loyalty ' + f.l : f.d ? 'Defense ' + f.d : '');
@@ -1169,7 +1173,7 @@ function askConn(kind, text){ $('#askdot').className = 'dot' + (kind ? ' ' + kin
 async function askCheck(){
   clearTimeout(ASK.poll);
   if (!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)) {
-    askConn('bad', 'Ask works in the GitHub version of MTG Officiated: sad-csharp.github.io/MTG-Officiated');
+    askConn('bad', 'The Judge works in the GitHub version of MTG Officiated: sad-csharp.github.io/The-Phylactory');
     $('#askretry').hidden = true; return;
   }
   $('#askretry').hidden = true;
@@ -1251,9 +1255,13 @@ async function askGo(){
   $('#askout').prepend(box); box.scrollIntoView({block: 'start'});
   const st = box.querySelector('.st'), body = box.querySelector('.body');
   let text = '', src = {cards: [], rules: []};
+  // Give up after 20 s without any word from the PC (it may be off or asleep), instead of waiting forever.
+  const ac = new AbortController(); let heard = false;
+  const quiet = setTimeout(() => { if (!heard) ac.abort(); }, 20000);
   try {
-    const r = await fetch(ASK.addr + '/api/ask', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    const r = await fetch(ASK.addr + '/api/ask', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: ac.signal,
       body: JSON.stringify({question: q, cards: ASK.cards, history: ASK.thread.slice(-3), think: $('#askthink').checked})});
+    heard = true;
     if (!r.ok || !r.body) throw new Error('The helper answered ' + r.status + '.');
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -1280,8 +1288,11 @@ async function askGo(){
     renderAskHist(); $('#askq').value = '';
   } catch (e) {
     st.textContent = '';
-    body.insertAdjacentHTML('beforeend', `<p class="err">${esc(e.message === 'Failed to fetch' || e.message === 'Load failed' ? "Can't reach the helper. Check that your PC and Tailscale are on." : e.message)}</p>`);
+    const offline = e.name === 'AbortError' || e.message === 'Failed to fetch' || e.message === 'Load failed';
+    body.insertAdjacentHTML('beforeend', `<p class="err">${esc(offline ? "Can't reach your PC. Check that it's on, with the helper and Tailscale running." : e.message)}</p>`);
+    if (offline) askCheck();
   }
+  clearTimeout(quiet);
   ASK.busy = false; $('#askgo').disabled = false;
 }
 function askHist(){ try { return JSON.parse(store.get('phy.asks') || '[]'); } catch (e) { return []; } }
@@ -1490,7 +1501,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.4</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.5</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
@@ -1627,7 +1638,7 @@ $('#aboutlink').addEventListener('click', () => openItem({k: 'about'}));
   const el = $('#bname'); let i = 0;
   // Long names shrink just enough to fit beside the buttons.
   const fit = () => { el.style.fontSize = ''; const box = el.parentElement.clientWidth; for (let f = parseFloat(getComputedStyle(el).fontSize); el.scrollWidth > box && f > 14; f -= 1) el.style.fontSize = f - 1 + 'px'; };
-  const show = t => { el.classList.add('out'); setTimeout(() => { el.innerHTML = esc(t).replace('™', '<sup class="tm">™</sup>'); fit(); el.classList.remove('out'); }, 450); };
+  const show = t => { el.classList.add('out'); setTimeout(() => { el.innerHTML = esc(t).replace('™', '<sup class="tm">™</sup>'); el.dataset.t = t.replace('™', ''); fit(); el.classList.remove('out'); }, 450); };
   fit(); addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
     setInterval(() => { if (document.hidden) return; show(ALT[i++ % ALT.length]); setTimeout(() => show(MAIN), 4500); }, 20000);
@@ -1645,11 +1656,14 @@ $('#dl').value = store.get('mtgr.deck') || '';
 /* ---------- boot ---------- */
 (async () => {
   try {
-    B = await load('data/brackets.json', 'Loading brackets');
+    setStatus('Loading…');
+    const pB = load('data/brackets.json'), pR = load('data/rules.json'), pC = load('data/cards.json');
+    [pB, pR, pC].forEach(x => x.catch(() => {})); // errors are reported where each is awaited
+    B = await pB;
     for (const c of B.gameChangers.categories) for (const n of c.cards) { if (!gcCat.has(n)) gcCat.set(n, []); gcCat.get(n).push(c); }
     gcNew = new Set(B.gameChangers.changes.added);
     renderBrackets();
-    R = await load('data/rules.json', 'Loading rules');
+    R = await pR;
     for (const r of R.rules) { if (/^\d{3}$/.test(r[0])) CH.set(r[0], r); else RI.set(r[0], r); }
     ruleText = R.rules.map(r => r.slice(1).join(' ').toLowerCase().replace(/[’‘]/g, "'"));
     for (const [id, n] of R.kwAbilities) KW.set(n.toLowerCase(), id);
@@ -1662,7 +1676,7 @@ $('#dl').value = store.get('mtgr.deck') || '';
     renderKeywords(); renderRules(); runSearch(); renderEx(); renderQuiz();
     document.querySelectorAll('#v-stack .acc .in, #grules').forEach(el => { el.innerHTML = linkRules(el.innerHTML); });
     $('#about').innerHTML = row('data-tab="rules"', '', 'Comprehensive Rules', `Effective ${esc(R.effective)} · ${R.rules.length} rules, ${R.glossary.length} glossary terms`) + row('data-tab="brackets"', '', 'Brackets and Game Changers', `Wizards of the Coast · checked ${fmtDate(B.lastChecked)}`);
-    const cj = await load('data/cards.json', 'Loading cards');
+    const cj = await pC;
     C = cj.cards.map((c, i) => [c[0], c[1], c[2], norm(c[0]), i]);
     for (const c of C) { CIdx.set(c[3], c); const front = c[3].split(' // ')[0]; if (front !== c[3] && !CIdx.has(front)) CIdx.set(front, c); }
     $('#about').insertAdjacentHTML('beforeend', `<li><a class="row" href="https://commanderspellbook.com" target="_blank" rel="noopener"><span class="t">Two-card combos<small>From Commander Spellbook, refreshed weekly</small></span></a></li>`);

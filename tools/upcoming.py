@@ -7,7 +7,7 @@ Run: python tools/upcoming.py data/upcoming.json
 import datetime, json, pathlib, sys, time, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HEADERS = {"User-Agent": "MTGOfficiated/0.8 (+https://github.com/Sad-Csharp/MTG-Officiated)", "Accept": "application/json"}
+HEADERS = {"User-Agent": "MTGOfficiated/0.8 (+https://github.com/Sad-Csharp/The-Phylactory)", "Accept": "application/json"}
 MAIN_SETS = {"expansion", "core", "masters", "commander", "draft_innovation", "funny", "starter"}
 
 
