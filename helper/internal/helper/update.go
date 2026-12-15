@@ -278,13 +278,13 @@ func (u *Updater) Install() error {
 	return u.Launch(p)
 }
 
-// Start checks a couple of minutes after starting and then every hour. When automatic updates are on,
+// Start checks a minute after starting and then every 30 minutes. When automatic updates are on,
 // a newer version is installed once nobody has asked a question for a few minutes.
 func (u *Updater) Start() {
 	go func() {
-		time.Sleep(2 * time.Minute)
+		time.Sleep(time.Minute)
 		for {
-			wait := time.Hour
+			wait := 30 * time.Minute
 			if u.Check() == nil && u.Auto() {
 				u.mu.Lock()
 				newer := u.latest != "" && NewerVersion(u.latest, u.Current) && u.assetURL != ""

@@ -120,7 +120,21 @@ func (a *AI) GetBoost() {
 			a.logf("Speed boost download failed: %v", err)
 			return
 		}
-		a.logf("Speed boost downloaded; it's used the next time the AI loads")
+		a.logf("Speed boost downloaded")
+		// Reload with it now unless a question is being answered (then it's used at the next load).
+		if a.ask.TryLock() {
+			a.mu.Lock()
+			running := a.proc != nil
+			a.mu.Unlock()
+			if running {
+				a.Stop()
+				a.logf("Reloading the AI with the speed boost")
+				a.ask.Unlock()
+				a.Warm()
+			} else {
+				a.ask.Unlock()
+			}
+		}
 	}()
 }
 

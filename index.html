@@ -164,13 +164,16 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.12.0 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.13.0 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.13.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: deck import from Archidekt, TappedOut, Deckstats, MTGGoldfish and Scryfall links (Moxfield shows how to copy and paste instead) · The Judge finds card names you type in your question and shows them as chips, so you can tag who controls them without adding them by hand.</p>
+        <p><b>Changed</b>: Deck check is reorganized: your saved decks with their bracket at a glance, then one deck card with its name, Paste list or Import link, and Check and Save; results show the verdict first, then tabs for Bracket details, Curve &amp; colors, and Cards · the PC helper checks for updates every 30 minutes, shows the speed boost download in its tray menu, and switches the boost on as soon as it's downloaded.</p>
         <p><b>v0.12.0</b> · Dec 14, 2026</p>
         <p><b>Changed</b>: The Judge has a cleaner layout: one compact box with the question, your cards, and Card, Stack and Think buttons beside a round Ask button; the question box grows as you type; past questions fold away; New topic sits by the conversation · the status line shows the speed boost and how fast the last answer came.</p>
         <p><b>Added</b>: with helper v0.4.0, a speed boost for the Judge: a small AI drafts ahead and the main AI checks its words in one go, which speeds up answers without changing them.</p>
@@ -318,14 +321,18 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   </div>
 <div id="deckcheck" data-pane="brk:deck" hidden>
   <div id="dsaved"></div>
-  <p class="small mute" style="margin:0 4px 8px">Paste a decklist to see the lowest bracket its cards allow. Save it to keep it here; you'll get a heads-up when a weekly update bans one of its cards or makes one a Game Changer.</p>
-  <div class="dimp"><input class="field" id="durl" type="url" inputmode="url" autocomplete="off" placeholder="Archidekt deck link (optional)" aria-label="Deck link"><button class="btn" id="dimp">Import</button></div>
-  <p class="small" id="dimpmsg" hidden></p>
-  <input class="field" id="dname" type="text" autocomplete="off" placeholder="Deck name (to save it)" aria-label="Deck name" style="margin-bottom:8px">
-  <div id="deck">
-    <textarea id="dl" aria-label="Decklist" spellcheck="false" placeholder="1 Tymna the Weaver&#10;1 Kraum, Ludevic's Opus&#10;1 Sol Ring&#10;…"></textarea>
-    <div class="btns"><button class="btn pri" id="dgo">Check deck</button><button class="btn" id="dsave">Save deck</button><button class="btn" id="dclr">Clear</button></div>
+  <div class="dcard">
+    <div class="dhead"><input id="dname" class="dname" type="text" autocomplete="off" placeholder="Untitled deck" aria-label="Deck name"><button class="link" id="dclr">New deck</button></div>
+    <div class="dsrc" role="group" aria-label="Add cards by"><button data-dsrc="paste" aria-pressed="true">Paste list</button><button data-dsrc="link" aria-pressed="false">Import link</button></div>
+    <div id="dpaste"><div id="deck"><textarea id="dl" aria-label="Decklist" spellcheck="false" placeholder="1 Tymna the Weaver&#10;1 Kraum, Ludevic's Opus&#10;1 Sol Ring&#10;…"></textarea></div></div>
+    <div id="dlink" hidden>
+      <div class="dimp"><input class="field" id="durl" type="url" inputmode="url" autocomplete="off" placeholder="Paste a deck link" aria-label="Deck link"><button class="btn" id="dimp">Import</button></div>
+      <p class="dsites">Archidekt, TappedOut, Deckstats, MTGGoldfish and Scryfall links import through the helper on your PC. Moxfield doesn't allow it: use its Export → Copy plain text and paste.</p>
+    </div>
+    <p class="small" id="dimpmsg" hidden></p>
+    <div class="dact"><button class="btn pri" id="dgo">Check deck</button><button class="btn" id="dsave">Save</button></div>
   </div>
+  <p class="chint">Check shows the lowest bracket the cards allow. Saved decks warn you when a weekly update changes them.</p>
   <div id="dout"></div>
 </div>
   </div>
@@ -334,14 +341,27 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 
 <style>
 #deck textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--card);resize:vertical}
+.dcard{background:var(--card);border-radius:18px;padding:12px;margin-bottom:2px}
+.dhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dname{flex:1;min-width:0;border:0;background:transparent;font:700 20px Cinzel,Georgia,serif;color:var(--ink);padding:4px 2px}.dname:focus{outline:none;border-bottom:1px solid var(--line)}
+.dsrc{display:flex;gap:4px;background:var(--card2);border-radius:11px;padding:3px;margin-bottom:10px}
+.dsrc button{flex:1;height:34px;border:0;border-radius:8px;background:none;color:var(--mute);font:600 13px Inter,sans-serif}
+.dsrc button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.dcard #deck textarea{background:var(--card2);border:0;min-height:170px}
+.dsites{font-size:12px;color:var(--mute);margin:6px 2px 0}
+.dact{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}.dact .btn{margin:0}
+.dbadge{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font:700 20px Cinzel,serif;background:color-mix(in srgb,var(--G) 22%,var(--card2));color:var(--ink);margin-right:10px}
+.dtabs{display:flex;gap:6px;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none}.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{flex:none;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--mute);font:600 13px Inter,sans-serif}
+.dtabs button[aria-pressed=true]{background:color-mix(in srgb,var(--vc) 22%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 45%,transparent)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .btn.pri{background:var(--vc);color:var(--vci);border-color:transparent}
 .verdict{border-radius:14px;background:var(--vc);color:var(--vci);padding:16px;margin:12px 0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.2),0 6px 18px rgba(0,0,0,.35)}
 .verdict b{font:700 40px Cinzel,serif;display:block;line-height:1}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
-.stat{background:var(--card);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:26px;line-height:1.1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:12px 0}
+.stat{background:var(--card);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mute)}
+.stat b{display:block;font-size:20px;line-height:1.15;color:var(--ink)}
 .dimp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
 .dstat-h{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}.dstat-h b{font-size:15px}
 .curve{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:150px;padding:26px 10px 0;background:var(--card);border-radius:14px 14px 0 0}
@@ -572,6 +592,7 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
 .cchip .who{width:auto;height:24px;padding:0 8px;border-radius:999px;font:700 11px Inter,sans-serif;background:var(--card);color:var(--mute);margin-left:-6px}
 .cchip .who.you{background:color-mix(in srgb,var(--U) 30%,var(--card));color:#cfe6ff}.cchip .who.opp{background:color-mix(in srgb,var(--R) 30%,var(--card));color:#ffd6cf}
 .okc{color:var(--ok);font-size:13px;margin-top:6px}
+.cchip.auto{border-style:dashed}
 .sugg{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .sugg:empty{display:none}.sugg button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:var(--card)}
 .ans{border:1px solid var(--line);border-left:4px solid var(--vc);border-radius:12px;background:var(--card);padding:14px;margin:12px 0}
@@ -611,7 +632,7 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
       <button class="askgo" id="askgo" aria-label="Ask the Judge"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     </div>
   </div>
-  <p class="chint">Tap a card's tag to say who controls it. <b>Think</b> is slower but better for tricky stacks.</p>
+  <p class="chint">Cards you name in the question show up as chips, so the Judge reads their exact Oracle text and rulings. Tap a chip's tag to say who controls it; add others with <b>Card</b>. <b>Think</b> is slower but better for tricky stacks.</p>
   <div class="convhead" id="convhead" hidden><span>This conversation</span><button class="link" id="asknew">New topic</button></div>
   <div id="askout"></div>
   <details class="acc" id="askhistbox" style="margin-top:18px"><summary><i>⟲</i><span>Past questions<small id="askhistn">Saved on this phone</small></span></summary><ul class="list" id="askhist"></ul></details>
@@ -1232,8 +1253,12 @@ async function checkDeck(){
     ${list('Possible mass land denial', g.mld, 'Flagged by wording. Check whether each really hits four or more lands per player.')}
     ${list('Not recognized', g.unk.map(x => x), 'Check the spelling. These names were skipped.')}`;
   for (const b of out.querySelectorAll('[data-card]')) if (g.unk.includes(b.dataset.card)) b.disabled = true;
-  out.insertAdjacentHTML('afterbegin', '<div id="dstats"></div>');
-  out.querySelector('.verdict').after(out.querySelector('#dstats'));
+  // Organize the results: the verdict, then tabs for the bracket details, the curve and colors, and the cards.
+  const verdict = out.querySelector('.verdict'), details = document.createElement('div');
+  details.dataset.dp = 'bracket';
+  while (verdict.nextSibling) details.append(verdict.nextSibling);
+  verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket details</button><button data-dt="curve" aria-pressed="false">Curve &amp; colors</button><button data-dt="cards" aria-pressed="false">Cards</button></div><div id="dstats" data-dp="curve" hidden></div><div id="dpics" data-dp="cards" hidden></div>`);
+  out.append(details);
   deckStats(parseDeck(txt));
 }
 
@@ -1253,9 +1278,10 @@ const TYPES = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Arti
 const PIP = {W: '#f1e8c8', U: '#2f86d6', B: '#8a7697', R: '#e2513a', G: '#35a866'};
 async function deckStats(lines){
   const box = $('#dstats'); if (!box || !lines.length) return;
-  if (!canLive) { box.innerHTML = '<p class="small mute">The mana curve and card pictures load from Scryfall in the GitHub version.</p>'; return; }
+  if (!canLive) { box.innerHTML = $('#dpics').innerHTML = '<p class="small mute">The mana curve and card pictures load from Scryfall in the GitHub version.</p>'; return; }
   box.innerHTML = '<p class="small mute" style="margin:10px 4px">Loading the mana curve…</p>';
-  try { await sfCollection(lines.map(l => l[1])); } catch (e) { box.innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the mana curve.</p>'; return; }
+  $('#dpics').innerHTML = '<p class="small mute" style="margin:10px 4px">Loading card pictures…</p>';
+  try { await sfCollection(lines.map(l => l[1])); } catch (e) { box.innerHTML = $('#dpics').innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the curve and pictures.</p>'; return; }
   const curve = new Array(8).fill(0), pips = {W: 0, U: 0, B: 0, R: 0, G: 0}, types = {}, cards = [];
   let spells = 0, mvSum = 0;
   for (const [q, n] of lines) {
@@ -1279,25 +1305,28 @@ async function deckStats(lines){
     <div class="clegend">${Object.entries(pips).filter(([, v]) => v).map(([k, v]) => `<span><b>${k}</b> ${v} (${Math.round(v / pipTotal * 100)}%)</span>`).join('')}</div>` : ''}
     <div class="dstat-h"><b>Card types</b></div>
     <div class="dtypes">${Object.entries(types).sort((a, b) => order(a[0]) - order(b[0])).map(([k, v]) => `<span><b>${v}</b>${k}${v === 1 || k.endsWith('y') ? '' : 's'}</span>`).join('')}</div>
-    <details class="acc" style="margin-top:14px"><summary><i>▦</i><span>Card pictures<small>${cards.length} cards, by type and mana value</small></span></summary>
-    <div class="thumbs" style="padding:0 12px 12px">${cards.map(c => `<button data-card="${esc(c.n)}">${c.im ? `<img src="${esc(c.im)}" alt="" loading="lazy" decoding="async">` : ''}<span>${c.q > 1 ? c.q + '× ' : ''}${esc(c.n)}</span></button>`).join('')}</div></details>`;
+`;
+  $('#dpics').innerHTML = `<p class="small mute" style="margin:8px 4px 0">${cards.reduce((a, c) => a + c.q, 0)} cards, by type and mana value. Tap one for its rulings.</p><div class="thumbs">${cards.map(c => `<button data-card="${esc(c.n)}">${c.im ? `<img src="${esc(c.im)}" alt="" loading="lazy" decoding="async">` : ''}<span>${c.q > 1 ? c.q + '× ' : ''}${esc(c.n)}</span></button>`).join('')}</div>`;
 }
 async function importDeck(){
   const url = $('#durl').value.trim(), msg = $('#dimpmsg');
   const say = t => { msg.hidden = !t; msg.textContent = t; };
   if (!url) { $('#durl').focus(); return; }
-  if (/moxfield\.com/i.test(url)) { say('Moxfield doesn\'t let other apps read decks. In Moxfield, open the deck, tap More → Export → Copy plain text, then paste it below.'); return; }
-  if (!/archidekt\.com\/(api\/)?decks\/\d+/i.test(url)) { say('Paste an Archidekt deck link, like archidekt.com/decks/123456.'); return; }
+  if (/moxfield\.com/i.test(url)) { say('Moxfield doesn\'t let other apps read decks. In Moxfield, open the deck, tap More → Export → Copy plain text, then paste it in Paste list.'); return; }
+  if (!/(archidekt\.com|tappedout\.net|deckstats\.net|mtggoldfish\.com|scryfall\.com)\//i.test(url)) { say('That link isn\'t from a deck site the helper can read. Try Archidekt, TappedOut, Deckstats, MTGGoldfish or Scryfall, or paste the list.'); return; }
   say('Importing through the helper on your PC…');
   try {
     const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
     const r = await fetch(ASK.addr + '/api/deck?url=' + encodeURIComponent(url), {signal: c.signal, cache: 'no-store'}); clearTimeout(t);
     const j = await r.json().catch(() => ({error: r.status === 404 ? 'Your PC\'s helper needs updating to import decks.' : 'The helper sent something unexpected.'}));
     if (!r.ok || j.error) throw new Error(j.error || 'The helper answered ' + r.status);
-    const cmd = j.cards.filter(c => c.c), rest = j.cards.filter(c => !c.c);
-    $('#dl').value = (cmd.length ? 'Commander\n' + cmd.map(c => `${c.q} ${c.n}`).join('\n') + '\nDeck\n' : '') + rest.map(c => `${c.q} ${c.n}`).join('\n');
+    if (j.text) $('#dl').value = j.text.trim();
+    else { const cmd = j.cards.filter(c => c.c), rest = j.cards.filter(c => !c.c);
+      $('#dl').value = (cmd.length ? 'Commander\n' + cmd.map(c => `${c.q} ${c.n}`).join('\n') + '\nDeck\n' : '') + rest.map(c => `${c.q} ${c.n}`).join('\n'); }
     if (!$('#dname').value.trim()) $('#dname').value = j.name || '';
-    say(`Imported ${j.name || 'the deck'}: ${j.cards.reduce((a, c) => a + c.q, 0)} cards. Tap Save deck to keep it.`);
+    dsrc('paste');
+    const n = parseDeck($('#dl').value).reduce((a, l) => a + l[0], 0);
+    say(`Imported from ${j.site || 'the site'}: ${n} cards. Tap Save to keep it.`);
     checkDeck();
   } catch (e) { say(e.name === 'AbortError' || /fetch|Load failed/i.test(e.message) ? 'Couldn\'t reach your PC. Importing goes through the helper, so your PC and Tailscale need to be on.' : e.message); }
 }
@@ -1310,7 +1339,7 @@ const saveDecks = d => store.set('phy.decks', JSON.stringify(d));
 const snapOf = a => ({gc: a.g.gc.slice().sort(), ban: a.g.ban.slice().sort(), br: a.label});
 function renderDecks(){
   const d = decks();
-  $('#dsaved').innerHTML = d.length ? `<p class="sec" style="margin-top:4px">Your decks</p><ul class="list" style="margin-bottom:14px">${d.map((x, i) => `<li class="drow"><button class="row" data-deck="${i}"><span class="t">${esc(x.name)}<small>Bracket ${esc(x.snap ? x.snap.br : '?')} · ${x.snap ? x.snap.gc.length : 0} Game Changer${x.snap && x.snap.gc.length === 1 ? '' : 's'}${x.snap && x.snap.ban.length ? ` · ${x.snap.ban.length} banned` : ''}</small></span></button><button class="x" data-deckdel="${i}" aria-label="Delete ${esc(x.name)}">×</button></li>`).join('')}</ul>` : '';
+  $('#dsaved').innerHTML = d.length ? `<p class="sec" style="margin-top:4px">Your decks</p><ul class="list" style="margin-bottom:14px">${d.map((x, i) => `<li class="drow"><button class="row" data-deck="${i}"><span class="dbadge" title="Bracket">${esc(x.snap ? x.snap.br.replace('1–2', '1·2') : '?')}</span><span class="t">${esc(x.name)}<small>${x.snap ? x.snap.gc.length : 0} Game Changer${x.snap && x.snap.gc.length === 1 ? '' : 's'}${x.snap && x.snap.ban.length ? ` · ${x.snap.ban.length} banned` : ''} · saved ${new Date(x.t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}</small></span></button><button class="x" data-deckdel="${i}" aria-label="Delete ${esc(x.name)}">×</button></li>`).join('')}</ul>` : '';
 }
 async function saveDeck(){
   const list = $('#dl').value.trim(); if (!list) { $('#dl').focus(); return; }
@@ -1319,7 +1348,7 @@ async function saveDeck(){
   const a = await analyzeDeck(list); if (!a) return;
   const d = decks().filter(x => x.name !== name);
   d.unshift({name, list, snap: snapOf(a), t: Date.now()}); saveDecks(d); renderDecks(); checkDeck();
-  $('#dsave').textContent = 'Saved ✓'; setTimeout(() => { $('#dsave').textContent = 'Save deck'; }, 1500);
+  $('#dsave').textContent = 'Saved ✓'; setTimeout(() => { $('#dsave').textContent = 'Save'; }, 1500);
 }
 // After the data loads: compare each saved deck with today's lists and flag what changed.
 async function deckAlerts(){
@@ -1443,7 +1472,7 @@ function renderTk(note){
 /* ---------- ask (local AI helper on your PC) ---------- */
 // Your PC's helper, reached over Tailscale.
 const HELPER = 'https://mancave-pc.tail25fc2a.ts.net:8443';
-const ASK = {who: {}, addr: HELPER, cards: [], thread: [], busy: false, poll: 0, opened: false};
+const ASK = {auto: {}, dismissed: new Set(), who: {}, addr: HELPER, cards: [], thread: [], busy: false, poll: 0, opened: false};
 const normAddr = v => { v = v.trim().replace(/\/+$/, ''); if (!v) return ''; if (!/^https?:\/\//i.test(v)) v = 'https://' + v; return v; };
 async function helperGet(path, ms = 8000){
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -1501,7 +1530,7 @@ function askOpen(){ if (!ASK.opened) { ASK.opened = true; renderAskHist(); rende
 // Each card can be tagged as on your side or an opponent's side of the battlefield; untagged cards are spells or cards in question.
 const WHO = {'': 'In play?', you: 'You', opp: 'Opponent'};
 function renderAskCards(){
-  $('#askcards').innerHTML = ASK.cards.map((n, i) => { const w = ASK.who[n] || ''; return `<span class="cchip"><button class="who ${w}" data-askwho="${i}" aria-label="Who controls ${esc(n)}: ${WHO[w]}">${WHO[w]}</button><button class="rl" data-card="${esc(n)}" style="width:auto;height:auto;color:var(--ink);text-decoration:none">${esc(n)}</button><button data-askrm="${i}" aria-label="Remove ${esc(n)}">×</button></span>`; }).join('');
+  $('#askcards').innerHTML = ASK.cards.map((n, i) => { const w = ASK.who[n] || ''; return `<span class="cchip${ASK.auto[n] ? ' auto' : ''}" title="${ASK.auto[n] ? 'Found in your question' : ''}"><button class="who ${w}" data-askwho="${i}" aria-label="Who controls ${esc(n)}: ${WHO[w]}">${WHO[w]}</button><button class="rl" data-card="${esc(n)}" style="width:auto;height:auto;color:var(--ink);text-decoration:none">${esc(n)}</button><button data-askrm="${i}" aria-label="Remove ${esc(n)}">×</button></span>`; }).join('');
 }
 // The board, written out for the Judge ahead of the question.
 function askBoard(){
@@ -1817,7 +1846,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.12.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.13.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
@@ -1872,7 +1901,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-askrm],[data-askadd],[data-askhist],[data-askcard],[data-askwho]'); if (!t) return;
   const d = t.dataset;
   if (d.askwho) { const n = ASK.cards[+d.askwho], order = ['', 'you', 'opp']; ASK.who[n] = order[(order.indexOf(ASK.who[n] || '') + 1) % 3]; renderAskCards(); }
-  else if (d.askrm) { delete ASK.who[ASK.cards[+d.askrm]]; ASK.cards.splice(+d.askrm, 1); renderAskCards(); }
+  else if (d.askrm) { const n = ASK.cards[+d.askrm]; if (ASK.auto[n]) ASK.dismissed.add(n); delete ASK.who[n]; delete ASK.auto[n]; ASK.cards.splice(+d.askrm, 1); renderAskCards(); }
   else if (d.askadd) askAddCard(d.askadd);
   else if (d.askhist) askShowHist(+d.askhist);
   else if (d.askcard) { askAddCard(d.askcard); closeSheet(); location.hash = 'ask'; setTimeout(() => $('#askq').focus(), 100); }
@@ -1884,6 +1913,28 @@ $('#askdlgo').addEventListener('click', async () => {
 });
 $('#askcard').addEventListener('input', askSuggest);
 $('#askaddbtn').addEventListener('click', () => { const box = $('#addcard'), open = box.hidden; box.hidden = !open; $('#askaddbtn').setAttribute('aria-expanded', open); if (open) $('#askcard').focus(); });
+// Card names typed in the question show up as chips (dashed), so you can tag who controls them.
+let CN = null, findTimer = 0;
+const STOPCAP = new Set(['I', 'My', 'The', 'If', 'When', 'Does', 'Do', 'Can', 'What', 'How', 'Is', 'Are', 'Will', 'Would', 'They', 'Their', 'Then', 'And', 'But', 'Opponent', 'Commander']);
+function findCardsInQuestion(){
+  if (!C) return;
+  if (!CN) { CN = new Map(); for (const c of C) { const k = c[3].split(' // ')[0].replace(/[^a-z0-9' ]/g, '').replace(/\s+/g, ' ').trim(); if (k && !CN.has(k)) CN.set(k, c[0]); } }
+  const raw = $('#askq').value.replace(/[’‘]/g, "'"), words = raw.split(/[^A-Za-z0-9'-]+/).filter(Boolean);
+  const plain = words.map(w => w.toLowerCase().replace(/[^a-z0-9']/g, '')), found = new Set();
+  for (let i = 0; i < words.length; i++) {
+    for (let len = Math.min(7, words.length - i); len >= 1; len--) {
+      const phrase = plain.slice(i, i + len).join(' '), name = CN.get(phrase);
+      if (!name) continue;
+      if (len === 1 && (!/^[A-Z]/.test(words[i]) || words[i].length < 5 || STOPCAP.has(words[i]) || KW.has(phrase))) continue;
+      found.add(name); i += len - 1; break;
+    }
+  }
+  let changed = false;
+  for (const n of Object.keys(ASK.auto)) if (!found.has(n)) { const k = ASK.cards.indexOf(n); if (k >= 0 && !ASK.who[n]) { ASK.cards.splice(k, 1); delete ASK.auto[n]; changed = true; } }
+  for (const n of found) if (!ASK.cards.includes(n) && !ASK.dismissed.has(n)) { ASK.cards.push(n); ASK.auto[n] = true; changed = true; }
+  if (changed) renderAskCards();
+}
+$('#askq').addEventListener('input', () => { clearTimeout(findTimer); findTimer = setTimeout(findCardsInQuestion, 350); });
 // The question box grows with what you type.
 $('#askq').addEventListener('input', e => { const t = e.target; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 320) + 'px'; });
 $('#askq').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) askGo(); });
@@ -1892,7 +1943,7 @@ $('#askthink').addEventListener('change', e => store.set('phy.think', e.target.c
 askWarm();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') askWarm(); });
 $('#askgo').addEventListener('click', askGo);
-$('#asknew').addEventListener('click', () => { ASK.thread = []; ASK.cards = []; ASK.who = {}; renderAskCards(); $('#askout').innerHTML = ''; $('#convhead').hidden = true; $('#askq').value = ''; $('#askq').focus(); });
+$('#asknew').addEventListener('click', () => { ASK.thread = []; ASK.cards = []; ASK.who = {}; ASK.auto = {}; ASK.dismissed.clear(); renderAskCards(); $('#askout').innerHTML = ''; $('#convhead').hidden = true; $('#askq').value = ''; $('#askq').focus(); });
 $('#askstack').addEventListener('click', () => {
   if (!tk.length) { $('#askq').value = 'Stack (bottom to top):\n1. \n2. \nWhat happens as it resolves?'; $('#askq').focus(); return; }
   $('#askq').value = 'Stack (bottom to top):\n' + tk.map((x, i) => `${i + 1}. ${x[0]}: ${x[1]}`).join('\n') + '\nWalk me through how this resolves.';
@@ -1974,9 +2025,14 @@ $('#kwshuf').addEventListener('click', renderPopular);
 $('#dgo').addEventListener('click', checkDeck);
 $('#dsave').addEventListener('click', saveDeck);
 $('#dimp').addEventListener('click', importDeck);
+function dsrc(which){ document.querySelectorAll('[data-dsrc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dsrc === which)); $('#dpaste').hidden = which !== 'paste'; $('#dlink').hidden = which !== 'link'; if (which === 'link') $('#durl').focus(); }
+document.querySelectorAll('[data-dsrc]').forEach(b => b.addEventListener('click', () => dsrc(b.dataset.dsrc)));
+$('#dout').addEventListener('click', e => { const b = e.target.closest('[data-dt]'); if (!b) return;
+  $('#dout').querySelectorAll('[data-dt]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('#dout').querySelectorAll('[data-dp]').forEach(x => { x.hidden = x.dataset.dp !== b.dataset.dt; }); });
 $('#durl').addEventListener('keydown', e => { if (e.key === 'Enter') importDeck(); });
 renderDecks();
-$('#dclr').addEventListener('click', () => { $('#dl').value = ''; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; });
+$('#dclr').addEventListener('click', () => { $('#dl').value = ''; $('#dname').value = ''; $('#durl').value = ''; $('#dimpmsg').hidden = true; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; dsrc('paste'); });
 window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 route();

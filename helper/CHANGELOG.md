@@ -2,6 +2,14 @@
 
 The helper is the local AI for MTG Officiated's Ask tab (the app was called The Phylactory). It runs on your Windows PC and is versioned on its own.
 
+## v0.5.0 · 2026-12-14
+### Added
+- Deck import from TappedOut, Deckstats, MTGGoldfish and Scryfall text exports, alongside Archidekt. Sites that answer with a browser check get a clear message to copy and paste instead.
+- The tray menu shows the speed boost: downloading (with percent and speed), ready, on, or off and why.
+### Changed
+- Update checks run a minute after the helper starts and then every 30 minutes (was 2 minutes, then hourly). Updates still install only after 3 minutes without a question.
+- When the speed boost finishes downloading, the AI reloads with it right away if no question is being answered.
+
 ## v0.4.0 · 2026-12-14
 ### Added
 - Speed boost (speculative decoding): Gemma 4 E2B (3.3 GB, same family and tokenizer) drafts up to 8 words ahead and Gemma 4 12B checks them in one pass, so answers come faster and are unchanged. It downloads by itself in the background once the main AI is installed (checksum-pinned, resumable, 8 connections).

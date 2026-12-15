@@ -123,6 +123,34 @@ func u16(s string) *uint16 { p, _ := syscall.UTF16PtrFromString(s); return p }
 
 func siteURL() string { return srv.Site + "#ask" }
 
+// boostLine is the speed boost's state for the tray menu.
+func boostLine() string {
+	b, _ := srv.AI.Status()["boost"].(map[string]any)
+	if b == nil {
+		return ""
+	}
+	if d, ok := b["downloading"].(map[string]any); ok {
+		done, _ := d["done"].(int64)
+		all, _ := d["total"].(int64)
+		sp, _ := d["speed"].(int64)
+		if all > 0 {
+			return fmt.Sprintf("Speed boost: downloading (%d%%, %.0f MB/s)", done*100/all, float64(sp)/1e6)
+		}
+		return "Speed boost: downloading"
+	}
+	switch {
+	case b["on"] == true:
+		return "Speed boost: on"
+	case b["off"] != nil:
+		return "Speed boost: off (" + fmt.Sprint(b["off"]) + ")"
+	case b["ready"] == true:
+		return "Speed boost: ready"
+	case b["error"] != nil:
+		return "Speed boost: download failed, retrying hourly"
+	}
+	return ""
+}
+
 func aiLine() string {
 	st := srv.AI.Status()
 	switch st["state"] {
@@ -202,6 +230,9 @@ func showMenu() {
 	addItem(m, 0x800, 0, "")
 	addItem(m, 0x3, 0, "Phylactory Helper "+Version+" is running")
 	addItem(m, 0x3, 0, aiLine())
+	if b := boostLine(); b != "" {
+		addItem(m, 0x3, 0, b)
+	}
 	if st := srv.AI.Status()["state"]; st == "missing" || st == "error" {
 		addItem(m, 0, idAI, "Download the AI now (about 7.7 GB)")
 	}

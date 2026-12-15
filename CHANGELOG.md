@@ -2,6 +2,13 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.13.0 · 2026-12-14
+### Added
+- Deck import from TappedOut, Deckstats, MTGGoldfish and Scryfall links as well as Archidekt (through the helper; sites behind a browser check get copy-and-paste instructions). Moxfield links explain how to export and paste.
+- The Judge finds card names typed in the question (multi-word names, and capitalized one-word names that aren't keywords) and shows them as dashed chips that can be tagged or removed.
+### Changed
+- Deck check reorganized: saved decks with a bracket badge; one deck card with an editable name, Paste list / Import link switch, and Check / Save; results as the verdict plus tabs for Bracket details, Curve & colors, and Cards. Smaller stat tiles.
+
 ## v0.12.0 · 2026-12-14
 ### Changed
 - The Judge redesigned as one composer: question box that grows as you type, card chips, Card / Stack / Think pill buttons and a round Ask button; the card picker opens on demand; past questions fold into a collapsible list; New topic sits on the conversation header.
