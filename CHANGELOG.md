@@ -2,6 +2,10 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.8.3 · 2026-12-14
+### Fixed
+- Tapping quickly, like on the life counter, zoomed the screen in. Double-tap zoom is off (`touch-action: manipulation`); pinch to zoom still works.
+
 ## v0.8.2 · 2026-12-14
 ### Changed
 - A soft shine sweeps across the chosen tab in the tab bar: right after you pick it, then every few seconds.
