@@ -2,6 +2,11 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.9.4 · 2026-12-14
+### Fixed
+- Rule numbers overlapped the rule text, and linked rule numbers showed as big empty bubbles: the new sub-tab style (`.sub`) also matched rule lines (`.rule.sub`). Renamed it `.subtabs`.
+- A mana symbol in a keyword tile, like Affinity's {1}, stretched into a long bar.
+
 ## v0.9.3 · 2026-12-14
 ### Fixed
 - The Judge failed with "null is not an object (evaluating 'ev.cards.length')" when the helper found no cards for a question.
