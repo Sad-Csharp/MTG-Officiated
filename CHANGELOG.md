@@ -2,6 +2,13 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.15.0 · 2026-12-14
+### Added
+- Life counter rebuilt in the style of Lotus: 1–4 players as full colored panels; tap the right half to gain 1 and the left half to lose 1, hold for ±10 and keep holding for another 10 every 0.6 s; a running +/− change shows above the number; panels face their players (across: upside down, beside: sideways), and gain/lose sides follow each player's point of view; a player at 0 or less is dimmed. Single player is the default.
+- Settings: Life counter players (1–4). An untouched counter follows the new default at once.
+### Changed
+- Life counter: player count chips and New game above the panels replace the two "New game" buttons.
+
 ## v0.14.0 · 2026-12-14
 ### Added
 - Settings sheet (gear, top right; also the link at the bottom of Search): animations Full/Calm, neon stripe, rotating name, keyword explanations, life counter starting life (20/30/40, also the full tracker's default), keep screen on, the Judge's Think default and a connection test, clear past questions / saved decks / offline cache (tap twice to confirm), all data sources, About and the changelog.
