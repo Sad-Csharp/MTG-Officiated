@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MTG Officiated™</title>
 <meta name="claude:search" content="MTG Officiated (formerly The Phylactory), a phone-first Magic: The Gathering rules reference. Search the Comprehensive Rules, keyword abilities, keyword actions and the glossary, look up any card's Oracle text and official rulings, and see Commander bracket limits and the Game Changers list at a glance. Includes a decklist checker that counts Game Changers and flags banned cards. Like a judge's pocket rulebook or a rules lookup app.">
-<meta name="theme-color" content="#24170e">
+<meta name="theme-color" content="#2e1f14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -20,7 +20,8 @@
 --W:#f1e8c8;--U:#2f86d6;--B:#a993b3;--R:#e2513a;--G:#35a866;--M:#d8b25a;--vc:var(--W);--vci:#1b1710;--band:var(--vc)}
 body[data-v=game]{--vc:var(--U);--vci:#fff}body[data-v=rules]{--vc:var(--B);--vci:#140f17}body[data-v=stack]{--vc:var(--R);--vci:#fff}body[data-v=brackets]{--vc:var(--G);--vci:#fff}body[data-v=ask]{--vc:var(--M);--vci:#1b1505}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px;-webkit-text-size-adjust:100%;touch-action:manipulation}
+[hidden]{display:none!important}
+html{scroll-padding-top:calc(80px + env(safe-area-inset-top));-webkit-text-size-adjust:100%;touch-action:manipulation}
 button,a,input,textarea,select,label{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
@@ -35,9 +36,10 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <body>
 
 <style>
-.appbar{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);padding-top:env(safe-area-inset-top)}
-.appbar::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--W) 0 20%,var(--U) 20% 40%,#6e5a78 40% 60%,var(--R) 60% 80%,var(--G) 80%);opacity:.85}
-.appbar .wrap{display:flex;align-items:center;gap:10px;min-height:62px;padding-top:6px}
+.appbar{position:sticky;top:0;z-index:12;background:var(--bg);padding-top:calc(env(safe-area-inset-top) + 6px)}
+.appbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.appbar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--W) 0 20%,var(--U) 20% 40%,#6e5a78 40% 60%,var(--R) 60% 80%,var(--G) 80%);opacity:.85}
+.appbar .wrap{display:flex;align-items:center;gap:10px;min-height:58px;padding-bottom:6px}
 .brand{flex:1;display:flex;align-items:center;gap:8px;font:700 clamp(21px,6.4vw,27px)/1.4 Cinzel,Georgia,serif;color:var(--W);white-space:nowrap;overflow:hidden;padding:2px 0;letter-spacing:.3px}
 .tm{font:600 .42em Inter,sans-serif;vertical-align:1.25em;margin-left:1px}
 .ver{font:600 11px Inter,sans-serif;background:var(--card);padding:2px 8px;border-radius:999px;color:var(--mute)}
@@ -82,11 +84,12 @@ main.wrap{padding:8px 16px 24px}
 .row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 4px;background:none;border:0;text-align:left}
 .row .num{font:700 12px Inter,sans-serif;color:var(--vc);background:color-mix(in srgb,var(--vc) 14%,transparent);border-radius:6px;padding:3px 4px;width:5.6em;text-align:center;flex:none}
 a.row{color:inherit;text-decoration:none}
+.tiles.jump .tile{min-height:48px;justify-content:center}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .tile{display:flex;flex-direction:column;gap:2px;text-align:left;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 .tile:hover{border-color:var(--vc)}
 .tile b{font-size:15px;display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:6px;align-items:baseline;overflow-wrap:anywhere}.tile b small{font:700 11px Inter,sans-serif;color:var(--vc)}
-.tile span{font-size:13px;line-height:1.4;color:var(--mute)}
+.tile span{font-size:13px;line-height:1.4;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .more{display:block;margin:10px 0 0 auto;min-height:44px;border:0;background:none;color:var(--vc);font-weight:600}
 .acc{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:8px 0;overflow:hidden}
 .acc summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;cursor:pointer;list-style:none}
@@ -129,13 +132,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.8.3 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.9.0 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.9.0</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: The Judge connects to your PC by itself: the address box is gone, and the question box comes first · Stack is split into Learn, Examples, Tracker and Quiz, and the six steps open one at a time · Brackets is split into Overview, Game Changers and Deck check, with the long explanations folded away · Most looked up rules are compact tiles · keyword summaries stay at two lines · the five-color stripe sits under the title bar, where you can see it, and the top of the screen stays solid under the iPhone's status bar · the app remembers which part of Stack and Brackets you used last.</p>
         <p><b>v0.8.3</b> · Dec 14, 2026</p>
         <p><b>Fixed</b>: tapping quickly, like on the life counter, zoomed the screen in. Double-tap zoom is off; pinch to zoom still works.</p>
         <p><b>v0.8.2</b> · Dec 14, 2026</p>
@@ -194,7 +199,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   </div>
   <div id="rp-sections">
     <p class="sec">Most looked up</p>
-    <ul class="list" id="jump"></ul>
+    <div class="tiles jump" id="jump"></div>
     <p class="sec">Comprehensive Rules</p>
     <p class="small mute" id="rinfo" style="margin:0 4px 8px"></p>
     <div id="rtree"></div>
@@ -237,29 +242,33 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 </style>
 <section class="view" id="v-brackets">
   <h1 class="ttl">Brackets</h1>
-  <p class="small mute" id="bdate"></p>
-  <p class="small" id="bnames"></p>
+  <div class="sub" data-sub="brk" role="group" aria-label="Brackets"><button data-p="overview" aria-pressed="true">Overview</button><button data-p="gc" id="brk-gc">Game Changers</button><button data-p="deck">Deck check</button></div>
+  <div data-pane="brk:overview">
   <div class="scroll"><table class="grid" id="bgrid" aria-label="Bracket limits"></table></div>
-  <p class="small mute" style="margin-top:6px">Limits apply unless the table agrees otherwise. Dark means none, gold means limited, green means allowed.</p>
+  <p class="note">Gold means limited, green means allowed. Tables can agree otherwise.</p>
+  <p class="sec">The five brackets</p>
   <div id="blist"></div>
-  <p class="sec">What the limits mean</p>
-  <dl class="defs" id="bdefs"></dl>
-  <p class="sec" id="gctitle">Game Changers</p>
-  <p id="gcabout" class="small"></p>
+  <details class="acc"><summary><i>i</i><span>About brackets<small>What they're for</small></span></summary><div class="in"><p id="bover"></p></div></details>
+  <details class="acc"><summary><i>?</i><span>What the limits mean<small>Game Changers, mass land denial, extra turns, combos</small></span></summary><div class="in"><dl class="defs" id="bdefs"></dl></div></details>
+  <p class="note" id="bdate"></p>
+  <p class="note" id="bnames"></p>
+  </div>
+  <div data-pane="brk:gc" hidden>
+  <p id="gcabout" class="small" style="margin:0 4px"></p>
   <div id="gclist"></div>
-  <p class="sec">Removed from the list on Dec 14, 2026</p>
+  <p class="sec">Removed on Dec 14, 2026</p>
   <div class="gcards" id="gcrem"></div>
-<div id="deckcheck">
-  <p class="sec">Deck check</p>
-  <p class="small mute">Paste a decklist. It counts Game Changers and Permanent Fast Mana, flags banned cards, extra-turn cards and possible mass land denial, then shows the lowest bracket the card limits allow. It also finds two-card combos, using Commander Spellbook's combo list. It can't judge intent.</p>
+  </div>
+<div id="deckcheck" data-pane="brk:deck" hidden>
+  <p class="small mute" style="margin:0 4px 8px">Paste a decklist to see the lowest bracket its cards allow. It counts Game Changers and fast mana, and finds banned cards and two-card combos.</p>
   <div id="deck">
     <textarea id="dl" aria-label="Decklist" spellcheck="false" placeholder="1 Tymna the Weaver&#10;1 Kraum, Ludevic's Opus&#10;1 Sol Ring&#10;…"></textarea>
     <div class="btns"><button class="btn pri" id="dgo">Check deck</button><button class="btn" id="dclr">Clear</button></div>
   </div>
   <div id="dout"></div>
 </div>
-  <p class="sec">Sources</p>
-  <ul class="list" id="bsrc"></ul>
+  </div>
+  <details class="acc" style="margin-top:20px"><summary><i>§</i><span>Sources</span></summary><ul class="list" id="bsrc"></ul></details>
 </section>
 
 <style>
@@ -277,7 +286,11 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 
 
 <style>
-.lead{font-size:18px;line-height:1.45;margin:8px 0 14px}
+.lead{font-size:18px;line-height:1.45;margin:4px 4px 10px}
+.acc .in{padding:0 14px 14px 60px;font-size:15px;line-height:1.5;color:color-mix(in srgb,var(--ink) 88%,var(--mute))}
+.acc .in p{margin:0 0 10px}.acc .in .list{margin:0 -14px 0 -46px}
+.acc.step summary{min-height:52px}.acc.step summary span{font-weight:600}
+.list.plain{background:transparent}
 .loop{display:grid;gap:6px;margin:10px 0 18px;counter-reset:s;padding:0;list-style:none}
 .loop li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:12px;padding:12px}
 .loop li::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--vc);color:var(--vci);box-shadow:inset 0 -2px 0 rgba(0,0,0,.3);display:grid;place-items:center;font:700 15px Cinzel,serif}
@@ -315,12 +328,37 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <button data-rs="keywords" aria-pressed="false">Keywords</button>
     <button data-rs="stack" aria-pressed="true">Stack</button>
   </div>
-  <h2 class="h2">The stack</h2>
-  <p class="lead">Only the top item resolves, and anything new goes on top of it. After every resolution, the game checks state-based actions, puts new triggers on the stack, and gives the active player priority again.</p>
+  <div class="sub" data-sub="stk" role="group" aria-label="Stack lessons"><button data-p="learn" aria-pressed="true">Learn</button><button data-p="examples">Examples</button><button data-p="tracker">Tracker</button><button data-p="quiz">Quiz</button></div>
+  <div data-pane="stk:learn">
+  <p class="lead">Only the top item resolves. Anything new goes on top.</p>
+  <p class="sec">Break down any stack in six steps</p>
+  <details class="acc step"><summary><i>1</i><span>Write it down, bottom to top</span></summary><div class="in">For each item: who controls it, what it does, and its targets. Targets, modes and X are locked in when it goes on the stack (rule 601.2c). Triggered abilities and copies count as items. Cast spells and triggers go on, but mana abilities and land drops don't.</div></details>
+  <details class="acc step"><summary><i>2</i><span>Look only at the top item</span></summary><div class="in">It can't resolve until every player passes in a row (rule 117.4). If anyone adds something, that goes on top and becomes the new "top". The player who added it gets priority first (rule 117.3c).</div></details>
+  <details class="acc step"><summary><i>3</i><span>Check its targets as it resolves</span></summary><div class="in">If every target is now illegal, it does nothing and leaves the stack (rule 608.2b). If only some are illegal, it does what it can to the legal ones.</div></details>
+  <details class="acc step"><summary><i>4</i><span>Do what it says, in order, using the board right now</span></summary><div class="in">Follow the text in the order written (rule 608.2c). Numbers like "its power" are read now, not when it was cast. An ability works even if its source has left the battlefield (rule 113.7a).</div></details>
+  <details class="acc step"><summary><i>5</i><span>Check state-based actions, then triggers</span></summary><div class="in">Creatures with lethal damage or 0 toughness die, players at 0 life lose, and the legend rule applies (rule 704). Repeat until nothing changes. Then new triggers go on the stack: the active player's first, so they end up lowest, then each other player in turn order (rule 603.3b). New triggers sit above everything still waiting.</div></details>
+  <details class="acc step"><summary><i>6</i><span>Active player gets priority. Back to step 2</span></summary><div class="in">After anything resolves, the active player gets priority (rule 117.3b). When the stack is empty and everyone passes, the step or phase ends (rule 500.2).</div></details>
+  <p class="sec">Good to know</p>
+  <details class="acc"><summary><i>∅</i><span>Things that skip the stack<small>Mana abilities, land drops, state-based actions</small></span></summary><div class="in">
+  <ul class="list plain">
+    <li class="row" style="cursor:auto"><span class="t">Mana abilities, like tapping a land for mana<small>Resolve immediately (rule 605.3b)</small></span></li>
+    <li class="row" style="cursor:auto"><span class="t">Special actions: playing a land, turning a face-down creature face up<small>Happen immediately (rule 116.2). A landfall trigger from it does use the stack.</small></span></li>
+    <li class="row" style="cursor:auto"><span class="t">State-based actions and turn-based actions<small>Creatures dying to damage, drawing for turn, combat damage (rules 704, 703)</small></span></li>
+    <li class="row" style="cursor:auto"><span class="t">Static abilities<small>Always on, like "Creatures you control get +1/+1" (rule 405.6b)</small></span></li>
+  </ul>
 
+  </div></details>
+  <details class="acc"><summary><i>!</i><span>Traps that catch people<small>Cast triggers, copies, fizzling and more</small></span></summary><div class="in">
+    <p><b>"When you cast" triggers resolve before the spell.</b> Cascade, storm and ward triggers go on top of the spell that caused them. Countering a cascade spell doesn't stop the cascade (official Bloodbraid Elf ruling).</p>
+    <p><b>Copies aren't cast.</b> A copy goes on top and resolves first, but it doesn't trigger "whenever you cast" (rule 707.10).</p>
+    <p><b>Killing the source doesn't stop its ability.</b> Once an ability is on the stack, it's on its own (rule 113.7a).</p>
+    <p><b>You can respond to your own spell.</b> You get priority after you cast (rule 117.3c). At a real table, say "holding priority" or others will assume you passed.</p>
+    <p><b>"Fizzle" isn't a rules word.</b> The rule is: if every target is illegal, the spell or ability doesn't resolve (rule 608.2b).</p>
+  </div></details>
+  </div>
+  <div data-pane="stk:examples" hidden>
   <div class="lab" id="lab">
-    <h3>Step through a stack</h3>
-    <div class="ex-tabs" id="extabs" role="group" aria-label="Examples"></div>
+        <div class="ex-tabs" id="extabs" role="group" aria-label="Examples"></div>
     <p class="small mute" id="exsum"></p>
     <div class="pile" id="pile" aria-live="polite"></div>
     <p class="board" id="board"></p>
@@ -328,36 +366,10 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <div class="stepnav"><button class="btn" id="exprev">‹ Back</button><span id="excount"></span><button class="btn pri" id="exnext">Next ›</button></div>
   </div>
 
-  <p class="sec">Break down any stack in six steps</p>
-  <ol class="loop">
-    <li><span><b>Write it down, bottom to top.</b>For each item: who controls it, what it does, and its targets. Targets, modes and X are locked in when it goes on the stack (rule 601.2c). Triggered abilities and copies count as items. Cast spells and triggers go on, but mana abilities and land drops don't.</span></li>
-    <li><span><b>Look only at the top item.</b>It can't resolve until every player passes in a row (rule 117.4). If anyone adds something, that goes on top and becomes the new "top". The player who added it gets priority first (rule 117.3c).</span></li>
-    <li><span><b>Check its targets as it resolves.</b>If every target is now illegal, it does nothing and leaves the stack (rule 608.2b). If only some are illegal, it does what it can to the legal ones.</span></li>
-    <li><span><b>Do what it says, in order, using the board right now.</b>Follow the text in the order written (rule 608.2c). Numbers like "its power" are read now, not when it was cast. An ability works even if its source has left the battlefield (rule 113.7a).</span></li>
-    <li><span><b>Check state-based actions, then triggers.</b>Creatures with lethal damage or 0 toughness die, players at 0 life lose, and the legend rule applies (rule 704). Repeat until nothing changes. Then new triggers go on the stack: the active player's first, so they end up lowest, then each other player in turn order (rule 603.3b). New triggers sit above everything still waiting.</span></li>
-    <li><span><b>Active player gets priority. Back to step 2.</b>After anything resolves, the active player gets priority (rule 117.3b). When the stack is empty and everyone passes, the step or phase ends (rule 500.2).</span></li>
-  </ol>
-
-  <p class="sec">Doesn't use the stack, can't be responded to</p>
-  <ul class="list">
-    <li class="row" style="cursor:auto"><span class="t">Mana abilities, like tapping a land for mana<small>Resolve immediately (rule 605.3b)</small></span></li>
-    <li class="row" style="cursor:auto"><span class="t">Special actions: playing a land, turning a face-down creature face up<small>Happen immediately (rule 116.2). A landfall trigger from it does use the stack.</small></span></li>
-    <li class="row" style="cursor:auto"><span class="t">State-based actions and turn-based actions<small>Creatures dying to damage, drawing for turn, combat damage (rules 704, 703)</small></span></li>
-    <li class="row" style="cursor:auto"><span class="t">Static abilities<small>Always on, like "Creatures you control get +1/+1" (rule 405.6b)</small></span></li>
-  </ul>
-
-  <p class="sec">Traps that catch people</p>
-  <ul class="loop" style="counter-reset:none">
-    <li style="display:block"><b>"When you cast" triggers resolve before the spell.</b> Cascade, storm and ward triggers go on top of the spell that caused them. Countering a cascade spell doesn't stop the cascade (official Bloodbraid Elf ruling).</li>
-    <li style="display:block"><b>Copies aren't cast.</b> A copy goes on top and resolves first, but it doesn't trigger "whenever you cast" (rule 707.10).</li>
-    <li style="display:block"><b>Killing the source doesn't stop its ability.</b> Once an ability is on the stack, it's on its own (rule 113.7a).</li>
-    <li style="display:block"><b>You can respond to your own spell.</b> You get priority after you cast (rule 117.3c). At a real table, say "holding priority" or others will assume you passed.</li>
-    <li style="display:block"><b>"Fizzle" isn't a rules word.</b> The rule is: if every target is illegal, the spell or ability doesn't resolve (rule 608.2b).</li>
-  </ul>
-
+  </div>
+  <div data-pane="stk:tracker" hidden>
   <div class="lab">
-    <h3>Stack tracker</h3>
-    <p class="small mute">Use it at the table. Add each spell or ability as it goes on, then resolve from the top.</p>
+        <p class="small mute">Use it at the table. Add each spell or ability as it goes on, then resolve from the top.</p>
     <div class="trk">
       <input id="tki" placeholder="e.g. Counterspell → their Bears" aria-label="Spell or ability">
       <select id="tkw" aria-label="Controller"><option>You</option><option>Opp 1</option><option>Opp 2</option><option>Opp 3</option></select>
@@ -367,9 +379,12 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small" id="tknote"></p>
   </div>
 
-  <p class="sec">Practice · tap an answer</p>
+  </div>
+  <div data-pane="stk:quiz" hidden>
+  <p class="small mute">Tap an answer to see why.</p>
   <div id="quiz"></div>
-  <p class="small mute" style="margin-top:12px">All examples follow the Comprehensive Rules effective Nov 6, 2026. Tap any rule number to read it.</p>
+  </div>
+  <p class="note">Follows the Comprehensive Rules effective Nov 6, 2026. Tap a rule number to read it.</p>
 </section>
 
 <style>
@@ -451,6 +466,8 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 
 <style>
 .conn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jstat{display:flex;align-items:center;gap:10px;margin:0 4px 10px;font-size:14px;color:var(--mute)}.jstat .t{flex:1}
+#askq{margin-bottom:6px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--mute);flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.bad{background:var(--bad)}
 .conn .t{flex:1;min-width:180px}
@@ -479,38 +496,25 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 </style>
 <section class="view" id="v-ask">
   <h1 class="ttl">The Judge</h1>
-  <p class="small">Your own AI on your PC answers from the official rules, Oracle text and rulings, and cites rule numbers you can tap to check.</p>
-
-  <div class="lab" id="askconn">
-    <div class="conn"><span class="dot" id="askdot"></span><span class="t" id="askstate">Not connected</span><button class="btn" id="askchange" hidden>Change</button></div>
-    <div id="askaddrbox">
-      <p class="small mute" style="margin:10px 0 6px">Paste your Phylactory Helper address. Right-click the helper's icon on your PC and choose <b>Copy the phone address</b>. Tailscale must be on.</p>
-      <input class="field" id="askaddr" type="url" inputmode="url" autocomplete="off" placeholder="https://your-pc.tailnet.ts.net:8443" aria-label="Helper address">
-      <div class="btns"><button class="btn pri" id="askconnect">Connect</button></div>
-    </div>
-    <div id="askdl" hidden>
-      <p class="small" id="askdltext"></p>
-      <div class="bar" id="askbar" hidden><i></i></div>
-      <div class="btns"><button class="btn pri" id="askdlgo">Download the AI to my PC</button></div>
-    </div>
+  <div class="jstat"><span class="dot" id="askdot"></span><span class="t" id="askstate">Connecting to your PC…</span><button class="link" id="askretry" hidden>Retry</button></div>
+  <div class="box" id="askdl" hidden>
+    <p class="small" id="askdltext"></p>
+    <div class="bar" id="askbar" hidden><i></i></div>
+    <div class="btns"><button class="btn pri" id="askdlgo">Download the AI to my PC</button></div>
   </div>
-
-  <div class="lab">
-    <p class="small mute" style="margin:0 0 4px">Cards involved (optional: card names in your question are found too)</p>
-    <div class="cchips" id="askcards"></div>
-    <input class="field" id="askcard" type="text" enterkeyhint="done" autocomplete="off" placeholder="Add a card" aria-label="Add a card">
-    <ul class="sugg" id="asksugg"></ul>
-    <p class="small mute" style="margin:12px 0 4px">Your question</p>
+  <div class="box">
     <textarea id="askq" placeholder="I attack with a 5/5 trample. They block with a 2/2 deathtouch. How much damage goes through?" aria-label="Question"></textarea>
-    <label class="tgl"><input type="checkbox" id="askthink"><span>Think it through<small>Slower, for tricky stacks and layer questions. Off answers fastest.</small></span></label>
-    <div class="btns"><button class="btn pri" id="askgo">Ask</button><button class="btn" id="askstack">Use my stack</button><button class="btn" id="asknew">New topic</button></div>
-    <p class="small mute" id="askthread" hidden>Follow-up mode: the AI sees this conversation's last answers.</p>
+    <div class="cchips" id="askcards"></div>
+    <input class="field" id="askcard" type="text" enterkeyhint="done" autocomplete="off" placeholder="＋ Add a card (optional)" aria-label="Add a card">
+    <ul class="sugg" id="asksugg"></ul>
+    <label class="tgl"><input type="checkbox" id="askthink"><span>Think it through<small>Slower. For tricky stacks and layers.</small></span></label>
+    <div class="btns"><button class="btn pri" id="askgo">Ask the Judge</button><button class="btn" id="askstack">Use my stack</button><button class="btn" id="asknew">New topic</button></div>
+    <p class="small mute" id="askthread" hidden>Follow-up mode: the Judge remembers this conversation.</p>
   </div>
-
   <div id="askout"></div>
-  <p class="small mute">A local AI can make mistakes. Tap the rule numbers in an answer to check them against the official text.</p>
   <p class="sec">Recent questions</p>
   <ul class="list" id="askhist"></ul>
+  <p class="note">Answered by the AI on your PC from the official rules and rulings. It can make mistakes, so tap rule numbers to check.</p>
 </section>
 
 </main>
@@ -518,7 +522,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 <style>
 #sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 #sheet.on{display:block}
-.sh-top{position:sticky;top:0;z-index:2;background:var(--hdr);color:var(--ink);padding:calc(6px + env(safe-area-inset-top)) 0 6px;border-bottom:3px solid var(--vc)}
+.sh-top{position:sticky;top:0;z-index:2;background:var(--bg);color:var(--ink);padding:calc(10px + env(safe-area-inset-top)) 0 6px;border-bottom:3px solid var(--vc)}
 .sh-top .wrap{display:flex;align-items:center;gap:6px}
 .sh-top button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:24px;flex:none}
 .sh-top span{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -605,6 +609,13 @@ nav a[aria-current=page]{color:var(--c)}
 /* v0.8 calm look: grouped lists, fewer borders and glows */
 .seg{border:0;background:var(--card);border-radius:12px;padding:3px;gap:3px}
 .seg button{border-radius:9px;min-height:40px;color:var(--mute)}
+.sub{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 14px;padding-bottom:2px}.sub::-webkit-scrollbar{display:none}
+.sub button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--mute);font:600 14px Inter,sans-serif}
+.sub button[aria-pressed=true]{background:color-mix(in srgb,var(--vc) 22%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 45%,transparent)}
+[data-pane][hidden]{display:none}
+.note{font-size:13px;color:var(--mute);margin:10px 4px 0}
+.box{background:var(--card);border-radius:14px;padding:14px;margin:8px 0}
+.box>*:first-child{margin-top:0}.box>*:last-child{margin-bottom:0}
 .seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.3),inset 0 -2px 0 var(--vc)}
 .list{border-top:0;background:var(--card);border-radius:14px;overflow:hidden}
 .list li{border-bottom:1px solid rgba(255,255,255,.06)}.list li:last-child{border-bottom:0}
@@ -683,7 +694,7 @@ const row = (attr, num, title, sub) => `<li><button class="row" ${attr}>${num ? 
 const VIEWS = ['search','game','rules','stack','brackets','ask'];
 function route(){
   const h = location.hash.slice(1);
-  if (h === 'deck') { location.replace('#brackets'); setTimeout(() => $('#deckcheck').scrollIntoView(), 50); return; }
+  if (h === 'deck') { subPick('brk', 'deck'); location.replace('#brackets'); return; }
   if (h === 'keywords') { rulesPanel('keywords'); location.replace('#rules'); return; }
   const v = VIEWS.includes(h) ? h : 'search', tab = v === 'stack' ? 'rules' : v;
   if (v === 'ask') askOpen();
@@ -704,6 +715,17 @@ function moveInd(){
   ind.classList.toggle('go'); // restarts the shine so it sweeps right after the pill arrives
 }
 addEventListener('resize', moveInd);
+
+/* Sub-tabs: short panes in place of one long page. The choice is kept for next time. */
+function subPick(group, pane){
+  document.querySelectorAll(`[data-sub="${group}"] button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pane));
+  document.querySelectorAll(`[data-pane^="${group}:"]`).forEach(el => { el.hidden = el.dataset.pane !== group + ':' + pane; });
+  store.set('phy.sub.' + group, pane);
+}
+document.querySelectorAll('[data-sub]').forEach(bar => {
+  bar.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { subPick(bar.dataset.sub, b.dataset.p); window.scrollTo(0, 0); } });
+  const saved = store.get('phy.sub.' + bar.dataset.sub); if (saved && bar.querySelector(`[data-p="${saved}"]`)) subPick(bar.dataset.sub, saved);
+});
 
 /* ---------- search ---------- */
 // Scryfall's small image for an index entry, from the id list in data/thumbs.json.
@@ -970,7 +992,8 @@ function renderBrackets(){
   }<tr><th scope="row">Setup before losing</th>${B.brackets.map(b => `<td class="no" style="color:var(--ink)">${esc(b.turns.replace(' turns',''))}</td>`).join('')}</tr></tbody>`;
   $('#bnames').innerHTML = B.brackets.map(b => `<b>${b.n}</b> ${esc(b.name)}`).join(' · ');
   const lab = {gc:'Game Changers', fast:'Permanent Fast Mana Game Changers', turns:'Extra turns', combos:'Two-card combos', mld:'Mass land denial'};
-  $('#blist').innerHTML = `<p class="small">${esc(B.overview)}</p>` + B.brackets.map(b => `<details class="bk"><summary><b>${b.n}</b><span>${esc(b.name)}<br><small>${esc(b.expect[0])}</small></span></summary><div class="in"><b class="small">Players expect</b><ul>${b.expect.map(x => `<li>${esc(x)}</li>`).join('')}</ul><b class="small" style="display:block;margin-top:10px">Unless agreed</b><ul>${Object.keys(lab).map(k => `<li>${lab[k]}: <b>${esc(b.limits[k])}</b></li>`).join('')}</ul></div></details>`).join('');
+  $('#bover').textContent = B.overview;
+  $('#blist').innerHTML = B.brackets.map(b => `<details class="bk"><summary><b>${b.n}</b><span>${esc(b.name)}<br><small>${esc(b.expect[0])}</small></span></summary><div class="in"><b class="small">Players expect</b><ul>${b.expect.map(x => `<li>${esc(x)}</li>`).join('')}</ul><b class="small" style="display:block;margin-top:10px">Unless agreed</b><ul>${Object.keys(lab).map(k => `<li>${lab[k]}: <b>${esc(b.limits[k])}</b></li>`).join('')}</ul></div></details>`).join('');
   $('#bdefs').innerHTML = B.definitions.map(d => `<dt>${esc(d.t)}</dt><dd>${esc(d.d)}</dd>`).join('');
   $('#gcabout').textContent = B.gameChangers.about + ' Sol Ring is not a Game Changer.';
   $('#bsrc').innerHTML = B.sources.map(s => `<li><a class="row" href="${esc(s.u)}" target="_blank" rel="noopener"><span class="t">${esc(s.t)}</span></a></li>`).join('') + `<li class="small mute" style="padding:10px 4px">Next scheduled Commander check-ins: ${B.nextCheckIns.map(fmtDate).join(', ')}.</li>`;
@@ -984,7 +1007,7 @@ function renderGC(){
     if (!cs.length) return '';
     return `<div class="gcat"><h3>${esc(c.name)}</h3><span class="small mute">${c.cards.length} · ${esc(c.d)}</span></div><div class="gcards">${cs.slice().sort().map(n => `<button data-card="${esc(n)}" class="${gcNew.has(n) ? 'new' : ''}">${esc(n)}</button>`).join('')}</div>`;
   }).join('') || '<p class="empty">No match.</p>';
-  $('#gctitle').textContent = `Game Changers · ${total} cards`;
+  $('#brk-gc').textContent = `Game Changers · ${total}`;
 }
 
 /* ---------- deck check ---------- */
@@ -1114,7 +1137,9 @@ function renderTk(note){
 }
 
 /* ---------- ask (local AI helper on your PC) ---------- */
-const ASK = {addr: store.get('phy.helper') || '', cards: [], thread: [], busy: false, poll: 0, opened: false};
+// Your PC's helper, reached over Tailscale.
+const HELPER = 'https://mancave-pc.tail25fc2a.ts.net:8443';
+const ASK = {addr: HELPER, cards: [], thread: [], busy: false, poll: 0, opened: false};
 const normAddr = v => { v = v.trim().replace(/\/+$/, ''); if (!v) return ''; if (!/^https?:\/\//i.test(v)) v = 'https://' + v; return v; };
 async function helperGet(path, ms = 8000){
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -1129,20 +1154,18 @@ async function askCheck(){
   clearTimeout(ASK.poll);
   if (!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)) {
     askConn('bad', 'Ask works in the GitHub version of MTG Officiated: sad-csharp.github.io/MTG-Officiated');
-    $('#askaddrbox').hidden = true; return;
+    $('#askretry').hidden = true; return;
   }
-  if (!ASK.addr) { askConn('', 'Not connected'); $('#askaddrbox').hidden = false; $('#askchange').hidden = true; $('#askdl').hidden = true; return; }
-  $('#askaddr').value = ASK.addr;
+  $('#askretry').hidden = true;
   askConn('', 'Connecting to your PC…');
   try {
     const st = await helperGet('/api/status');
     if (st.app !== 'phylactory-helper') throw new Error('that address is not a Phylactory Helper');
     const ai = st.ai || {};
-    $('#askaddrbox').hidden = true; $('#askchange').hidden = false;
     const where = ai.gpu ? 'graphics card' : 'processor (no NVIDIA card found, so answers are slow)';
     const line = {ready: `${ai.model} is ready on your ${where}`, running: `${ai.model} is loaded and ready`, loading: `${ai.model} is loading…`,
       downloading: 'Downloading the AI…', missing: 'The AI is not downloaded yet', error: 'The AI download stopped'}[ai.state] || '';
-    askConn(ai.state === 'ready' || ai.state === 'running' ? 'on' : '', `Phylactory Helper ${st.version} · ${line}`);
+    askConn(ai.state === 'ready' || ai.state === 'running' ? 'on' : '', line);
     const dl = $('#askdl'), bar = $('#askbar');
     if (ai.state === 'missing' || ai.state === 'error') {
       dl.hidden = false; bar.hidden = true; $('#askdlgo').hidden = false;
@@ -1155,14 +1178,14 @@ async function askCheck(){
       ASK.poll = setTimeout(askCheck, 3000);
     } else dl.hidden = true;
   } catch (e) {
-    askConn('bad', `Can't reach the helper (${e.message}). Check that your PC is on, Phylactory Helper is running and Tailscale is on, on both devices.`);
-    $('#askaddrbox').hidden = false; $('#askchange').hidden = true; $('#askdl').hidden = true;
+    askConn('bad', `Can't reach your PC. Check that it's on, with the helper and Tailscale running.`);
+    $('#askretry').hidden = false; $('#askdl').hidden = true;
   }
 }
 // The helper address is saved on this phone. On every app open, quietly reach the helper and have it load the AI,
 // so it is ready by the time a question is asked (the helper frees the graphics card again after 30 idle minutes).
 function askWarm(){
-  if (!ASK.addr || !/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)) return;
+  if (!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)) return;
   fetch(ASK.addr + '/api/warm', {method: 'POST', cache: 'no-store'}).then(() => { if (location.hash === '#ask') askCheck(); }).catch(() => {});
 }
 function askOpen(){ if (!ASK.opened) { ASK.opened = true; renderAskHist(); renderAskCards(); } askCheck(); }
@@ -1204,7 +1227,6 @@ function askSources(box, ev){
 async function askGo(){
   const q = $('#askq').value.trim();
   if (!q || ASK.busy) return;
-  if (!ASK.addr) { askCheck(); $('#askaddr').focus(); return; }
   ASK.busy = true; $('#askgo').disabled = true;
   const box = document.createElement('div'); box.className = 'ans';
   box.innerHTML = '<div class="q"></div><div class="st">Sending your question to your PC…</div><div class="body"></div><div class="src"></div>';
@@ -1369,7 +1391,7 @@ function renderPopular(){
   $('#popular').innerHTML = pool.slice(0, 4).map(([n, d]) => { const id = KW.get(n.toLowerCase()); return `<button class="tile" data-rule="${id}"><b>${n} <small>${id}</small></b><span>${mana(esc(d))}</span></button>`; }).join('');
 }
 const JUMP = [['903','Commander','Deck building, command zone, commander damage'],['405','The stack','How spells and abilities wait to resolve'],['613','Layers','The order continuous effects apply in'],['704','State-based actions','Checks the game makes before priority'],['614','Replacement effects','"Instead" and "as it enters" effects'],['603','Triggered abilities','When, whenever and at abilities'],['506','Combat','Attacking, blocking and damage steps'],['800','Multiplayer','Rules for games with more than two players']];
-$('#jump').innerHTML = JUMP.map(([id, t, d]) => row(`data-rule="${id}"`, id, t, d)).join('');
+$('#jump').innerHTML = JUMP.map(([id, t]) => `<button class="tile" data-rule="${id}"><b>${t} <small>${id}</small></b></button>`).join('');
 
 /* ---------- Secret Lair drops and new sets ---------- */
 // Scryfall gives the cards and dates; tools/secretlair.json adds drop names. Live from Scryfall when allowed, else the weekly snapshot.
@@ -1401,7 +1423,7 @@ function renderUpcoming(){
     const sub = g.cards.length ? `${g.cards.length} card${g.cards.length > 1 ? 's' : ''} · ${esc([...new Set(g.cards.map(c => c.n))].slice(0, 3).join(', '))}${g.cards.length > 3 ? '…' : ''}` : esc(g.info?.note || 'Cards not revealed yet');
     return `<li><button class="xrow" data-drop="${i}">${calBox(g.d)}<span class="t"><b>${esc(nm)}${g.soon ? '<span class="pill soon">Soon</span>' : ''}</b><small>${esc(when)} · ${sub}</small></span></button></li>`;
   }).join('') : '<li><p class="empty">No Secret Lair drops in the last three weeks or coming up.</p></li>';
-  $('#slnote').textContent = UP.updated ? `Dates are Scryfall release dates${UP.live ? '' : ` (saved ${fmtDate(UP.updated)})`}. Sales can open earlier for preorder.` : '';
+  $('#slnote').textContent = UP.updated && !UP.live ? `Saved ${fmtDate(UP.updated)}` : '';
   const today = localDay();
   const sets = UP.sets.slice().sort((a, b) => (b.d > today) - (a.d > today) || (a.d > today ? a.d.localeCompare(b.d) : b.d.localeCompare(a.d))).slice(0, 5);
   $('#setlist').innerHTML = sets.length ? sets.map(x => `<li><button class="xrow" data-set="${esc(x.code)}" data-setname="${esc(x.n)}"><span class="seticon">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="t"><b>${esc(x.n)}${x.d > today ? '<span class="pill soon">Upcoming</span>' : ''}</b><small>${x.d > today ? 'Releases' : 'Released'} ${fmtDate(x.d)} · ${x.k.toLocaleString()} card${x.k === 1 ? '' : 's'}${x.d > today ? ' revealed' : ''}</small></span></button></li>`).join('') : '<li><p class="empty">No new sets right now.</p></li>';
@@ -1451,7 +1473,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.8.3</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
@@ -1504,9 +1526,7 @@ document.addEventListener('click', e => {
   else if (d.askhist) askShowHist(+d.askhist);
   else if (d.askcard) { askAddCard(d.askcard); closeSheet(); location.hash = 'ask'; setTimeout(() => $('#askq').focus(), 100); }
 });
-$('#askconnect').addEventListener('click', () => { ASK.addr = normAddr($('#askaddr').value); store.set('phy.helper', ASK.addr); askCheck(); });
-$('#askaddr').addEventListener('keydown', e => { if (e.key === 'Enter') $('#askconnect').click(); });
-$('#askchange').addEventListener('click', () => { $('#askaddrbox').hidden = false; $('#askaddr').focus(); });
+$('#askretry').addEventListener('click', () => { askWarm(); askCheck(); });
 $('#askdlgo').addEventListener('click', async () => {
   try { await fetch(ASK.addr + '/api/setup', {method: 'POST'}); } catch (e) {}
   setTimeout(askCheck, 800);
@@ -1623,7 +1643,7 @@ $('#dl').value = store.get('mtgr.deck') || '';
     renderPopular();
     $('#allkw').textContent = `All ${R.kwAbilities.length + R.kwActions.length + R.abilityWords.length} keywords ›`;
     renderKeywords(); renderRules(); runSearch(); renderEx(); renderQuiz();
-    document.querySelectorAll('#v-stack .loop li, #v-stack .list small, #grules').forEach(el => { el.innerHTML = linkRules(el.innerHTML); });
+    document.querySelectorAll('#v-stack .acc .in, #grules').forEach(el => { el.innerHTML = linkRules(el.innerHTML); });
     $('#about').innerHTML = row('data-tab="rules"', '', 'Comprehensive Rules', `Effective ${esc(R.effective)} · ${R.rules.length} rules, ${R.glossary.length} glossary terms`) + row('data-tab="brackets"', '', 'Brackets and Game Changers', `Wizards of the Coast · checked ${fmtDate(B.lastChecked)}`);
     const cj = await load('data/cards.json', 'Loading cards');
     C = cj.cards.map((c, i) => [c[0], c[1], c[2], norm(c[0]), i]);

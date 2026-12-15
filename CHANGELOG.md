@@ -2,6 +2,15 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.9.0 · 2026-12-14
+### Changed
+- The Judge connects to the PC's helper by itself (mancave-pc on Tailscale); the address box is gone and the question box comes first.
+- Stack is split into Learn, Examples, Tracker and Quiz; the six steps open one at a time, and the side lists are folded.
+- Brackets is split into Overview, Game Changers and Deck check; the overview and definitions are folded. Old #deck links open Deck check.
+- Most looked up rules are compact tiles; keyword summaries stay at two lines; shorter notes throughout.
+- The five-color stripe sits under the title bar instead of under the iPhone status bar, and the top bar is solid so nothing shows through under the status bar.
+- The app remembers which part of Stack and Brackets you used last.
+
 ## v0.8.3 · 2026-12-14
 ### Fixed
 - Tapping quickly, like on the life counter, zoomed the screen in. Double-tap zoom is off (`touch-action: manipulation`); pinch to zoom still works.
