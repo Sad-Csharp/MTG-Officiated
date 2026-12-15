@@ -21,6 +21,21 @@
 body[data-v=game]{--vc:var(--U);--vci:#fff}body[data-v=rules]{--vc:var(--B);--vci:#140f17}body[data-v=stack]{--vc:var(--R);--vci:#fff}body[data-v=brackets]{--vc:var(--G);--vci:#fff}body[data-v=ask]{--vc:var(--M);--vci:#1b1505}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+body.no-neon .neon{display:none}body.no-neon .appbar::before{display:block}
+.slist .srow{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:54px}
+.slist .srow>label{display:flex;align-items:center;gap:10px;width:100%;cursor:pointer}
+.slist .t{flex:1;min-width:0}.slist .t small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.slist .fopts button{height:32px}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--card2);position:relative;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.sw:checked{background:color-mix(in srgb,var(--G) 70%,var(--card2))}.sw:checked::after{transform:translateX(18px);background:#fff}
+.link:disabled{opacity:.4}
+.kwl{display:inline;border:0;padding:0;margin:0;background:none;color:inherit;font:inherit;text-decoration:underline dotted color-mix(in srgb,var(--vc) 70%,var(--mute));text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:help}
+body.no-kwtips .kwl{text-decoration:none;cursor:inherit;pointer-events:none}
+#kwpop{position:fixed;z-index:40;left:12px;right:12px;max-width:420px;margin:0 auto;background:var(--card2);border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
+#kwpop b{font:700 17px Cinzel,Georgia,serif}#kwpop .num{font:700 12px Inter,sans-serif;color:var(--mute);margin-left:6px}
+#kwpop p{margin:6px 0 10px;font-size:15px;line-height:1.45}
 .rule,#klist li,.acc .list li,.qz,.ruling{content-visibility:auto;contain-intrinsic-size:auto 64px}
 html{scroll-padding-top:calc(80px + env(safe-area-inset-top));-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
 body{overscroll-behavior:none}
@@ -90,7 +105,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
     <div class="qa" role="group" aria-label="Quick actions">
       <a href="#game" aria-label="Game tracker" title="Game tracker"><svg viewBox="0 0 24 24"><path d="M5 5v14M9 5v14M13 5v14M17 5v14M3 15 19 9"/></svg></a>
       <i aria-hidden="true"></i>
-      <button id="aboutbtn" aria-label="About and data" title="About and data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+      <button id="setbtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </div>
 </header>
@@ -164,13 +179,16 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.13.0 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.14.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.14.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: Settings, from the gear at the top right: calm animations, the neon stripe, the rotating name, keyword explanations, the life counter's starting life, keeping the screen on, the Judge's Think default and a connection test, clearing past questions, saved decks or the offline copy, every data source, and the changelog · keyword explanations: keywords like deathtouch get a dotted underline in the quiz, stack lessons, examples, Judge answers, card rulings and bracket definitions; tap one for what it does and a link to its full rule.</p>
+        <p><b>Removed</b>: the Sources section at the bottom of Brackets and the source link in Rules; sources are in Settings now.</p>
         <p><b>v0.13.0</b> · Dec 14, 2026</p>
         <p><b>Added</b>: deck import from Archidekt, TappedOut, Deckstats, MTGGoldfish and Scryfall links (Moxfield shows how to copy and paste instead) · The Judge finds card names you type in your question and shows them as chips, so you can tag who controls them without adding them by hand.</p>
         <p><b>Changed</b>: Deck check is reorganized: your saved decks with their bracket at a glance, then one deck card with its name, Paste list or Import link, and Check and Save; results show the verdict first, then tabs for Bracket details, Curve &amp; colors, and Cards · the PC helper checks for updates every 30 minutes, shows the speed boost download in its tray menu, and switches the boost on as soon as it's downloaded.</p>
@@ -336,7 +354,6 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   <div id="dout"></div>
 </div>
   </div>
-  <details class="acc" style="margin-top:20px"><summary><i>§</i><span>Sources</span></summary><ul class="list" id="bsrc"></ul></details>
 </section>
 
 <style>
@@ -776,11 +793,21 @@ nav a[aria-current=page]{color:var(--c)}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// Settings, saved on this phone (the Settings sheet changes them).
+const SET_DEF = {motion: 'full', neon: true, rotate: true, kwtips: true, life: 20, wake: true};
+const SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(store.get('phy.set')) || {}; } catch (e) { return {}; } })());
+function applySet(){
+  document.body.classList.toggle('calm', SET.motion === 'calm');
+  document.body.classList.toggle('no-neon', !SET.neon);
+  document.body.classList.toggle('no-kwtips', !SET.kwtips);
+}
+function saveSet(){ store.set('phy.set', JSON.stringify(SET)); applySet(); }
+applySet();
 const norm = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 const setStatus = t => { $('#status').textContent = t; };
 const fmtDate = d => { const [y,m,dd] = d.split('-').map(Number); return new Date(y, m-1, dd).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); };
 
-let R = null, B = null, C = null, THUMBS = null;
+let R = null, B = null, C = null, THUMBS = null, BSRC = '';
 const RI = new Map(), CH = new Map(), KW = new Map(), CIdx = new Map(), shards = new Map();
 let ruleText = [], allKw = [], gcCat = new Map(), gcNew = new Set();
 
@@ -964,7 +991,7 @@ async function renderSheet(){
   else if (it.k === 'gloss') [title, h] = glossView(it.id);
   else if (it.k === 'glosslist') [title, h] = glossList();
   else if (it.k === 'aw') [title, h] = awView(it.id);
-  else if (it.k === 'about') [title, h] = aboutView();
+  else if (it.k === 'about' || it.k === 'settings') [title, h] = settingsView();
   else if (it.k === 'drop') [title, h] = dropView(it.id);
   else if (it.k === 'sf') [title, h] = sfView(it.id);
   else if (it.k === 'set') { $('#stitle').textContent = it.name; body.innerHTML = '<p class="empty">Loading cards…</p>'; [title, h] = await setView(it.id, it.name); if (stack[stack.length-1] !== it) return; }
@@ -972,6 +999,7 @@ async function renderSheet(){
   $('#stitle').textContent = title; body.innerHTML = h; sh.scrollTop = 0; body._arts = null; delete body.dataset.art;
   const tf = body.querySelector('.tcg'); sh.style.setProperty('--vc', tf ? tf.style.getPropertyValue('--f1') : ''); if (!tf) sh.style.removeProperty('--vc');
   if (it.k === 'card') loadArt(body);
+  if (it.k === 'card' || it.k === 'sf') body.querySelectorAll('.ruling, .cardface .ox').forEach(kwTips);
   const m = body.querySelector('.hl'); if (m) m.scrollIntoView({block:'center'});
 }
 
@@ -1149,7 +1177,7 @@ function renderKeywords(){
 
 /* ---------- rules view ---------- */
 function renderRules(){
-  $('#rinfo').innerHTML = `Comprehensive Rules effective ${esc(R.effective)} · <a href="${R.source}" target="_blank" rel="noopener">official source ↗︎</a>`;
+  $('#rinfo').textContent = `Effective ${R.effective}`;
   $('#rtree').innerHTML = R.sections.map(s => {
     const chs = R.rules.filter(r => /^\d{3}$/.test(r[0]) && r[0][0] === s.n);
     return `<details class="acc" name="rsec"><summary><i>${s.n}</i><span>${esc(s.t)}<small>${chs.length} chapters · ${chs[0][0]}–${chs[chs.length - 1][0]}</small></span></summary><ul class="list">${chs.map(c => row(`data-rule="${c[0]}"`, c[0], esc(c[1]))).join('')}</ul></details>`;
@@ -1170,8 +1198,9 @@ function renderBrackets(){
   $('#bover').textContent = B.overview;
   $('#blist').innerHTML = B.brackets.map(b => `<details class="bk"><summary><b>${b.n}</b><span>${esc(b.name)}<br><small>${esc(b.expect[0])}</small></span></summary><div class="in"><b class="small">Players expect</b><ul>${b.expect.map(x => `<li>${esc(x)}</li>`).join('')}</ul><b class="small" style="display:block;margin-top:10px">Unless agreed</b><ul>${Object.keys(lab).map(k => `<li>${lab[k]}: <b>${esc(b.limits[k])}</b></li>`).join('')}</ul></div></details>`).join('');
   $('#bdefs').innerHTML = B.definitions.map(d => `<dt>${esc(d.t)}</dt><dd>${esc(d.d)}</dd>`).join('');
+  if (R) kwTips($('#bdefs'));
   $('#gcabout').textContent = B.gameChangers.about + ' Sol Ring is not a Game Changer.';
-  $('#bsrc').innerHTML = B.sources.map(s => `<li><a class="row" href="${esc(s.u)}" target="_blank" rel="noopener"><span class="t">${esc(s.t)}</span></a></li>`).join('') + `<li class="small mute" style="padding:10px 4px">Next scheduled Commander check-ins: ${B.nextCheckIns.map(fmtDate).join(', ')}.</li>`;
+  BSRC = B.sources.map(s => `<li><a class="row" href="${esc(s.u)}" target="_blank" rel="noopener"><span class="t">${esc(s.t)}</span></a></li>`).join('') + `<li class="small mute" style="padding:10px 4px">Next scheduled Commander check-ins: ${B.nextCheckIns.map(fmtDate).join(', ')}.</li>`;
   $('#gcrem').innerHTML = B.gameChangers.changes.removed.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('');
   renderGC();
 }
@@ -1380,7 +1409,7 @@ document.addEventListener('click', e => {
   }
 });
 // A second tap within 3 seconds deletes; no pop-up dialogs.
-function confirmDel(b){ if (b.dataset.armed) return true; b.dataset.armed = '1'; b.textContent = 'Delete?'; b.style.width = 'auto'; b.style.color = 'var(--bad)'; setTimeout(() => { delete b.dataset.armed; b.textContent = '×'; b.style.width = ''; b.style.color = ''; }, 3000); return false; }
+function confirmDel(b){ if (b.dataset.armed) return true; b.dataset.armed = '1'; const was = b.textContent; b.dataset.was = was; b.textContent = was === '×' ? 'Delete?' : 'Tap again'; b.style.width = 'auto'; b.style.color = 'var(--bad)'; setTimeout(() => { delete b.dataset.armed; b.textContent = b.dataset.was || '×'; b.style.width = ''; b.style.color = ''; }, 3000); return false; }
 
 /* ---------- stack guide ---------- */
 const EX = [
@@ -1421,6 +1450,7 @@ function renderEx(){
   $('#pile').innerHTML = pileHTML(st.s, 'Stack is empty');
   $('#board').textContent = st.b;
   $('#exnote').innerHTML = R ? linkRules(esc(st.n)) : esc(st.n);
+  kwTips($('#exnote')); kwTips($('#exsum'));
   $('#excount').textContent = `Step ${stI + 1} of ${e.steps.length}`;
   $('#exprev').disabled = stI === 0;
   $('#exnext').textContent = stI === e.steps.length - 1 ? (exI < EX.length - 1 ? 'Next example ›' : 'Start over') : 'Next ›';
@@ -1461,6 +1491,7 @@ function renderQuiz(){
   document.querySelectorAll('#qzlv button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === qzLevel));
   const pool = QZ.map((x, i) => i).filter(i => !qzLevel || QZ[i].l === qzLevel), pick = shuffle(pool).slice(0, 6);
   qzScore = [0, pick.length]; $('#qzscore').textContent = '';
+  requestAnimationFrame(() => kwTips($('#quiz')));
   $('#quiz').innerHTML = pick.map((i, k) => { const x = QZ[i]; return `<div class="qz" id="qz${i}"><p><b>${k + 1}.</b> ${mana(esc(x.q))}</p><div class="opts">${shuffle(x.o.map((o, j) => j)).map(j => `<button data-qz="${i}" data-o="${j}">${esc(x.o[j])}</button>`).join('')}</div><p class="why">${R ? linkRules(esc(x.w)) : esc(x.w)}</p></div>`; }).join('');
 }
 const tk = [];
@@ -1610,6 +1641,7 @@ async function askGo(){
     }
     st.textContent = '';
     if (!text) throw new Error('No answer came back. Try again.');
+    kwTips(body);
     const bad = [...new Set(text.match(/\b\d{3}\.\d+[a-z]?\b/g) || [])].filter(id => !RI.has(id));
     if (bad.length) box.insertAdjacentHTML('beforeend', `<p class="warn">Not in the rules, so don't trust these: ${bad.map(esc).join(', ')}</p>`);
     else { const cited = new Set(text.match(/\b\d{3}\.\d+[a-z]?\b/g) || []), rul = (text.match(/\[ruling: [^\]]+\]/gi) || []).length;
@@ -1650,6 +1682,7 @@ function askShowHist(i){
   const box = document.createElement('div'); box.className = 'ans';
   box.innerHTML = `<div class="q"></div><div class="body">${askFormat(x.a)}</div><div class="src"></div>`;
   box.querySelector('.q').textContent = x.q;
+  kwTips(box.querySelector('.body'));
   if (x.cards && x.cards.length) askSources(box, {cards: x.cards, rules: []});
   $('#askout').prepend(box); box.scrollIntoView({block: 'start'});
 }
@@ -1658,7 +1691,7 @@ function askShowHist(i){
 const GCOL = ['W', 'U', 'B', 'R', 'G', 'M'];
 const GCV = {W: 'var(--W)', U: 'var(--U)', B: '#8a7699', R: 'var(--R)', G: 'var(--G)', M: 'var(--M)'};
 let G = null, gHist = [], gLock = null, gOn = false;
-let gMode = store.get('phy.gmode') || 'life', LC = (() => { try { return JSON.parse(store.get('phy.life')) || null; } catch (e) { return null; } })() || {start: 20, life: [20, 20]};
+let gMode = store.get('phy.gmode') || 'life', LC = (() => { try { return JSON.parse(store.get('phy.life')) || null; } catch (e) { return null; } })() || {start: SET.life, life: [SET.life, SET.life]};
 const lcD = [0, 0], lcT = [0, 0];
 function renderLC(){
   for (const i of [0, 1]) { $('#lcv' + i).textContent = LC.life[i]; $('#lcd' + i).textContent = lcD[i] ? (lcD[i] > 0 ? '+' : '−') + Math.abs(lcD[i]) : ''; }
@@ -1669,7 +1702,7 @@ function renderMode(){
   $('#gundo').hidden = $('#gnew').hidden = gMode === 'life';
   if (gMode === 'life') renderLC(); else renderGame();
 }
-const gSet = {n: 4, life: 40, names: ['You', 'Opp 1', 'Opp 2', 'Opp 3', 'Opp 4', 'Opp 5'], partner: [false, false, false, false, false, false]};
+const gSet = {n: 4, life: SET.life, names: ['You', 'Opp 1', 'Opp 2', 'Opp 3', 'Opp 4', 'Opp 5'], partner: [false, false, false, false, false, false]};
 const gDeltas = {};
 try { const x = JSON.parse(store.get('phy.game') || 'null'); if (x && Array.isArray(x.players)) G = x; } catch (e) {}
 function gSave(){ try { store.set('phy.game', JSON.stringify(G)); } catch (e) {} }
@@ -1723,7 +1756,7 @@ async function gameVisible(on){
   gOn = on;
   if (on) renderMode();
   try {
-    if (on && (G || gMode === 'life') && !gLock && 'wakeLock' in navigator) { gLock = await navigator.wakeLock.request('screen'); gLock.addEventListener('release', () => { gLock = null; }); }
+    if (on && SET.wake && (G || gMode === 'life') && !gLock && 'wakeLock' in navigator) { gLock = await navigator.wakeLock.request('screen'); gLock.addEventListener('release', () => { gLock = null; }); }
     if (!on && gLock) { await gLock.release(); gLock = null; }
   } catch (e) { gLock = null; }
 }
@@ -1844,10 +1877,122 @@ async function setView(code, name){
   h += `<p class="small"><a href="https://scryfall.com/sets/${encodeURIComponent(code)}" target="_blank" rel="noopener">Full set on Scryfall ↗︎</a></p>`;
   return [name, h];
 }
-function aboutView(){
-  const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.13.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+/* ---------- keyword explanations: tap a dotted keyword for what it does ---------- */
+// Well-known keywords match in any case ("deathtouch"); keywords that are also everyday words ("Echo", "Escape", "Crew")
+// match only when capitalized, as on cards. Plain verbs like Destroy or Exile are left alone.
+const KW_SKIP = new Set(['activate', 'attach', 'cast', 'counter', 'create', 'destroy', 'discard', 'double', 'triple', 'exchange', 'exile', 'play', 'reveal', 'sacrifice', 'search', 'shuffle', 'tap and untap', 'transform', 'convert', 'vote', 'abandon', 'heal', 'recruit', 'learn', 'support', 'visit', 'set in motion', 'planeswalk', 'blight', 'assimilate', 'empower jace', 'meld', 'assemble', '∞ (infinity)']);
+const KW_SAFE = new Set('deathtouch defender|double strike|first strike|flash|flying|haste|hexproof|indestructible|intimidate|landwalk|lifelink|protection|reach|shroud|trample|vigilance|ward|menace|banding|rampage|cumulative upkeep|flanking|buyback|cycling|horsemanship|fading|kicker|flashback|madness|morph|storm|affinity|entwine|modular|sunburst|bushido|soulshift|ninjutsu|convoke|dredge|transmute|bloodthirst|replicate|split second|suspend|vanishing|delve|gravestorm|poisonous|changeling|evoke|hideaway|persist|wither|unearth|cascade|annihilator|level up|infect|battle cry|living weapon|undying|soulbond|scavenge|extort|bestow|dethrone|prowess|myriad|skulk|undaunted|embalm|eternalize|jump-start|afterlife|spectacle|foretell|daybound and nightbound|toxic|blitz|casualty|prototype|living metal|exalted|partner|companion|equip|enchant|scry|surveil|mill|proliferate|investigate|explore|amass|goad|populate|connive|discover|incubate|manifest|manifest dread|adapt|bolster|monstrosity|detain|fateseal|fight|regenerate|venture into the dungeon|collect evidence|suspect|forage|cloak|time travel|the ring tempts you|endure|deathtouch'.replace(' defender', '|defender').split('|'));
+let kwRx = null;
+function kwRegex(){
+  if (kwRx || !R) return kwRx;
+  const names = R.kwAbilities.map(k => k[1]).concat(R.kwActions.map(k => k[1])).filter(n => !KW_SKIP.has(n.toLowerCase()) && KW.has(n.toLowerCase()));
+  const escR = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  names.sort((a, b) => b.length - a.length);
+  const safe = names.filter(n => KW_SAFE.has(n.toLowerCase())), cased = names.filter(n => !KW_SAFE.has(n.toLowerCase()));
+  kwRx = new RegExp(`(?<![A-Za-z'’-])(?:(?<s>${safe.map(escR).join('|')})|(?<c>${cased.map(escR).join('|')}))(?![A-Za-z'’-])`, 'gi');
+  kwRx.casedSet = new Set(cased);
+  return kwRx;
 }
+function kwTips(root){
+  const rx = kwRegex(); if (!rx || !root) return;
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest('button,a,textarea,input,.kwl,h2,.pile') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+  for (const node of nodes) {
+    const t = node.nodeValue; rx.lastIndex = 0; let m, last = 0, frag = null;
+    while ((m = rx.exec(t))) {
+      const word = m[0];
+      if (m.groups.c && !rx.casedSet.has(word)) continue; // everyday-word keywords only when written as on a card
+      frag = frag || document.createDocumentFragment();
+      frag.append(t.slice(last, m.index));
+      const b = document.createElement('button'); b.className = 'kwl'; b.dataset.kwtip = word; b.textContent = word; frag.append(b);
+      last = m.index + word.length;
+    }
+    if (frag) { frag.append(t.slice(last)); node.replaceWith(frag); }
+  }
+}
+// One or two sentences on what a keyword does: the app's own summary if there is one, else the rule that defines it.
+function kwSummary(name){
+  const own = KWPOOL.find(([n]) => n.toLowerCase() === name.toLowerCase());
+  if (own) return own[1];
+  const id = KW.get(name.toLowerCase()); if (!id) return '';
+  const subs = 'abcdefgh'.split('').map(x => RI.get(id + x)).filter(Boolean).map(r => r[1]);
+  const pick = subs.find(t => / means /.test(t)) || subs.find(t => t.length > 60 && !/^[^.]* is an? (static|triggered|activated|keyword) ability\.?$/.test(t)) || subs[0] || '';
+  return pick.length > 260 ? pick.slice(0, 257).replace(/\s+\S*$/, '') + '…' : pick;
+}
+function kwPop(btn){
+  let pop = $('#kwpop'); if (!pop) { pop = document.createElement('div'); pop.id = 'kwpop'; pop.setAttribute('role', 'dialog'); document.body.append(pop); }
+  const name = btn.dataset.kwtip, id = KW.get(name.toLowerCase()), title = name.replace(/^\w/, c => c.toUpperCase());
+  pop.innerHTML = `<div><b>${esc(title)}</b><span class="num">${esc(id || '')}</span></div><p>${mana(esc(kwSummary(name)))}</p><button class="link" data-rule="${esc(id)}">Read the full rule ›</button>`;
+  const r = btn.getBoundingClientRect(), h = pop.offsetHeight, below = r.bottom + 10 + h < innerHeight - 90;
+  pop.style.top = (below ? r.bottom + 8 : Math.max(70, r.top - h - 8)) + 'px';
+  pop.hidden = false;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.kwl');
+  if (b) { e.stopPropagation(); kwPop(b); return; }
+  const pop = $('#kwpop'); if (pop && !pop.hidden && !e.target.closest('#kwpop')) pop.hidden = true;
+  if (pop && e.target.closest('#kwpop [data-rule]')) pop.hidden = true;
+}, true);
+addEventListener('scroll', () => { const pop = $('#kwpop'); if (pop) pop.hidden = true; }, {passive: true});
+
+/* ---------- settings ---------- */
+const swRow = (key, title, sub, on) => `<li class="srow"><label><span class="t">${title}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" class="sw" data-opt="${key}"${on ? ' checked' : ''}></label></li>`;
+const segRow = (key, title, opts) => `<li class="srow"><div class="t">${title}</div><div class="fopts">${opts.map(([v, l]) => `<button data-opt="${key}" data-v="${v}" aria-pressed="${String(SET[key]) === String(v)}">${l}</button>`).join('')}</div></li>`;
+function settingsView(){
+  const asks = (() => { try { return JSON.parse(store.get('phy.asks') || '[]').length; } catch (e) { return 0; } })(), nd = decks().length;
+  const src = [
+    R && [`Comprehensive Rules`, `Effective ${R.effective}, from Wizards of the Coast`, R.source],
+    [`Cards, rulings and pictures`, `Scryfall${C ? ` · ${C.length.toLocaleString()} cards` : ''}. Not made or endorsed by Scryfall.`, 'https://scryfall.com/docs/api'],
+    [`Two-card combos`, 'Commander Spellbook, refreshed weekly', 'https://commanderspellbook.com'],
+    [`Secret Lair drops and new sets`, 'Scryfall, plus drop announcements', 'https://scryfall.com/sets/sld'],
+    [`The Judge`, 'Google Gemma 4 running on your PC through llama.cpp', 'https://github.com/ggml-org/llama.cpp'],
+  ].filter(Boolean);
+  const log = $('#aboutsrc details');
+  return ['Settings', `<h2>Settings</h2>
+  <p class="sec">Look and feel</p><ul class="list slist">
+    ${segRow('motion', 'Animations', [['full', 'Full'], ['calm', 'Calm']])}
+    ${swRow('neon', 'Neon color stripe', 'The glowing five-color line under the title', SET.neon)}
+    ${swRow('rotate', 'Rotate the app name', 'Now and then shows one of its other names', SET.rotate)}
+  </ul>
+  <p class="sec">Keywords</p><ul class="list slist">
+    ${swRow('kwtips', 'Explain keywords when tapped', 'Keywords like deathtouch get a dotted underline: tap for what they do', SET.kwtips)}
+  </ul>
+  <p class="sec">Game</p><ul class="list slist">
+    ${segRow('life', 'Life counter starts at', [[20, '20'], [30, '30'], [40, '40']])}
+    ${swRow('wake', 'Keep the screen on', 'While the Game tab is open', SET.wake)}
+  </ul>
+  <p class="sec">The Judge</p><ul class="list slist">
+    ${swRow('think', 'Think it through by default', 'Slower, for tricky stacks and layers', $('#askthink').checked)}
+    <li class="srow"><div class="t">Your PC<small>${esc(HELPER.replace('https://', ''))}</small></div><button class="link" data-act="ping">Test</button></li>
+  </ul>
+  <p class="sec">Data on this phone</p><ul class="list slist">
+    <li class="srow"><div class="t">Past questions<small>${asks} saved</small></div><button class="link" data-act="clrasks"${asks ? '' : ' disabled'}>Clear</button></li>
+    <li class="srow"><div class="t">Saved decks<small>${nd} saved</small></div><button class="link" data-act="clrdecks"${nd ? '' : ' disabled'}>Delete all</button></li>
+    <li class="srow"><div class="t">Offline copy<small id="setstore">Rules, cards and pictures kept for offline use</small></div><button class="link" data-act="clrcache">Clear</button></li>
+  </ul>
+  <p class="sec">Sources</p><ul class="list">
+    ${src.map(([t, d, u]) => `<li><a class="row" href="${esc(u)}" target="_blank" rel="noopener"><span class="t">${t}<small>${esc(d)}</small></span></a></li>`).join('')}
+    ${B ? B.sources.map(x => `<li><a class="row" href="${esc(x.u)}" target="_blank" rel="noopener"><span class="t">${esc(x.t)}<small>Brackets and Game Changers</small></span></a></li>`).join('') : ''}
+  </ul>
+  <p class="sec">About</p>
+  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v0.14.0</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
+  ${log ? log.outerHTML : ''}`];
+}
+document.addEventListener('change', e => {
+  const t = e.target.closest('input[data-opt]'); if (!t) return;
+  if (t.dataset.opt === 'think') { $('#askthink').checked = t.checked; store.set('phy.think', t.checked ? '1' : ''); return; }
+  SET[t.dataset.opt] = t.checked; saveSet();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-opt]');
+  if (b) { const v = b.dataset.v; SET[b.dataset.opt] = /^\d+$/.test(v) ? +v : v; saveSet(); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (b.dataset.opt === 'life' && !store.get('phy.life')) { LC = {start: SET.life, life: [SET.life, SET.life]}; renderLC(); } return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'ping') { a.textContent = 'Testing…'; helperGet('/api/status', 8000).then(st => { a.textContent = st.app === 'phylactory-helper' ? `Connected ✓ (helper ${st.version})` : 'Not the helper'; }).catch(() => { a.textContent = 'No answer'; }); }
+  else if (a.dataset.act === 'clrasks') { if (confirmDel(a)) { store.set('phy.asks', '[]'); renderAskHist(); renderSheet(); } }
+  else if (a.dataset.act === 'clrdecks') { if (confirmDel(a)) { saveDecks([]); renderDecks(); renderSheet(); } }
+  else if (a.dataset.act === 'clrcache') { if (confirmDel(a)) { (window.caches ? caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('phylactory-')).map(x => caches.delete(x)))) : Promise.resolve()).then(() => location.reload()); } }
+});
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
   if (t.dataset.drop) openItem({k: 'drop', id: t.dataset.drop});
@@ -2009,8 +2154,8 @@ document.querySelectorAll('[data-rs]').forEach(b => b.addEventListener('click', 
   if (b.dataset.rs === 'stack') { location.hash = 'stack'; return; }
   rulesPanel(b.dataset.rs); if (location.hash !== '#rules') location.hash = 'rules';
 }));
-$('#aboutbtn').addEventListener('click', () => openItem({k: 'about'}));
-$('#aboutlink').addEventListener('click', () => openItem({k: 'about'}));
+$('#setbtn').addEventListener('click', () => openItem({k: 'settings'}));
+$('#aboutlink').addEventListener('click', () => openItem({k: 'settings'}));
 { // The name gently shimmers, and now and then shows one of its other names for a few seconds.
   const MAIN = 'MTG Officiated™', ALT = ['The Phylactory™', 'MTG Rules', 'The Officiated One', 'The Rulekeeper', 'Stack Sage', "The Judge's Grimoire"];
   const el = $('#bname'); let i = 0;
@@ -2019,7 +2164,7 @@ $('#aboutlink').addEventListener('click', () => openItem({k: 'about'}));
   const show = t => { el.classList.add('out'); setTimeout(() => { el.innerHTML = esc(t).replace('™', '<sup class="tm">™</sup>'); el.dataset.t = t.replace('™', ''); fit(); el.classList.remove('out'); }, 450); };
   fit(); addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(() => { if (document.hidden) return; show(ALT[i++ % ALT.length]); setTimeout(() => show(MAIN), 4500); }, 20000);
+    setInterval(() => { if (document.hidden || !SET.rotate || SET.motion === 'calm') return; show(ALT[i++ % ALT.length]); setTimeout(() => show(MAIN), 4500); }, 20000);
 }
 $('#kwshuf').addEventListener('click', renderPopular);
 $('#dgo').addEventListener('click', checkDeck);
@@ -2061,7 +2206,8 @@ $('#dl').value = store.get('mtgr.deck') || '';
     renderPopular();
     $('#allkw').textContent = `All ${R.kwAbilities.length + R.kwActions.length + R.abilityWords.length} keywords ›`;
     renderKeywords(); renderRules(); runSearch(); renderEx(); renderQuiz();
-    document.querySelectorAll('#v-stack .acc .in, #grules').forEach(el => { el.innerHTML = linkRules(el.innerHTML); });
+    document.querySelectorAll('#v-stack .acc .in, #grules').forEach(el => { el.innerHTML = linkRules(el.innerHTML); kwTips(el); });
+    kwTips($('#exnote')); kwTips($('#exsum')); kwTips($('#quiz'));
     $('#about').innerHTML = row('data-tab="rules"', '', 'Comprehensive Rules', `Effective ${esc(R.effective)} · ${R.rules.length} rules, ${R.glossary.length} glossary terms`) + row('data-tab="brackets"', '', 'Brackets and Game Changers', `Wizards of the Coast · checked ${fmtDate(B.lastChecked)}`);
     const cj = await pC;
     C = cj.cards.map((c, i) => [c[0], c[1], c[2], norm(c[0]), i]);

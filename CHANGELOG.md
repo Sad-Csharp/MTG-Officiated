@@ -2,6 +2,13 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.14.0 · 2026-12-14
+### Added
+- Settings sheet (gear, top right; also the link at the bottom of Search): animations Full/Calm, neon stripe, rotating name, keyword explanations, life counter starting life (20/30/40, also the full tracker's default), keep screen on, the Judge's Think default and a connection test, clear past questions / saved decks / offline cache (tap twice to confirm), all data sources, About and the changelog.
+- Keyword explanations: keyword abilities and keyword actions in the quiz, stack lessons and examples, Judge answers, card rulings and Oracle text, and bracket definitions get a dotted underline; tapping shows a short summary and a link to the full rule. Well-known keywords match in any case; keywords that are everyday words match only when capitalized; plain verbs (Destroy, Exile…) are skipped.
+### Removed
+- The Sources section in Brackets and the source link in Rules (now in Settings).
+
 ## v0.13.0 · 2026-12-14
 ### Added
 - Deck import from TappedOut, Deckstats, MTGGoldfish and Scryfall links as well as Archidekt (through the helper; sites behind a browser check get copy-and-paste instructions). Moxfield links explain how to export and paste.
