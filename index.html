@@ -6,6 +6,7 @@
 <title>MTG Officiated™</title>
 <meta name="claude:search" content="MTG Officiated (formerly The Phylactory), a phone-first Magic: The Gathering rules reference. Search the Comprehensive Rules, keyword abilities, keyword actions and the glossary, look up any card's Oracle text and official rulings, and see Commander bracket limits and the Game Changers list at a glance. Includes a decklist checker that counts Game Changers and flags banned cards. Like a judge's pocket rulebook or a rules lookup app.">
 <meta name="theme-color" content="#2e1f14">
+<script>try{var s=JSON.parse(localStorage.getItem('phy.set'))||{};if(s.bg)document.documentElement.dataset.bg=s.bg;if(s.hfont)document.documentElement.dataset.hf=s.hfont}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,8 +18,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#2e1f14;--ink:#f5ecdf;--mute:#c9b39a;--line:#5a4130;--card:#3b2a1d;--card2:#4a3524;--hdr:#24170e;--acc:#8fc0ff;--gold:#d8b25a;--bad:#ff7a6e;--ok:#6fd49a;
---W:#f1e8c8;--U:#2f86d6;--B:#a993b3;--R:#e2513a;--G:#35a866;--M:#d8b25a;--vc:var(--W);--vci:#1b1710;--band:var(--vc)}
+--hf:Cinzel;--W:#f1e8c8;--U:#2f86d6;--B:#a993b3;--R:#e2513a;--G:#35a866;--M:#d8b25a;--vc:var(--W);--vci:#1b1710;--band:var(--vc)}
+/* backgrounds (Settings → Colors & brightness) */
+html[data-bg=deep]{--bg:#1f140c;--card:#2b1d13;--card2:#3a281b;--line:#4a3424;--hdr:#170f09}
+html[data-bg=black]{--bg:#000;--card:#151311;--card2:#211e1a;--line:#36312b;--hdr:#000;--mute:#bfb4a6}
+html[data-bg=night]{--bg:#121924;--card:#1b2432;--card2:#253043;--line:#36445a;--hdr:#0d121b;--mute:#a8b6c9;--ink:#eef2f8}
+html[data-bg=forest]{--bg:#13201a;--card:#1b2b22;--card2:#25382d;--line:#344d40;--hdr:#0e1813;--mute:#a7c2b2;--ink:#eef5ef}
+html[data-bg=plum]{--bg:#21162a;--card:#2c1f36;--card2:#392a45;--line:#4b3958;--hdr:#180f1f;--mute:#c0aecd;--ink:#f6eef8}
+html[data-hf=plain]{--hf:Inter}html[data-hf=book]{--hf:Georgia}
+body.hic{--mute:color-mix(in srgb,var(--ink) 88%,var(--bg))}
+body.hic .card,body.hic .row,body.hic .acc{box-shadow:inset 0 0 0 1px var(--line)}
+main.wrap,#sbody{zoom:var(--tz,1)}
 body[data-v=game]{--vc:var(--U);--vci:#fff}body[data-v=rules]{--vc:var(--B);--vci:#140f17}body[data-v=stack]{--vc:var(--R);--vci:#fff}body[data-v=brackets]{--vc:var(--G);--vci:#fff}body[data-v=ask]{--vc:var(--M);--vci:#1b1505}
+body[data-acc=W][data-v]{--vc:var(--W);--vci:#1b1710}body[data-acc=U][data-v]{--vc:var(--U);--vci:#fff}body[data-acc=B][data-v]{--vc:var(--B);--vci:#140f17}
+body[data-acc=R][data-v]{--vc:var(--R);--vci:#fff}body[data-acc=G][data-v]{--vc:var(--G);--vci:#fff}body[data-acc=M][data-v]{--vc:var(--M);--vci:#1b1505}
+body[data-acc] nav a[href]{--c:var(--vc)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
@@ -27,6 +41,14 @@ body.no-neon .neon{display:none}body.no-neon .appbar::before{display:block}
 .slist .srow>label{display:flex;align-items:center;gap:10px;width:100%;cursor:pointer}
 .slist .t{flex:1;min-width:0}.slist .t small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
 .slist .fopts button{height:32px}
+.slist .srow.wide{flex-direction:column;align-items:stretch;gap:8px}
+.slist .srow.wide .t{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.slist .srow.wide .t small{flex-basis:100%;order:2}
+.rv{font:700 13px Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.sws{display:flex;flex-wrap:wrap;gap:6px}
+.sws button{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 6px;border-radius:999px;border:0;background:var(--card2);color:var(--mute);font:600 13px Inter,sans-serif}
+.sws button i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.sws button[aria-pressed=true]{color:#fff;box-shadow:inset 0 0 0 2px var(--vc)}
+.rng{width:100%;height:32px;accent-color:var(--vc);margin:0}
 .slist .srow .link{flex:none}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.pgrid div{background:var(--card);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mute)}.pgrid b{display:block;font-size:19px;color:var(--ink)}
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--card2);position:relative;cursor:pointer;transition:background .2s}
@@ -36,7 +58,7 @@ body.no-neon .neon{display:none}body.no-neon .appbar::before{display:block}
 .kwl{display:inline;border:0;padding:0;margin:0;background:none;color:inherit;font:inherit;text-decoration:underline dotted color-mix(in srgb,var(--vc) 70%,var(--mute));text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:help}
 body.no-kwtips .kwl{text-decoration:none;cursor:inherit;pointer-events:none}
 #kwpop{position:fixed;z-index:40;left:12px;right:12px;max-width:420px;margin:0 auto;background:var(--card2);border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
-#kwpop b{font:700 17px Cinzel,Georgia,serif}#kwpop .num{font:700 12px Inter,sans-serif;color:var(--mute);margin-left:6px}
+#kwpop b{font:700 17px var(--hf),Georgia,serif}#kwpop .num{font:700 12px Inter,sans-serif;color:var(--mute);margin-left:6px}
 #kwpop p{margin:6px 0 10px;font-size:15px;line-height:1.45}
 .rule,#klist li,.acc .list li,.qz,.ruling{content-visibility:auto;contain-intrinsic-size:auto 64px}
 html{scroll-padding-top:calc(80px + env(safe-area-inset-top));-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
@@ -44,7 +66,7 @@ body{overscroll-behavior:none}
 main.wrap{min-height:100svh}
 button,a,input,textarea,select,label{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
+h1,h2,h3{font-family:var(--hf),Georgia,serif;line-height:1.1;margin:0}
 a{color:var(--acc)}button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
@@ -117,7 +139,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 main.wrap{padding:8px 16px 24px}
 .view{display:none}.view.on{display:block}
 .sec{margin:26px 4px 8px;font:600 13px Inter,sans-serif;letter-spacing:.2px;color:var(--mute);display:flex;align-items:center;gap:8px}
-.ttl{font:700 32px/1.1 Cinzel,Georgia,serif;margin:6px 0 14px;color:var(--ink)}
+.ttl{font:700 32px/1.1 var(--hf),Georgia,serif;margin:6px 0 14px;color:var(--ink)}
 .ttl::after{content:"";display:block;width:28px;height:3px;border-radius:2px;background:var(--vc);margin-top:8px;opacity:.9}
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .list li{border-bottom:1px solid var(--line)}
@@ -136,7 +158,7 @@ a.row{color:inherit;text-decoration:none}
 .acc summary::-webkit-details-marker{display:none}
 .acc summary::after{content:"›";margin-left:auto;color:var(--mute);font-size:22px;transition:transform .15s}
 .acc[open] summary::after{transform:rotate(90deg)}
-.acc summary i{font:700 18px Cinzel,serif;font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--vc);color:var(--vci);flex:none}
+.acc summary i{font:700 18px var(--hf),serif;font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--vc);color:var(--vci);flex:none}
 .acc summary span{font-weight:600}.acc summary small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .acc .list{margin:0 12px 8px;border-top:1px solid var(--line)}
 .th{flex:none;width:34px;height:47px;border-radius:3px;background:var(--card2);overflow:hidden}.th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -182,13 +204,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.17.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v0.18.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.18.0</b> · Dec 15, 2026</p>
+        <p><b>Added</b>: Colors &amp; brightness in Settings: background (card brown, deep brown, black, night blue, forest, plum), highlight color (each section, or one of the five colors or gold for everything), brightness and color strength sliders, text size S–XL, heading font (Fantasy, Book, Plain), high contrast text, and Reset to go back to the original look.</p>
         <p><b>v0.17.0</b> · Dec 15, 2026</p>
         <p><b>Added</b>: Banned tab in Brackets: every card banned in Commander, updated weekly, with Conspiracy, ante and removed cards grouped below · <b>Changed</b>: Brackets overview is tidier: the limits table comes first, tap a row name to see what it means, and About brackets moved to a link at the bottom; the bracket names line is gone · Deck check tab is now Decks · The life counter is full screen: panels fill the whole screen and the round button in the middle opens players, Who starts?, dice, New game and Exit full screen (Settings can turn it off) · Brighter tabs: the selected tab in the tab bar, sub-tabs and switches stands out more.</p>
         <p><b>v0.16.0</b> · Dec 15, 2026</p>
@@ -305,7 +329,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .grid{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:13px}
 .grid th{font:600 12px Inter,sans-serif;color:var(--mute);text-align:left;padding:2px 2px 4px;vertical-align:bottom}
 .grid thead th{text-align:center}
-.grid thead th b{display:block;font:700 22px Cinzel,serif;color:var(--ink)}
+.grid thead th b{display:block;font:700 22px var(--hf),serif;color:var(--ink)}
 .grid td{text-align:center;padding:9px 2px;border-radius:8px;font-weight:600;line-height:1.2}
 .grid .no{background:var(--card);color:var(--mute)}
 .grid .lim{background:#4d3f17;color:#ffe3a0}
@@ -314,7 +338,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .bk{border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden;background:var(--card)}
 .bk summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;cursor:pointer;list-style:none}
 .bk summary::-webkit-details-marker{display:none}
-.bk summary b{font:700 26px Cinzel,serif;color:var(--vc);width:1.1em}
+.bk summary b{font:700 26px var(--hf),serif;color:var(--vc);width:1.1em}
 .bk summary span{flex:1;font-weight:600}.bk summary small{color:var(--mute);font-weight:400}
 .bk .in{padding:0 14px 14px}
 .bk ul{margin:6px 0 0;padding-left:20px}
@@ -376,14 +400,14 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 #deck textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--card);resize:vertical}
 .dcard{background:var(--card);border-radius:18px;padding:12px;margin-bottom:2px}
 .dhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.dname{flex:1;min-width:0;border:0;background:transparent;font:700 20px Cinzel,Georgia,serif;color:var(--ink);padding:4px 2px}.dname:focus{outline:none;border-bottom:1px solid var(--line)}
+.dname{flex:1;min-width:0;border:0;background:transparent;font:700 20px var(--hf),Georgia,serif;color:var(--ink);padding:4px 2px}.dname:focus{outline:none;border-bottom:1px solid var(--line)}
 .dsrc{display:flex;gap:4px;background:var(--card2);border-radius:11px;padding:3px;margin-bottom:10px}
 .dsrc button{flex:1;height:34px;border:0;border-radius:8px;background:none;color:var(--mute);font:600 13px Inter,sans-serif}
 .dsrc button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .dcard #deck textarea{background:var(--card2);border:0;min-height:170px}
 .dsites{font-size:12px;color:var(--mute);margin:6px 2px 0}
 .dact{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}.dact .btn{margin:0}
-.dbadge{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font:700 20px Cinzel,serif;background:color-mix(in srgb,var(--G) 22%,var(--card2));color:var(--ink);margin-right:10px}
+.dbadge{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font:700 20px var(--hf),serif;background:color-mix(in srgb,var(--G) 22%,var(--card2));color:var(--ink);margin-right:10px}
 .dtabs{display:flex;gap:6px;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none}.dtabs::-webkit-scrollbar{display:none}
 .dtabs button{flex:none;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--mute);font:600 13px Inter,sans-serif}
 .row .pv{font-variant-numeric:tabular-nums;margin-left:8px}
@@ -392,7 +416,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .btn.pri{background:var(--vc);color:var(--vci);border-color:transparent}
 .verdict{border-radius:14px;background:var(--vc);color:var(--vci);padding:16px;margin:12px 0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.2),0 6px 18px rgba(0,0,0,.35)}
-.verdict b{font:700 40px Cinzel,serif;display:block;line-height:1}
+.verdict b{font:700 40px var(--hf),serif;display:block;line-height:1}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:12px 0}
 .stat{background:var(--card);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mute)}
 .stat b{display:block;font-size:20px;line-height:1.15;color:var(--ink)}
@@ -421,7 +445,7 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
 .list.plain{background:transparent}
 .loop{display:grid;gap:6px;margin:10px 0 18px;counter-reset:s;padding:0;list-style:none}
 .loop li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:12px;padding:12px}
-.loop li::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--vc);color:var(--vci);box-shadow:inset 0 -2px 0 rgba(0,0,0,.3);display:grid;place-items:center;font:700 15px Cinzel,serif}
+.loop li::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--vc);color:var(--vci);box-shadow:inset 0 -2px 0 rgba(0,0,0,.3);display:grid;place-items:center;font:700 15px var(--hf),serif}
 .loop b{display:block}
 .lab{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:var(--card);box-shadow:inset 0 0 0 1px rgba(255,255,255,.03),0 8px 24px rgba(0,0,0,.3)}
 .lab h3{font-size:19px;margin-bottom:4px}
@@ -587,7 +611,7 @@ body.lcfs .lcgrid.n1 ~ .lcmenu{top:auto;bottom:calc(env(safe-area-inset-bottom) 
 .lp.first::after{content:"Goes first!";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;font:800 13px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.4);border-radius:999px;padding:4px 12px;pointer-events:none}
 .lcpop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
 .lcpop-in{width:min(100%,460px);max-height:80vh;overflow-y:auto;background:var(--bg);border-radius:22px;padding:16px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
-.lcpop-in h3{font:700 20px Cinzel,Georgia,serif;margin:0 0 10px}
+.lcpop-in h3{font:700 20px var(--hf),Georgia,serif;margin:0 0 10px}
 .lcrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}.lcrow .t{flex:1;min-width:0}.lcrow .t small{display:block;color:var(--mute);font-size:12px}
 .step{display:flex;align-items:center;gap:6px}.step button{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);color:var(--ink);font:600 20px Inter,sans-serif}.step b{min-width:34px;text-align:center;font:700 20px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}.swatches button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}.swatches button[aria-pressed=true]{border-color:#fff}
@@ -742,7 +766,7 @@ body.lcfs .lcgrid.n1 ~ .lcmenu{top:auto;bottom:calc(env(safe-area-inset-bottom) 
 .rule.hl{background:color-mix(in srgb,var(--vc) 14%,transparent);margin:0 -16px;padding:10px 16px}
 .rule .ex{display:block;margin-top:6px;padding-left:12px;border-left:3px solid var(--line);font-size:14px;color:var(--mute)}
 .rule.sub{padding-left:14px}
-.rule.head{font:700 19px Cinzel,serif;border-bottom:0;padding-top:18px}
+.rule.head{font:700 19px var(--hf),serif;border-bottom:0;padding-top:18px}
 button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:underline;text-underline-offset:2px;font:inherit}
 .cardface{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--card)}
 .cardface .nm{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:700;font-size:18px}
@@ -757,7 +781,7 @@ button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:un
 .tcg img{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;box-shadow:0 10px 28px rgba(0,0,0,.55)}
 .tf{background:var(--f1);border-radius:16px;padding:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),inset 0 0 0 5px rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.55);color:#16131a;border:3px solid #0b0a0d}
 .tn,.tt{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--f2);border-radius:8px;padding:6px 10px;font-weight:700;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
-.tn span:first-child{font:700 17px Cinzel,serif;line-height:1.15}
+.tn span:first-child{font:700 17px var(--hf),serif;line-height:1.15}
 .tt{font-size:14px;margin-top:0}
 .ta{position:relative;display:flex;height:132px;margin:7px 4px;border-radius:4px;overflow:hidden;border:2px solid rgba(0,0,0,.45)}
 .ta i{flex:1;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 10px,transparent 10px 20px)!important}
@@ -875,12 +899,24 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 // Settings, saved on this phone (the Settings sheet changes them).
-const SET_DEF = {motion: 'full', neon: true, rotate: true, kwtips: true, life: 20, wake: true, lcPlayers: 1, lcFull: true, cur: 'usd', packAuto: true};
+const SET_DEF = {motion: 'full', neon: true, rotate: true, kwtips: true, life: 20, wake: true, lcPlayers: 1, lcFull: true, cur: 'usd', packAuto: true,
+  bg: 'brown', acc: 'auto', bri: 100, sat: 100, tsize: 100, hfont: 'fancy', hic: false};
+const LOOK = ['bg', 'acc', 'bri', 'sat', 'tsize', 'hfont', 'hic'];
 const SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(store.get('phy.set')) || {}; } catch (e) { return {}; } })());
 function applySet(){
   document.body.classList.toggle('calm', SET.motion === 'calm');
   document.body.classList.toggle('no-neon', !SET.neon);
   document.body.classList.toggle('no-kwtips', !SET.kwtips);
+  // Colors & brightness
+  const h = document.documentElement;
+  if (SET.bg && SET.bg !== 'brown') h.dataset.bg = SET.bg; else delete h.dataset.bg;
+  if (SET.hfont && SET.hfont !== 'fancy') h.dataset.hf = SET.hfont; else delete h.dataset.hf;
+  if (SET.acc && SET.acc !== 'auto') document.body.dataset.acc = SET.acc; else delete document.body.dataset.acc;
+  document.body.classList.toggle('hic', !!SET.hic);
+  h.style.setProperty('--tz', (SET.tsize || 100) / 100);
+  // Brightness and color strength filter the whole page (on the root element, so fixed bars stay put).
+  h.style.filter = SET.bri !== 100 || SET.sat !== 100 ? `brightness(${SET.bri / 100}) saturate(${SET.sat / 100})` : '';
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = getComputedStyle(h).getPropertyValue('--bg').trim() || '#2e1f14';
 }
 function saveSet(){ store.set('phy.set', JSON.stringify(SET)); applySet(); }
 applySet();
@@ -1265,7 +1301,7 @@ function renderRules(){
   $('#rtree').innerHTML = R.sections.map(s => {
     const chs = R.rules.filter(r => /^\d{3}$/.test(r[0]) && r[0][0] === s.n);
     return `<details class="acc" name="rsec"><summary><i>${s.n}</i><span>${esc(s.t)}<small>${chs.length} chapters · ${chs[0][0]}–${chs[chs.length - 1][0]}</small></span></summary><ul class="list">${chs.map(c => row(`data-rule="${c[0]}"`, c[0], esc(c[1]))).join('')}</ul></details>`;
-  }).join('') + `<div class="acc"><button class="row" data-glosslist="1" style="padding:10px 14px;min-height:60px"><i style="font:700 18px Cinzel,serif;font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--vc);color:var(--vci);flex:none">G</i><span class="t" style="font-weight:600">Glossary<small>${R.glossary.length} terms</small></span></button></div>`;
+  }).join('') + `<div class="acc"><button class="row" data-glosslist="1" style="padding:10px 14px;min-height:60px"><i style="font:700 18px var(--hf),serif;font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--vc);color:var(--vci);flex:none">G</i><span class="t" style="font-weight:600">Glossary<small>${R.glossary.length} terms</small></span></button></div>`;
 }
 
 /* ---------- brackets view ---------- */
@@ -2323,6 +2359,8 @@ $('#scan').addEventListener('click', e => {
 
 /* ---------- settings ---------- */
 const swRow = (key, title, sub, on) => `<li class="srow"><label><span class="t">${title}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" class="sw" data-opt="${key}"${on ? ' checked' : ''}></label></li>`;
+const wideRow = (key, title, opts, sub) => `<li class="srow wide"><div class="t">${title}${sub ? `<small>${sub}</small>` : ''}</div><div class="sws">${opts.map(([v, l, c]) => `<button data-opt="${key}" data-v="${v}" aria-pressed="${String(SET[key]) === String(v)}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></li>`;
+const rangeRow = (key, title, min, max, step) => `<li class="srow wide"><div class="t">${title}<b class="rv" id="rv-${key}">${SET[key]}%</b></div><input type="range" class="rng" data-opt="${key}" min="${min}" max="${max}" step="${step}" value="${SET[key]}" aria-label="${title}"></li>`;
 const segRow = (key, title, opts) => `<li class="srow"><div class="t">${title}</div><div class="fopts">${opts.map(([v, l]) => `<button data-opt="${key}" data-v="${v}" aria-pressed="${String(SET[key]) === String(v)}">${l}</button>`).join('')}</div></li>`;
 function settingsView(){
   const asks = (() => { try { return JSON.parse(store.get('phy.asks') || '[]').length; } catch (e) { return 0; } })(), nd = decks().length;
@@ -2335,6 +2373,16 @@ function settingsView(){
   ].filter(Boolean);
   const log = $('#aboutsrc details');
   return ['Settings', `<h2>Settings</h2>
+  <p class="sec">Colors &amp; brightness</p><ul class="list slist">
+    ${wideRow('bg', 'Background', [['brown', 'Card brown', '#3b2a1d'], ['deep', 'Deep brown', '#2b1d13'], ['black', 'Black', '#000'], ['night', 'Night blue', '#1b2432'], ['forest', 'Forest', '#1b2b22'], ['plum', 'Plum', '#2c1f36']])}
+    ${wideRow('acc', 'Highlight color', [['auto', 'Each section', 'conic-gradient(var(--W) 0 20%,var(--U) 0 40%,var(--B) 0 60%,var(--R) 0 80%,var(--G) 0)'], ['W', 'White', 'var(--W)'], ['U', 'Blue', 'var(--U)'], ['B', 'Black', 'var(--B)'], ['R', 'Red', 'var(--R)'], ['G', 'Green', 'var(--G)'], ['M', 'Gold', 'var(--M)']], 'Each section has its own color, or pick one for everything')}
+    ${rangeRow('bri', 'Brightness', 70, 130, 5)}
+    ${rangeRow('sat', 'Color strength', 40, 170, 10)}
+    ${segRow('tsize', 'Text size', [[90, 'S'], [100, 'M'], [112, 'L'], [125, 'XL']])}
+    ${segRow('hfont', 'Heading font', [['fancy', 'Fantasy'], ['book', 'Book'], ['plain', 'Plain']])}
+    ${swRow('hic', 'High contrast text', 'Lighter small text and outlined boxes', SET.hic)}
+    <li class="srow"><div class="t">Back to the original look</div><button class="link" data-act="lookreset">Reset</button></li>
+  </ul>
   <p class="sec">Look and feel</p><ul class="list slist">
     ${segRow('motion', 'Animations', [['full', 'Full'], ['calm', 'Calm']])}
     ${swRow('neon', 'Neon color stripe', 'The glowing five-color line under the title', SET.neon)}
@@ -2370,11 +2418,16 @@ function settingsView(){
     ${B ? B.sources.map(x => `<li><a class="row" href="${esc(x.u)}" target="_blank" rel="noopener"><span class="t">${esc(x.t)}<small>Brackets and Game Changers</small></span></a></li>`).join('') : ''}
   </ul>
   <p class="sec">About</p>
-  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v0.17.0</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
+  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v0.18.0</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
   ${log ? log.outerHTML : ''}`];
 }
+document.addEventListener('input', e => {
+  const r = e.target.closest('input.rng[data-opt]'); if (!r) return;
+  SET[r.dataset.opt] = +r.value; applySet(); const l = $('#rv-' + r.dataset.opt); if (l) l.textContent = r.value + '%';
+});
 document.addEventListener('change', e => {
   const t = e.target.closest('input[data-opt]'); if (!t) return;
+  if (t.classList.contains('rng')) { SET[t.dataset.opt] = +t.value; saveSet(); return; }
   if (t.dataset.opt === 'think') { $('#askthink').checked = t.checked; store.set('phy.think', t.checked ? '1' : ''); return; }
   SET[t.dataset.opt] = t.checked; saveSet();
 });
@@ -2388,6 +2441,7 @@ document.addEventListener('click', e => {
   else if (a.dataset.act === 'pack') { if (!window.caches) { a.textContent = 'Not supported here'; return; } a.disabled = true;
     savePack((d, n, b) => { const st = $('#packst'); if (st) st.textContent = `Saving… ${Math.floor(d * 100 / n)}% (${(b / 1048576).toFixed(0)} MB)`; })
       .then(() => { if (stack.length) renderSheet(); }).catch(err => { a.disabled = false; const st = $('#packst'); if (st) st.textContent = 'Couldn\'t finish: ' + err.message + '. Try again on a better connection.'; }); }
+  else if (a.dataset.act === 'lookreset') { for (const k of LOOK) SET[k] = SET_DEF[k]; saveSet(); renderSheet(); }
   else if (a.dataset.act === 'unpack') { if (confirmDel(a)) dropPack().then(() => renderSheet()); }
   else if (a.dataset.act === 'clrasks') { if (confirmDel(a)) { store.set('phy.asks', '[]'); renderAskHist(); renderSheet(); } }
   else if (a.dataset.act === 'clrdecks') { if (confirmDel(a)) { saveDecks([]); renderDecks(); renderSheet(); } }

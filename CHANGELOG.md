@@ -2,6 +2,18 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.18.0 · 2026-12-15
+### Added
+- Settings → Colors & brightness:
+  - Background: Card brown (original), Deep brown, Black, Night blue, Forest, Plum. Applied before the page draws, so there's no flash of the old colors; the phone's status bar color follows it.
+  - Highlight color: Each section (original) or one color for everything (White, Blue, Black, Red, Green, Gold), including the tab bar.
+  - Brightness (70–130%) and Color strength (40–170%) sliders, live while dragging.
+  - Text size S / M / L / XL (90–125%) for pages and sheets.
+  - Heading font: Fantasy (Cinzel, original), Book (Georgia), Plain (Inter). The app name keeps its own font.
+  - High contrast text: lighter small text and outlined boxes.
+  - Reset puts every look setting back to the original.
+- The existing Animations, Neon stripe and Rotate name options stay under Look and feel.
+
 ## v0.17.0 · 2026-12-15
 ### Added
 - Banned tab in Brackets: all cards banned in Commander, built from Scryfall's legalities every week (data/banned.json, tools/banned.py). The 40 cards banned by name come first; Conspiracy cards, ante cards and the cards Wizards removed in 2020 are folded groups below; Lutri, the Spellchaser is listed as banned as a companion only. Every card opens its card page. Saved with Offline mode.
