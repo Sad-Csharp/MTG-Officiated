@@ -2,6 +2,13 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.11.0 · 2026-12-14
+### Added
+- Deck import from an Archidekt link, through the helper's new `/api/deck` (Archidekt doesn't allow browsers on other sites to read decks). Moxfield links explain how to export and paste instead, since Moxfield doesn't allow other apps to read decks.
+- Deck stats after a check, from Scryfall's card collection API: mana curve with average mana value, color balance by mana symbols, card type counts, and a picture grid of the deck by type and mana value.
+- Stack quiz: 26 questions (18 new) in three levels, a random six each time with shuffled answers, a score line and New questions. Every cited rule number is checked against the Comprehensive Rules.
+- The Judge shows up to four related rules found on the phone while the PC works on the answer, and handles the helper's new `replace` event.
+
 ## v0.10.0 · 2026-12-14
 ### Added
 - The Judge reads the board: each card chip has a tag (In play? / You / Opponent); tagged cards are written out as the battlefield ahead of the question.

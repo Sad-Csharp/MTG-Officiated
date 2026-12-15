@@ -678,7 +678,7 @@ func (a *AI) Chat(msgs []chatMsg, maxTokens int, think bool, onThinking func(), 
 		return err
 	}
 	body, _ := json.Marshal(map[string]any{
-		"messages": msgs, "stream": true, "temperature": 0.7, "top_p": 0.95, "top_k": 64, "max_tokens": maxTokens,
+		"messages": msgs, "stream": true, "temperature": 0.3, "top_p": 0.9, "top_k": 40, "max_tokens": maxTokens, // low temperature: steadier, more literal rules answers
 		"chat_template_kwargs": map[string]any{"enable_thinking": think}, "cache_prompt": true,
 	})
 	resp, err := http.Post(fmt.Sprintf("http://127.0.0.1:%d/v1/chat/completions", port), "application/json", bytes.NewReader(body))

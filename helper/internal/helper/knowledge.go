@@ -174,6 +174,12 @@ func (s *Store) download(base, rel, path string, st os.FileInfo, cached bool) (b
 	}
 }
 
+// HasRule reports whether a rule number exists in the Comprehensive Rules.
+func (k *Knowledge) HasRule(id string) bool {
+	_, ok := k.byID[id]
+	return ok
+}
+
 // Load reads the rules and the card list (downloading them when they are older than a day) and builds the search index.
 func (s *Store) Load() error {
 	rb, err := s.fetch("data/rules.json", 24*time.Hour)

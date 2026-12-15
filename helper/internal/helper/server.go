@@ -6,6 +6,7 @@ package helper
 //   POST /api/setup   -> download the AI (once)
 //   POST /api/ask     -> answer a rules question, streamed as server-sent events
 //   POST /api/warm    -> load the AI now, so the next question does not wait for it
+//   GET  /api/deck    -> a deck from an Archidekt link (?url=...), for the app's deck import
 //   POST /api/quit    -> close the helper (this PC only; used by the installer)
 
 import (
@@ -16,6 +17,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -115,6 +117,7 @@ func (s *Server) Serve(l net.Listener) error {
 	mux.HandleFunc("/api/setup", s.setup)
 	mux.HandleFunc("/api/ask", s.ask)
 	mux.HandleFunc("/api/warm", s.warm)
+	mux.HandleFunc("/api/deck", s.deck)
 	mux.HandleFunc("/api/quit", s.quit)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
@@ -315,6 +318,7 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 	thinkingSent := false
 	t0 := time.Now()
 	n := 0
+	var full strings.Builder
 	err := s.AI.Chat(msgs, maxTokens, q.Think, func() {
 		if !thinkingSent {
 			thinkingSent = true
@@ -322,6 +326,7 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 		}
 	}, func(delta string) {
 		n += len(delta)
+		full.WriteString(delta)
 		send(map[string]any{"t": "text", "text": delta})
 	})
 	if err != nil {
@@ -333,8 +338,53 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 		fail("The AI did not write an answer. Try asking again.")
 		return
 	}
+	// Accuracy check: every rule number must exist and be among the rules it was given. If not, it rewrites once.
+	if bad := s.badCitations(full.String(), rules); len(bad) > 0 {
+		s.Logf("Answer cited rules it wasn't given (%s); rewriting", strings.Join(bad, ", "))
+		send(map[string]any{"t": "status", "text": "Double-checking the rule numbers"})
+		fix := append(msgs, chatMsg{Role: "assistant", Content: full.String()},
+			chatMsg{Role: "user", Content: "These rule numbers are not in the SOURCES: " + strings.Join(bad, ", ") + ". Rewrite your whole answer in the same format, citing only rule numbers that appear in the SOURCES. Keep everything else that is correct."})
+		started := false
+		if err := s.AI.Chat(fix, maxTokens, false, nil, func(delta string) {
+			if !started {
+				started = true
+				send(map[string]any{"t": "replace"})
+			}
+			send(map[string]any{"t": "text", "text": delta})
+		}); err != nil {
+			s.Logf("Rewrite failed: %v", err)
+		}
+	}
 	s.Logf("Answered in %.1f s (think: %v)", time.Since(t0).Seconds(), q.Think)
 	send(map[string]any{"t": "done"})
+}
+
+var ruleRef = regexp.MustCompile(`\b\d{3}\.\d+[a-z]?\b`)
+
+// badCitations lists rule numbers in an answer that aren't among the rules the AI was given (and so may be made up).
+func (s *Server) badCitations(answer string, given []string) []string {
+	ok := map[string]bool{}
+	for _, id := range given {
+		ok[id] = true
+		ok[strings.TrimRight(id, "abcdefghijklmnopqrstuvwxyz")] = true // citing 702.19 when given 702.19b is fine
+	}
+	k := s.Store.Get()
+	var bad []string
+	seen := map[string]bool{}
+	for _, id := range ruleRef.FindAllString(answer, -1) {
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		if ok[id] || ok[strings.TrimRight(id, "abcdefghijklmnopqrstuvwxyz")] {
+			continue
+		}
+		if k != nil && k.HasRule(id) {
+			continue // a real rule it knew from the rules text it was given (e.g. a cross-reference)
+		}
+		bad = append(bad, id)
+	}
+	return bad
 }
 
 // warm loads the AI in the background when the app opens, so the first question is answered right away.

@@ -73,3 +73,16 @@ func TestVisible(t *testing.T) {
 		t.Fatal("partial tag should wait")
 	}
 }
+
+func TestFetchArchidektParse(t *testing.T) {
+	if testing.Short() {
+		t.Skip("network")
+	}
+	d, err := fetchArchidekt("1")
+	if err != nil {
+		t.Skipf("Archidekt unreachable: %v", err)
+	}
+	if d.Name == "" || len(d.Cards) == 0 || !d.Cards[0].Cmdr {
+		t.Fatalf("unexpected deck: %+v", d)
+	}
+}

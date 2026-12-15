@@ -2,6 +2,13 @@
 
 The helper is the local AI for MTG Officiated's Ask tab (the app was called The Phylactory). It runs on your Windows PC and is versioned on its own.
 
+## v0.3.0 · 2026-12-14
+### Added
+- Deck import: `GET /api/deck?url=<Archidekt link>` returns the deck's name and main-deck cards (commanders marked), leaving out Maybeboard, Sideboard and other categories that aren't in the deck.
+- Rule-number self-check: after an answer, any rule number that doesn't exist in the Comprehensive Rules triggers one quick rewrite that cites only real rules; the app replaces the answer with the rewrite.
+### Changed
+- Steadier, more literal answers: temperature 0.3 (was 0.7), top-p 0.9, top-k 40.
+
 ## v0.2.2 · 2026-12-14
 ### Fixed
 - Automatic updates stopped working in v0.2.0 and v0.2.1: they looked for new versions in a repo named MTG-Officiated, which doesn't exist (the repo keeps its old name, The-Phylactory). PCs on v0.2.0 or v0.2.1 need this version installed once by hand; after that, updates are automatic again.

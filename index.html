@@ -164,13 +164,16 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.10.0 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.11.0 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.11.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: Deck import from an Archidekt link (through the helper on your PC) · deck stats after a check: mana curve with the average, color balance, card type counts, and every card's picture · Stack quiz: 26 questions in three levels (Basics, Triggers &amp; timing, Advanced), six new ones each time with the answers shuffled, and your score · The Judge shows related rules right away while your PC works on the answer.</p>
+        <p><b>Changed</b>: with helper v0.3.0, the Judge answers more steadily (lower randomness) and checks its own rule numbers: if it cites a rule that doesn't exist, it rewrites the answer before you see the final version.</p>
         <p><b>v0.10.0</b> · Dec 14, 2026</p>
         <p><b>Added</b>: The Judge reads the board: tag each card as yours or your opponent's, and it's told what's on the battlefield · every answer is checked: a ✓ when all its rule numbers are real, a warning when it cites none · Saved decks in Deck check: name a deck and save it, tap it to check it again · deck alerts: when the weekly update bans a card in a saved deck or changes its Game Changers or bracket, Brackets shows a note and its tab gets a gold dot · Card filters on Search: colors (has, exactly, or fits a commander), type, mana value, keyword and Commander-legal, with card pictures, live from Scryfall.</p>
         <p><b>v0.9.7</b> · Dec 14, 2026</p>
@@ -313,6 +316,8 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 <div id="deckcheck" data-pane="brk:deck" hidden>
   <div id="dsaved"></div>
   <p class="small mute" style="margin:0 4px 8px">Paste a decklist to see the lowest bracket its cards allow. Save it to keep it here; you'll get a heads-up when a weekly update bans one of its cards or makes one a Game Changer.</p>
+  <div class="dimp"><input class="field" id="durl" type="url" inputmode="url" autocomplete="off" placeholder="Archidekt deck link (optional)" aria-label="Deck link"><button class="btn" id="dimp">Import</button></div>
+  <p class="small" id="dimpmsg" hidden></p>
   <input class="field" id="dname" type="text" autocomplete="off" placeholder="Deck name (to save it)" aria-label="Deck name" style="margin-bottom:8px">
   <div id="deck">
     <textarea id="dl" aria-label="Decklist" spellcheck="false" placeholder="1 Tymna the Weaver&#10;1 Kraum, Ludevic's Opus&#10;1 Sol Ring&#10;…"></textarea>
@@ -334,6 +339,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
 .stat{background:var(--card);border-radius:12px;padding:10px 12px}
 .stat b{display:block;font-size:26px;line-height:1.1}
+.dimp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+.dstat-h{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}.dstat-h b{font-size:15px}
+.curve{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:150px;padding:26px 10px 0;background:var(--card);border-radius:14px 14px 0 0}
+.curve i{display:block;background:linear-gradient(var(--gold),color-mix(in srgb,var(--gold) 55%,var(--card)));border-radius:6px 6px 2px 2px;min-height:2px;position:relative}
+.curve i span{position:absolute;top:-18px;left:0;right:0;text-align:center;font:600 12px Inter,sans-serif;font-style:normal;color:var(--ink)}
+.curvex{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:4px 10px 8px;background:var(--card);border-radius:0 0 14px 14px;text-align:center;font-size:12px;color:var(--mute)}
+.cbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}.cbar i{display:block}
+.clegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute)}.clegend b{color:var(--ink)}
+.dtypes{display:flex;flex-wrap:wrap;gap:6px}.dtypes span{background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px}.dtypes b{margin-right:4px}
 .dalert{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--gold) 16%,var(--card));border-radius:14px;padding:12px 14px;margin:0 0 12px}
 .dalert .t{flex:1;font-size:14px}.dalert b{display:block}
 .drow{display:flex;align-items:center}.drow .row{flex:1}.drow .x{border:0;background:none;color:var(--mute);width:44px;height:44px;font-size:20px;flex:none}
@@ -369,6 +383,7 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
 .stepnav{display:flex;align-items:center;gap:8px;margin-top:10px}
 .stepnav span{flex:1;text-align:center;font-size:13px;color:var(--mute)}
 .qz{border-bottom:1px solid var(--line);padding:14px 0}
+.qzbar{display:flex;align-items:center;justify-content:space-between;margin:0 2px}
 .qz p{margin:0 0 8px}
 .qz .opts{display:grid;gap:6px}
 .qz .opts button{text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
@@ -438,7 +453,8 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
 
   </div>
   <div data-pane="stk:quiz" hidden>
-  <p class="small mute">Tap an answer to see why.</p>
+  <div class="fopts" id="qzlv" role="group" aria-label="Level" style="margin:0 2px 8px"><button data-lv="0">All</button><button data-lv="1">Basics</button><button data-lv="2">Triggers &amp; timing</button><button data-lv="3">Advanced</button></div>
+  <div class="qzbar"><span id="qzscore" class="small mute"></span><button class="link" id="qznew">New questions</button></div>
   <div id="quiz"></div>
   </div>
   <p class="note">Follows the Comprehensive Rules effective Nov 6, 2026. Tap a rule number to read it.</p>
@@ -1192,6 +1208,74 @@ async function checkDeck(){
     ${list('Possible mass land denial', g.mld, 'Flagged by wording. Check whether each really hits four or more lands per player.')}
     ${list('Not recognized', g.unk.map(x => x), 'Check the spelling. These names were skipped.')}`;
   for (const b of out.querySelectorAll('[data-card]')) if (g.unk.includes(b.dataset.card)) b.disabled = true;
+  out.insertAdjacentHTML('afterbegin', '<div id="dstats"></div>');
+  out.querySelector('.verdict').after(out.querySelector('#dstats'));
+  deckStats(parseDeck(txt));
+}
+
+/* ---------- deck stats: curve, colors, types and pictures, from Scryfall ---------- */
+const SFN = new Map(); // lower-case card name -> Scryfall card
+async function sfCollection(names){
+  const need = [...new Set(names.map(n => n.toLowerCase()))].filter(n => !SFN.has(n));
+  for (let i = 0; i < need.length; i += 75) {
+    const r = await fetch('https://api.scryfall.com/cards/collection', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({identifiers: need.slice(i, i + 75).map(name => ({name}))})});
+    if (!r.ok) throw new Error('Scryfall ' + r.status);
+    for (const c of (await r.json()).data) { SFN.set(c.name.toLowerCase(), c); SFN.set(c.name.split(' // ')[0].toLowerCase(), c); }
+    if (i + 75 < need.length) await new Promise(res => setTimeout(res, 120));
+  }
+}
+const TYPES = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land'];
+const PIP = {W: '#f1e8c8', U: '#2f86d6', B: '#8a7697', R: '#e2513a', G: '#35a866'};
+async function deckStats(lines){
+  const box = $('#dstats'); if (!box || !lines.length) return;
+  if (!canLive) { box.innerHTML = '<p class="small mute">The mana curve and card pictures load from Scryfall in the GitHub version.</p>'; return; }
+  box.innerHTML = '<p class="small mute" style="margin:10px 4px">Loading the mana curve…</p>';
+  try { await sfCollection(lines.map(l => l[1])); } catch (e) { box.innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the mana curve.</p>'; return; }
+  const curve = new Array(8).fill(0), pips = {W: 0, U: 0, B: 0, R: 0, G: 0}, types = {}, cards = [];
+  let spells = 0, mvSum = 0;
+  for (const [q, n] of lines) {
+    const c = SFN.get(n.toLowerCase()); if (!c) continue;
+    const f = (c.card_faces && !c.mana_cost ? c.card_faces[0] : c), type = (c.type_line || '').split(' // ')[0];
+    const t = TYPES.find(x => type.includes(x)) || 'Other';
+    types[t] = (types[t] || 0) + q;
+    if (t !== 'Land') { curve[Math.min(7, Math.floor(c.cmc || 0))] += q; spells += q; mvSum += (c.cmc || 0) * q; }
+    for (const m of (f.mana_cost || '').matchAll(/\{([^}]+)\}/g)) for (const ch of m[1].split('/')) if (pips[ch] !== undefined) pips[ch] += q;
+    const im = (c.image_uris || (c.card_faces && c.card_faces[0].image_uris) || {}).small;
+    cards.push({n: c.name, t, mv: c.cmc || 0, im, q});
+  }
+  const top = Math.max(1, ...curve), pipTotal = Object.values(pips).reduce((a, b) => a + b, 0);
+  const order = t => TYPES.indexOf(t) < 0 ? 99 : TYPES.indexOf(t);
+  cards.sort((a, b) => order(a.t) - order(b.t) || a.mv - b.mv || a.n.localeCompare(b.n));
+  box.innerHTML = `<div class="dstat-h"><b>Mana curve</b><span class="small mute">${spells} spells · average ${(spells ? mvSum / spells : 0).toFixed(2)}</span></div>
+    <div class="curve">${curve.map(v => `<i style="height:${Math.round(v / top * 100)}%"><span>${v || ''}</span></i>`).join('')}</div>
+    <div class="curvex">${['0', '1', '2', '3', '4', '5', '6', '7+'].map(x => `<span>${x}</span>`).join('')}</div>
+    ${pipTotal ? `<div class="dstat-h"><b>Colors</b><span class="small mute">mana symbols in costs</span></div>
+    <div class="cbar">${Object.entries(pips).filter(([, v]) => v).map(([k, v]) => `<i style="width:${v / pipTotal * 100}%;background:${PIP[k]}"></i>`).join('')}</div>
+    <div class="clegend">${Object.entries(pips).filter(([, v]) => v).map(([k, v]) => `<span><b>${k}</b> ${v} (${Math.round(v / pipTotal * 100)}%)</span>`).join('')}</div>` : ''}
+    <div class="dstat-h"><b>Card types</b></div>
+    <div class="dtypes">${Object.entries(types).sort((a, b) => order(a[0]) - order(b[0])).map(([k, v]) => `<span><b>${v}</b>${k}${v === 1 || k.endsWith('y') ? '' : 's'}</span>`).join('')}</div>
+    <details class="acc" style="margin-top:14px"><summary><i>▦</i><span>Card pictures<small>${cards.length} cards, by type and mana value</small></span></summary>
+    <div class="thumbs" style="padding:0 12px 12px">${cards.map(c => `<button data-card="${esc(c.n)}">${c.im ? `<img src="${esc(c.im)}" alt="" loading="lazy" decoding="async">` : ''}<span>${c.q > 1 ? c.q + '× ' : ''}${esc(c.n)}</span></button>`).join('')}</div></details>`;
+}
+async function importDeck(){
+  const url = $('#durl').value.trim(), msg = $('#dimpmsg');
+  const say = t => { msg.hidden = !t; msg.textContent = t; };
+  if (!url) { $('#durl').focus(); return; }
+  if (/moxfield\.com/i.test(url)) { say('Moxfield doesn\'t let other apps read decks. In Moxfield, open the deck, tap More → Export → Copy plain text, then paste it below.'); return; }
+  if (!/archidekt\.com\/(api\/)?decks\/\d+/i.test(url)) { say('Paste an Archidekt deck link, like archidekt.com/decks/123456.'); return; }
+  say('Importing through the helper on your PC…');
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
+    const r = await fetch(ASK.addr + '/api/deck?url=' + encodeURIComponent(url), {signal: c.signal, cache: 'no-store'}); clearTimeout(t);
+    const j = await r.json().catch(() => ({error: r.status === 404 ? 'Your PC\'s helper needs updating to import decks.' : 'The helper sent something unexpected.'}));
+    if (!r.ok || j.error) throw new Error(j.error || 'The helper answered ' + r.status);
+    const cmd = j.cards.filter(c => c.c), rest = j.cards.filter(c => !c.c);
+    $('#dl').value = (cmd.length ? 'Commander\n' + cmd.map(c => `${c.q} ${c.n}`).join('\n') + '\nDeck\n' : '') + rest.map(c => `${c.q} ${c.n}`).join('\n');
+    if (!$('#dname').value.trim()) $('#dname').value = j.name || '';
+    say(`Imported ${j.name || 'the deck'}: ${j.cards.reduce((a, c) => a + c.q, 0)} cards. Tap Save deck to keep it.`);
+    checkDeck();
+  } catch (e) { say(e.name === 'AbortError' || /fetch|Load failed/i.test(e.message) ? 'Couldn\'t reach your PC. Importing goes through the helper, so your PC and Tailscale need to be on.' : e.message); }
 }
 
 /* ---------- saved decks ---------- */
@@ -1288,18 +1372,43 @@ function renderEx(){
   $('#exprev').disabled = stI === 0;
   $('#exnext').textContent = stI === e.steps.length - 1 ? (exI < EX.length - 1 ? 'Next example ›' : 'Start over') : 'Next ›';
 }
+// l: 1 Basics, 2 Triggers and timing, 3 Advanced (state-based actions, layers, replacement effects, combat damage)
 const QZ = [
-  {q: 'You Lightning Bolt an opponent\'s 2/2. In response they give it +3/+3 with Giant Growth. What happens?', o: ['The 2/2 dies before Giant Growth resolves', 'Giant Growth resolves first, so the creature is 5/5 and survives the 3 damage', 'Both resolve at the same time'], a: 1, w: 'Last in, first out. Giant Growth resolves first, then Bolt deals 3 damage to a 5/5 (rules 405.5 and 704.5g).'},
-  {q: 'You activate Prodigal Sorcerer ("{T}: This creature deals 1 damage to any target") at a player. In response, an opponent destroys the Sorcerer. Does the damage happen?', o: ['Yes. The ability is independent of its source and uses the Sorcerer\'s last known information', 'No. The source is gone, so the ability does nothing'], a: 0, w: 'Once an ability is on the stack, removing its source doesn\'t stop it (rule 113.7a).'},
-  {q: 'An opponent casts Sorin\'s Thirst ("2 damage to target creature and you gain 2 life") on your creature. You bounce your creature in response. Do they gain 2 life?', o: ['Yes, the life gain doesn\'t target', 'No. Its only target is illegal, so the whole spell doesn\'t resolve'], a: 1, w: 'If every target is illegal, the spell doesn\'t resolve and none of it happens. This is the exact example under rule 608.2b.'},
-  {q: 'It\'s your upkeep. You and two opponents each have an upkeep trigger. Whose resolves first?', o: ['Yours, because it\'s your turn', 'The last opponent in turn order', 'Players choose together'], a: 1, w: 'The active player puts triggers on the stack first, then each other player in turn order. The last one on is on top and resolves first (rule 603.3b).'},
-  {q: 'You cast a spell with cascade. An opponent counters the spell while the cascade trigger is still on the stack. Do you still cascade?', o: ['No, countering the spell cancels cascade', 'Yes, the cascade trigger still resolves'], a: 1, w: 'The cascade trigger is its own object on the stack (rule 113.7a). Wizards\' ruling on Bloodbraid Elf says cascade still resolves if the spell is countered.'},
-  {q: 'An opponent plays a land. Can you respond before it enters?', o: ['Yes, with any instant', 'No. Playing a land is a special action and doesn\'t use the stack'], a: 1, w: 'Playing a land happens immediately (rules 116.2a and 405.6d). You can respond to any landfall trigger it causes, though.'},
-  {q: 'Your Counterspell targets a spell. An opponent copies your Counterspell. Does copying trigger your "whenever you cast an instant" ability?', o: ['Yes, a copy counts as casting', 'No, a copy is put on the stack but isn\'t cast'], a: 1, w: 'A copy of a spell isn\'t cast (rule 707.10), so "whenever you cast" doesn\'t trigger.'},
-  {q: 'An opponent targets your creature that has ward {2}. They decline to pay. What happens?', o: ['Their spell is countered', 'Their spell resolves but your creature is protected', 'Nothing, ward only stops abilities'], a: 0, w: 'Ward triggers when the creature becomes a target and goes on the stack above their spell. When it resolves, the spell is countered unless they pay (rule 702.21a).'}
+  {l: 1, q: 'You Lightning Bolt an opponent\'s 2/2. In response they give it +3/+3 with Giant Growth. What happens?', o: ['The 2/2 dies before Giant Growth resolves', 'Giant Growth resolves first, so the creature is 5/5 and survives the 3 damage', 'Both resolve at the same time'], a: 1, w: 'Last in, first out. Giant Growth resolves first, then Bolt deals 3 damage to a 5/5 (rules 405.5 and 704.5g).'},
+  {l: 2, q: 'You activate Prodigal Sorcerer ("{T}: This creature deals 1 damage to any target") at a player. In response, an opponent destroys the Sorcerer. Does the damage happen?', o: ['Yes. The ability is independent of its source and uses the Sorcerer\'s last known information', 'No. The source is gone, so the ability does nothing'], a: 0, w: 'Once an ability is on the stack, removing its source doesn\'t stop it (rule 113.7a).'},
+  {l: 2, q: 'An opponent casts Sorin\'s Thirst ("2 damage to target creature and you gain 2 life") on your creature. You bounce your creature in response. Do they gain 2 life?', o: ['Yes, the life gain doesn\'t target', 'No. Its only target is illegal, so the whole spell doesn\'t resolve'], a: 1, w: 'If every target is illegal, the spell doesn\'t resolve and none of it happens. This is the exact example under rule 608.2b.'},
+  {l: 2, q: 'It\'s your upkeep. You and two opponents each have an upkeep trigger. Whose resolves first?', o: ['Yours, because it\'s your turn', 'The last opponent in turn order', 'Players choose together'], a: 1, w: 'The active player puts triggers on the stack first, then each other player in turn order. The last one on is on top and resolves first (rule 603.3b).'},
+  {l: 2, q: 'You cast a spell with cascade. An opponent counters the spell while the cascade trigger is still on the stack. Do you still cascade?', o: ['No, countering the spell cancels cascade', 'Yes, the cascade trigger still resolves'], a: 1, w: 'The cascade trigger is its own object on the stack (rule 113.7a). Wizards\' ruling on Bloodbraid Elf says cascade still resolves if the spell is countered.'},
+  {l: 1, q: 'An opponent plays a land. Can you respond before it enters?', o: ['Yes, with any instant', 'No. Playing a land is a special action and doesn\'t use the stack'], a: 1, w: 'Playing a land happens immediately (rules 116.2a and 405.6d). You can respond to any landfall trigger it causes, though.'},
+  {l: 2, q: 'Your Counterspell targets a spell. An opponent copies your Counterspell. Does copying trigger your "whenever you cast an instant" ability?', o: ['Yes, a copy counts as casting', 'No, a copy is put on the stack but isn\'t cast'], a: 1, w: 'A copy of a spell isn\'t cast (rule 707.10), so "whenever you cast" doesn\'t trigger.'},
+  {l: 2, q: 'An opponent targets your creature that has ward {2}. They decline to pay. What happens?', o: ['Their spell is countered', 'Their spell resolves but your creature is protected', 'Nothing, ward only stops abilities'], a: 0, w: 'Ward triggers when the creature becomes a target and goes on the stack above their spell. When it resolves, the spell is countered unless they pay (rule 702.21a).'},
+  {l: 1, q: 'An opponent casts a creature spell. Can you cast an instant before it resolves?', o: ['Yes, as long as you have priority', 'No, you can only respond to instants', 'Only if it targets something'], a: 0, w: 'You may cast an instant any time you have priority (rule 117.1a), and every player gets priority before the creature spell resolves (rule 117.4).'},
+  {l: 1, q: 'You tap Llanowar Elves for mana. Can an opponent respond to that?', o: ['Yes, with any instant', 'No. Mana abilities don\'t use the stack'], a: 1, w: 'An activated mana ability doesn\'t go on the stack, so it can\'t be responded to. It resolves right away (rule 605.3b).'},
+  {l: 1, q: 'You cast a spell. Who gets priority first afterward?', o: ['You do', 'The next player in turn order', 'Whoever is fastest'], a: 0, w: 'The player who casts a spell receives priority afterward (rule 117.3c). You can respond to your own spell before anyone else.'},
+  {l: 1, q: 'Your commander has dealt an opponent 21 combat damage over the game, but they gained lots of life and are at 30. What happens?', o: ['Nothing, they still have life left', 'They lose the game'], a: 1, w: 'A player dealt 21 or more combat damage by the same commander loses the game, no matter their life total (rule 903.10a).'},
+  {l: 1, q: 'You control two copies of the same legendary creature. What happens?', o: ['You choose one; the other goes to the graveyard', 'Both are exiled', 'Nothing, the legend rule is only for planeswalkers'], a: 0, w: 'The legend rule is a state-based action: you choose one and the rest go to their owners\' graveyards (rule 704.5j). They die, so "dies" triggers work.'},
+  {l: 2, q: 'Two of your "at the beginning of your upkeep" abilities trigger. Who decides their order?', o: ['You do', 'The opponent to your left', 'They go in the order the cards were played'], a: 0, w: 'Each player puts their own triggers on the stack in any order they choose (rule 603.3b).'},
+  {l: 2, q: 'A creature with "When this creature dies, draw a card" is destroyed while a spell is resolving. When does the trigger go on the stack?', o: ['Right away, in the middle of the spell', 'After the spell finishes and state-based actions are checked, before anyone gets priority', 'At the end of the turn'], a: 1, w: 'A trigger waits until the next time a player would receive priority. First state-based actions are checked, then triggers are put on the stack (rules 117.5 and 603.3).'},
+  {l: 2, q: 'A split second spell is on the stack. Can you tap a land for mana?', o: ['Yes. Mana abilities and special actions are still allowed', 'No. Nothing can be done until it resolves'], a: 0, w: 'Split second stops spells and non-mana activated abilities, but players may still activate mana abilities and take special actions (rule 702.61b).'},
+  {l: 2, q: 'Your commander is destroyed and goes to your graveyard. When can you move it to the command zone?', o: ['Only right as it would die, or never', 'The next time state-based actions are checked', 'At the end of the turn'], a: 1, w: 'If your commander was put into a graveyard or exile since state-based actions were last checked, you may put it into the command zone as a state-based action (rule 903.9a). It did die first, so "dies" triggers still happen.'},
+  {l: 2, q: 'A creature with annihilator 2 attacks you. When do you sacrifice?', o: ['When it\'s declared as an attacker, as a trigger that uses the stack', 'Only if it deals combat damage', 'Before attackers are declared'], a: 0, w: 'Annihilator is a triggered ability: "Whenever this creature attacks, defending player sacrifices N permanents" (rule 702.86a). It uses the stack, so it can be responded to.'},
+  {l: 3, q: 'A 2/2 creature has one +1/+1 counter and one -1/-1 counter. What happens to them?', o: ['Both stay; it\'s a 2/2', 'Both are removed as a state-based action; it\'s a 2/2 with no counters', 'They can\'t both be on one creature'], a: 1, w: 'If a permanent has both, pairs of +1/+1 and -1/-1 counters are removed as a state-based action (rule 704.5q).'},
+  {l: 3, q: 'Your 3/3 has 2 damage marked on it. An opponent gives it -1/-1 until end of turn. What happens?', o: ['It survives as a 2/2 with 2 damage', 'It\'s destroyed: 2 damage is lethal for a 2/2', 'The damage is removed'], a: 1, w: 'Damage stays marked until cleanup. With toughness 2 and 2 damage marked, it has lethal damage and is destroyed (rule 704.5g).'},
+  {l: 3, q: 'Your indestructible creature gets -3/-3 and becomes a 0/0. What happens?', o: ['Indestructible keeps it alive', 'It\'s put into the graveyard'], a: 1, w: 'A creature with toughness 0 or less is put into its owner\'s graveyard. That isn\'t destruction, so indestructible doesn\'t help (rules 704.5f and 702.12b).'},
+  {l: 3, q: 'Your 1/1 gets +3/+3 from Giant Growth. Then an opponent\'s effect says "it has base power and toughness 0/1". What is it now?', o: ['0/1, the newest effect wins', '3/4', '4/4'], a: 1, w: 'Effects that set power and toughness apply in layer 7b, before +N/+N effects in layer 7c, whatever their timestamps (rules 613.4b and 613.4c). So 0/1, then +3/+3 = 3/4.'},
+  {l: 3, q: 'Rest in Peace is out ("If a card would be put into a graveyard from anywhere, exile it instead"). Your creature with "When this creature dies" is destroyed. Does it trigger?', o: ['Yes, it was destroyed', 'No. It\'s exiled instead, so it never dies'], a: 1, w: 'A replaced event never happens (rule 614.6). "Dies" means put into a graveyard from the battlefield (rule 700.4), and it went to exile instead.'},
+  {l: 3, q: 'Two replacement effects would change how damage is dealt to you. Who chooses which applies first?', o: ['The player whose effect came first', 'You, the affected player', 'The active player'], a: 1, w: 'The affected player (or the affected object\'s controller) chooses which replacement or prevention effect to apply first (rule 616.1).'},
+  {l: 3, q: 'A 5/5 with deathtouch and trample is blocked by a 4/4. What\'s the most damage that can trample over to you?', o: ['1', '4', '5'], a: 1, w: 'With deathtouch, 1 damage counts as lethal when assigning trample damage (rules 702.2c and 702.19b). Assign 1 to the 4/4 and 4 to you.'},
+  {l: 3, q: 'An opponent targets your creature that has ward {2} with a spell that "can\'t be countered". They don\'t pay. What happens?', o: ['The spell is countered anyway', 'The spell still resolves'], a: 1, w: 'Ward tries to counter the spell, but "can\'t" beats "can" (rule 101.2), so the spell isn\'t countered and resolves.'}
 ];
+// A fresh set of six each time, from the chosen level, with the answers in a new order.
+let qzLevel = +(store.get('phy.qzlevel') || 0), qzScore = [0, 0];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function renderQuiz(){
-  $('#quiz').innerHTML = QZ.map((x, i) => `<div class="qz" id="qz${i}"><p><b>${i + 1}.</b> ${mana(esc(x.q))}</p><div class="opts">${x.o.map((o, j) => `<button data-qz="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><p class="why">${R ? linkRules(esc(x.w)) : esc(x.w)}</p></div>`).join('');
+  document.querySelectorAll('#qzlv button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === qzLevel));
+  const pool = QZ.map((x, i) => i).filter(i => !qzLevel || QZ[i].l === qzLevel), pick = shuffle(pool).slice(0, 6);
+  qzScore = [0, pick.length]; $('#qzscore').textContent = '';
+  $('#quiz').innerHTML = pick.map((i, k) => { const x = QZ[i]; return `<div class="qz" id="qz${i}"><p><b>${k + 1}.</b> ${mana(esc(x.q))}</p><div class="opts">${shuffle(x.o.map((o, j) => j)).map(j => `<button data-qz="${i}" data-o="${j}">${esc(x.o[j])}</button>`).join('')}</div><p class="why">${R ? linkRules(esc(x.w)) : esc(x.w)}</p></div>`; }).join('');
 }
 const tk = [];
 function renderTk(note){
@@ -1414,6 +1523,8 @@ async function askGo(){
   box.querySelector('.q').textContent = q;
   $('#askout').prepend(box); box.scrollIntoView({block: 'start'});
   const st = box.querySelector('.st'), body = box.querySelector('.body');
+  const rel = relatedRules(q);
+  if (rel.length) box.querySelector('.src').innerHTML = `While you wait, related rules:<div class="gcards" style="margin-top:6px">${rel.map(id => `<button data-rule="${id}">${id} ${esc((RI.get(id) || CH.get(id) || [, ''])[1].slice(0, 38))}…</button>`).join('')}</div>`;
   let text = '', src = {cards: [], rules: []};
   // Give up after 20 s without any word from the PC (it may be off or asleep), instead of waiting forever.
   const ac = new AbortController(); let heard = false;
@@ -1434,6 +1545,7 @@ async function askGo(){
         let ev; try { ev = JSON.parse(line.slice(6)); } catch (e) { continue; }
         if (ev.t === 'status') st.textContent = ev.text;
         else if (ev.t === 'sources') { askSources(box, ev); src = ev; }
+        else if (ev.t === 'replace') { text = ''; body.innerHTML = ''; }
         else if (ev.t === 'text') { st.textContent = ''; text += ev.text; body.innerHTML = askFormat(text); }
         else if (ev.t === 'error') throw new Error(ev.text);
       }
@@ -1457,6 +1569,17 @@ async function askGo(){
   }
   clearTimeout(quiet);
   ASK.busy = false; $('#askgo').disabled = false;
+}
+// Rules that share the most words with the question, found on the phone at once while the PC works on the answer.
+const STOP = new Set('that this with from what when they them their have does will would could your into than then there which while about after before just also only does doing each other being been over under some more most such very much like make made because still even here were where whom whose why how can cant dont doesnt isnt the and for are but not you all any its it’s his her has had was who get got one two three four five six'.split(' '));
+function relatedRules(q){
+  if (!R) return [];
+  const terms = [...new Set(norm(q).replace(/[^a-z0-9' ]/g, ' ').split(' ').filter(w => w.length > 3 && !STOP.has(w)).map(w => w.replace(/(ing|ed|es|s)$/, '')))].slice(0, 12);
+  if (terms.length < 2) return [];
+  const scored = [];
+  ruleText.forEach((t, i) => { let n = 0; for (const w of terms) if (t.includes(w)) n++; if (n >= 2) scored.push([n, -t.length, R.rules[i][0]]); });
+  scored.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  return scored.filter(x => /\d\.\d/.test(x[2])).slice(0, 4).map(x => x[2]);
 }
 function askHist(){ try { return JSON.parse(store.get('phy.asks') || '[]'); } catch (e) { return []; } }
 function renderAskHist(){
@@ -1664,7 +1787,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.10.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.11.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
@@ -1699,9 +1822,15 @@ document.addEventListener('click', e => {
   const x = e.target.closest('[data-ex],[data-qz]'); if (!x) return;
   if (x.dataset.ex) { exI = +x.dataset.ex; stI = 0; renderEx(); return; }
   const q = QZ[+x.dataset.qz], box = $('#qz' + x.dataset.qz);
+  if (box.classList.contains('done')) return;
   box.classList.add('done');
-  box.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('right', j === q.a); b.classList.toggle('wrong', b === x && j !== q.a); });
+  box.querySelectorAll('button').forEach(b => { const j = +b.dataset.o; b.classList.toggle('right', j === q.a); b.classList.toggle('wrong', b === x && j !== q.a); });
+  if (+x.dataset.o === q.a) qzScore[0]++;
+  const done = $('#quiz').querySelectorAll('.qz.done').length;
+  $('#qzscore').textContent = `${qzScore[0]} of ${done} right` + (done === qzScore[1] ? (qzScore[0] === done ? ' · perfect!' : ' · tap New questions for another set') : '');
 });
+$('#qzlv').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; qzLevel = +b.dataset.lv; store.set('phy.qzlevel', qzLevel); renderQuiz(); });
+$('#qznew').addEventListener('click', renderQuiz);
 $('#exprev').addEventListener('click', () => { if (stI) { stI--; renderEx(); } });
 $('#exnext').addEventListener('click', () => { const e = EX[exI]; if (stI < e.steps.length - 1) stI++; else { exI = (exI + 1) % EX.length; stI = 0; } renderEx(); });
 $('#tkadd').addEventListener('click', () => { const v = $('#tki').value.trim(); if (!v) { $('#tki').focus(); return; } tk.push([$('#tkw').value, v]); $('#tki').value = ''; renderTk('Added on top. Everyone gets a chance to respond before it resolves.'); });
@@ -1810,6 +1939,8 @@ $('#aboutlink').addEventListener('click', () => openItem({k: 'about'}));
 $('#kwshuf').addEventListener('click', renderPopular);
 $('#dgo').addEventListener('click', checkDeck);
 $('#dsave').addEventListener('click', saveDeck);
+$('#dimp').addEventListener('click', importDeck);
+$('#durl').addEventListener('keydown', e => { if (e.key === 'Enter') importDeck(); });
 renderDecks();
 $('#dclr').addEventListener('click', () => { $('#dl').value = ''; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; });
 window.addEventListener('hashchange', route);
