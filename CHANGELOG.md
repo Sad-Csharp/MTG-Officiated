@@ -2,6 +2,11 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.12.0 · 2026-12-14
+### Changed
+- The Judge redesigned as one composer: question box that grows as you type, card chips, Card / Stack / Think pill buttons and a round Ask button; the card picker opens on demand; past questions fold into a collapsible list; New topic sits on the conversation header.
+- The status card shows the speed boost state (downloading, ready, on, or off and why) and the last answer's speed.
+
 ## v0.11.0 · 2026-12-14
 ### Added
 - Deck import from an Archidekt link, through the helper's new `/api/deck` (Archidekt doesn't allow browsers on other sites to read decks). Moxfield links explain how to export and paste instead, since Moxfield doesn't allow other apps to read decks.

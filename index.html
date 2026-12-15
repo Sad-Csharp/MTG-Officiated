@@ -164,13 +164,16 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.11.0 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.12.0 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.12.0</b> · Dec 14, 2026</p>
+        <p><b>Changed</b>: The Judge has a cleaner layout: one compact box with the question, your cards, and Card, Stack and Think buttons beside a round Ask button; the question box grows as you type; past questions fold away; New topic sits by the conversation · the status line shows the speed boost and how fast the last answer came.</p>
+        <p><b>Added</b>: with helper v0.4.0, a speed boost for the Judge: a small AI drafts ahead and the main AI checks its words in one go, which speeds up answers without changing them.</p>
         <p><b>v0.11.0</b> · Dec 14, 2026</p>
         <p><b>Added</b>: Deck import from an Archidekt link (through the helper on your PC) · deck stats after a check: mana curve with the average, color balance, card type counts, and every card's picture · Stack quiz: 26 questions in three levels (Basics, Triggers &amp; timing, Advanced), six new ones each time with the answers shuffled, and your score · The Judge shows related rules right away while your PC works on the answer.</p>
         <p><b>Changed</b>: with helper v0.3.0, the Judge answers more steadily (lower randomness) and checks its own rule numbers: if it cites a rule that doesn't exist, it rewrites the answer before you see the final version.</p>
@@ -539,7 +542,23 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
 
 <style>
 .conn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.jstat{display:flex;align-items:center;gap:10px;margin:0 4px 10px;font-size:14px;color:var(--mute)}.jstat .t{flex:1}
+.jstat{display:flex;align-items:center;gap:10px;margin:0 2px 12px;padding:10px 14px;background:var(--card);border-radius:14px;font-size:14px;color:var(--ink)}.jstat .t{flex:1;min-width:0}
+.jstat small{display:block;color:var(--mute);font-size:12px;margin-top:1px}.jstat small:empty{display:none}
+.composer{background:var(--card);border-radius:18px;padding:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.composer #askq{border:0;background:transparent;padding:4px 4px 8px;min-height:84px;font-size:16px;resize:none}
+.composer #askq:focus{outline:none}
+.composer .cchips{margin:0 0 6px}.composer .cchips:empty{display:none}
+.addcard{margin:0 0 8px}.addcard .field{height:42px}
+.ctools{display:flex;align-items:center;gap:6px;border-top:1px solid rgba(255,255,255,.06);padding-top:10px}
+.cpill{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--card2);color:var(--mute);font:600 13px Inter,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cpill svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cpill input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+.cpill:has(input:checked),.cpill[aria-expanded=true]{background:color-mix(in srgb,var(--vc) 26%,var(--card2));color:var(--ink)}
+.askgo{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:var(--vc);color:var(--vci);display:grid;place-items:center;box-shadow:0 4px 14px color-mix(in srgb,var(--vc) 35%,transparent)}
+.askgo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.askgo:disabled{opacity:.5}
+.chint{font-size:12px;color:var(--mute);margin:8px 6px 0}
+.convhead{display:flex;align-items:center;justify-content:space-between;margin:20px 4px 6px;font:600 13px Inter,sans-serif;color:var(--mute)}
 #askq{margin-bottom:6px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--mute);flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.bad{background:var(--bad)}
@@ -572,26 +591,31 @@ nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:c
 </style>
 <section class="view" id="v-ask">
   <h1 class="ttl">The Judge</h1>
-  <div class="jstat"><span class="dot" id="askdot"></span><span class="t" id="askstate">Connecting to your PC…</span><button class="link" id="askretry" hidden>Retry</button></div>
+  <div class="jstat"><span class="dot" id="askdot"></span><span class="t"><span id="askstate">Connecting to your PC…</span><small id="askmeta"></small></span><button class="link" id="askretry" hidden>Retry</button></div>
   <div class="box" id="askdl" hidden>
     <p class="small" id="askdltext"></p>
     <div class="bar" id="askbar" hidden><i></i></div>
     <div class="btns"><button class="btn pri" id="askdlgo">Download the AI to my PC</button></div>
   </div>
-  <div class="box">
-    <textarea id="askq" placeholder="I attack with a 5/5 trample. They block with a 2/2 deathtouch. How much damage goes through?" aria-label="Question"></textarea>
-    <p class="small mute" style="margin:6px 2px 4px">Cards on the table <span class="mute">· tap a tag to set who controls it</span></p>
+  <div class="composer">
+    <textarea id="askq" rows="3" placeholder="Describe what's happening, like: I attack with a 5/5 trample, they block with a 2/2 deathtouch. How much gets through?" aria-label="Question"></textarea>
     <div class="cchips" id="askcards"></div>
-    <input class="field" id="askcard" type="text" enterkeyhint="done" autocomplete="off" placeholder="＋ Add a card (optional)" aria-label="Add a card">
-    <ul class="sugg" id="asksugg"></ul>
-    <label class="tgl"><input type="checkbox" id="askthink"><span>Think it through<small>Slower. For tricky stacks and layers.</small></span></label>
-    <div class="btns"><button class="btn pri" id="askgo">Ask the Judge</button><button class="btn" id="askstack">Use my stack</button><button class="btn" id="asknew">New topic</button></div>
-    <p class="small mute" id="askthread" hidden>Follow-up mode: the Judge remembers this conversation.</p>
+    <div class="addcard" id="addcard" hidden>
+      <input class="field" id="askcard" type="text" enterkeyhint="done" autocomplete="off" placeholder="Card name" aria-label="Add a card">
+      <ul class="sugg" id="asksugg"></ul>
+    </div>
+    <div class="ctools">
+      <button class="cpill" id="askaddbtn" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Card</button>
+      <button class="cpill" id="askstack" title="Put the stack tracker's items in the question"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Stack</button>
+      <label class="cpill" title="Slower; for tricky stacks and layers"><input type="checkbox" id="askthink"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Think</label>
+      <button class="askgo" id="askgo" aria-label="Ask the Judge"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+    </div>
   </div>
+  <p class="chint">Tap a card's tag to say who controls it. <b>Think</b> is slower but better for tricky stacks.</p>
+  <div class="convhead" id="convhead" hidden><span>This conversation</span><button class="link" id="asknew">New topic</button></div>
   <div id="askout"></div>
-  <p class="sec">Recent questions</p>
-  <ul class="list" id="askhist"></ul>
-  <p class="note">Answered by the AI on your PC from the official rules and rulings. It can make mistakes, so tap rule numbers to check.</p>
+  <details class="acc" id="askhistbox" style="margin-top:18px"><summary><i>⟲</i><span>Past questions<small id="askhistn">Saved on this phone</small></span></summary><ul class="list" id="askhist"></ul></details>
+  <p class="note">The AI on your PC answers from the official rules and rulings. Tap a rule number to check it.</p>
 </section>
 
 </main>
@@ -1443,9 +1467,14 @@ async function askCheck(){
     if (st.app !== 'phylactory-helper') throw new Error('that address is not a Phylactory Helper');
     const ai = st.ai || {};
     const where = ai.gpu ? 'graphics card' : 'processor (no NVIDIA card found, so answers are slow)';
-    const line = {ready: `${ai.model} is ready on your ${where}`, running: `${ai.model} is loaded and ready`, loading: `${ai.model} is loading…`,
+    const line = {ready: `${ai.model} is ready on your ${where}`, running: `${ai.model} is awake and ready`, loading: `${ai.model} is loading…`,
       downloading: 'Downloading the AI…', missing: 'The AI is not downloaded yet', error: 'The AI download stopped'}[ai.state] || '';
     askConn(ai.state === 'ready' || ai.state === 'running' ? 'on' : '', line);
+    const bo = st.boost || {}, sp = st.speed, meta = [];
+    if (bo.on) meta.push('Speed boost on'); else if (bo.downloading) { const d = bo.downloading; meta.push(`Getting the speed boost: ${d.total ? Math.floor(d.done * 100 / d.total) : 0}%`); } else if (bo.ready && bo.off) meta.push('Speed boost off: ' + bo.off); else if (bo.ready) meta.push('Speed boost ready');
+    if (sp && sp.tokensPerSec) meta.push(`last answer ${sp.tokensPerSec} words/s`);
+    $('#askmeta').textContent = meta.join(' · ');
+    if (bo.downloading && location.hash === '#ask') ASK.poll = setTimeout(askCheck, 4000);
     const dl = $('#askdl'), bar = $('#askbar');
     if (ai.state === 'missing' || ai.state === 'error') {
       dl.hidden = false; bar.hidden = true; $('#askdlgo').hidden = false;
@@ -1488,7 +1517,7 @@ function askSuggest(){
   for (const c of C) { if (c[3].startsWith(v)) starts.push(c); else if (has.length < 6 && c[3].includes(v)) has.push(c); if (starts.length >= 6) break; }
   out.innerHTML = starts.concat(has).slice(0, 6).map(c => `<li><button data-askadd="${esc(c[0])}">${esc(c[0])}</button></li>`).join('');
 }
-function askAddCard(n){ if (!ASK.cards.includes(n)) ASK.cards.push(n); renderAskCards(); $('#askcard').value = ''; $('#asksugg').innerHTML = ''; }
+function askAddCard(n){ if (!ASK.cards.includes(n)) ASK.cards.push(n); renderAskCards(); $('#askcard').value = ''; $('#asksugg').innerHTML = ''; $('#addcard').hidden = true; $('#askaddbtn').setAttribute('aria-expanded', false); }
 function askFormat(md){
   const inline = t => {
     let h = esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
@@ -1512,7 +1541,7 @@ function askFormat(md){
 function askSources(box, ev){
   ev.cards = ev.cards || []; ev.rules = ev.rules || []; // older helpers send null for an empty list
   const cards = ev.cards.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('');
-  box.querySelector('.src').innerHTML = `Looked up ${ev.rules.length} rules${ev.cards.length ? ' and these cards:' : '.'}${cards ? `<div class="gcards" style="margin-top:6px">${cards}</div>` : ''}`;
+  box.querySelector('.src').innerHTML = `Looked up ${ev.rules.length} rule${ev.rules.length === 1 ? '' : 's'}${ev.cards.length ? ' and these cards:' : '.'}${cards ? `<div class="gcards" style="margin-top:6px">${cards}</div>` : ''}`;
 }
 async function askGo(){
   const q = $('#askq').value.trim();
@@ -1557,10 +1586,10 @@ async function askGo(){
     else { const cited = new Set(text.match(/\b\d{3}\.\d+[a-z]?\b/g) || []), rul = (text.match(/\[ruling: [^\]]+\]/gi) || []).length;
       if (cited.size || rul) box.insertAdjacentHTML('beforeend', `<p class="okc">✓ Checked: ${cited.size ? (cited.size > 1 ? `all ${cited.size} cited rules are real` : 'the cited rule is real') : ''}${cited.size && rul ? ' and ' : ''}${rul ? `${rul} card ruling${rul > 1 ? 's' : ''} cited` : ''}.</p>`);
       else box.insertAdjacentHTML('beforeend', `<p class="warn">No rule numbers cited, so check this one yourself.</p>`); }
-    ASK.thread.push({q, a: text}); $('#askthread').hidden = false;
+    ASK.thread.push({q, a: text}); $('#convhead').hidden = false;
     const hist = askHist(); hist.unshift({q, a: text, cards: src.cards, t: Date.now()});
     try { store.set('phy.asks', JSON.stringify(hist.slice(0, 20))); } catch (e) {}
-    renderAskHist(); $('#askq').value = '';
+    renderAskHist(); $('#askq').value = ''; $('#askq').style.height = '';
   } catch (e) {
     st.textContent = '';
     const offline = e.name === 'AbortError' || e.message === 'Failed to fetch' || e.message === 'Load failed';
@@ -1584,6 +1613,7 @@ function relatedRules(q){
 function askHist(){ try { return JSON.parse(store.get('phy.asks') || '[]'); } catch (e) { return []; } }
 function renderAskHist(){
   const h = askHist();
+  $('#askhistn').textContent = h.length ? `${h.length} saved on this phone` : 'None yet';
   $('#askhist').innerHTML = h.length ? h.map((x, i) => row(`data-askhist="${i}"`, '', esc(x.q.slice(0, 90)), new Date(x.t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}))).join('') : '<li class="empty">Nothing asked yet.</li>';
 }
 function askShowHist(i){
@@ -1787,7 +1817,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.11.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.12.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
@@ -1853,12 +1883,16 @@ $('#askdlgo').addEventListener('click', async () => {
   setTimeout(askCheck, 800);
 });
 $('#askcard').addEventListener('input', askSuggest);
+$('#askaddbtn').addEventListener('click', () => { const box = $('#addcard'), open = box.hidden; box.hidden = !open; $('#askaddbtn').setAttribute('aria-expanded', open); if (open) $('#askcard').focus(); });
+// The question box grows with what you type.
+$('#askq').addEventListener('input', e => { const t = e.target; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 320) + 'px'; });
+$('#askq').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) askGo(); });
 $('#askthink').checked = store.get('phy.think') === '1';
 $('#askthink').addEventListener('change', e => store.set('phy.think', e.target.checked ? '1' : ''));
 askWarm();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') askWarm(); });
 $('#askgo').addEventListener('click', askGo);
-$('#asknew').addEventListener('click', () => { ASK.thread = []; ASK.cards = []; ASK.who = {}; renderAskCards(); $('#askout').innerHTML = ''; $('#askthread').hidden = true; $('#askq').value = ''; $('#askq').focus(); });
+$('#asknew').addEventListener('click', () => { ASK.thread = []; ASK.cards = []; ASK.who = {}; renderAskCards(); $('#askout').innerHTML = ''; $('#convhead').hidden = true; $('#askq').value = ''; $('#askq').focus(); });
 $('#askstack').addEventListener('click', () => {
   if (!tk.length) { $('#askq').value = 'Stack (bottom to top):\n1. \n2. \nWhat happens as it resolves?'; $('#askq').focus(); return; }
   $('#askq').value = 'Stack (bottom to top):\n' + tk.map((x, i) => `${i + 1}. ${x[0]}: ${x[1]}`).join('\n') + '\nWalk me through how this resolves.';

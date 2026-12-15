@@ -2,6 +2,12 @@
 
 The helper is the local AI for MTG Officiated's Ask tab (the app was called The Phylactory). It runs on your Windows PC and is versioned on its own.
 
+## v0.4.0 · 2026-12-14
+### Added
+- Speed boost (speculative decoding): Gemma 4 E2B (3.3 GB, same family and tokenizer) drafts up to 8 words ahead and Gemma 4 12B checks them in one pass, so answers come faster and are unchanged. It downloads by itself in the background once the main AI is installed (checksum-pinned, resumable, 8 connections).
+- If the AI can't load with the speed boost (for example, not enough graphics memory while another program uses the card), it loads without it for the rest of the session.
+- `/api/status` reports the speed boost and the last answer's words per second.
+
 ## v0.3.0 · 2026-12-14
 ### Added
 - Deck import: `GET /api/deck?url=<Archidekt link>` returns the deck's name and main-deck cards (commanders marked), leaving out Maybeboard, Sideboard and other categories that aren't in the deck.

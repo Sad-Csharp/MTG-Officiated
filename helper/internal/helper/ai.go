@@ -41,6 +41,10 @@ var (
 	}
 	modelFile = download{"https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf",
 		"93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b", "gemma-4-12b-it-qat-q4_0.gguf", 6975879296}
+	// The speed boost: Gemma 4 E2B drafts a few words ahead and the 12B model checks them all in one pass
+	// (speculative decoding). Same family and tokenizer, so most drafted words are kept; answers are unchanged.
+	draftFile = download{"https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/main/gemma-4-E2B_q4_0-it.gguf",
+		"fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634", "gemma-4-E2B_q4_0-it.gguf", 3349516256}
 )
 
 const (
@@ -72,6 +76,52 @@ type AI struct {
 	last       time.Time
 	gpu        bool
 	ask        sync.Mutex // one question at a time
+
+	DraftPath string  // override for testing
+	boostDl   bool    // the speed boost is downloading
+	boostErr  string  // why the speed boost download failed
+	noDraft   bool    // loading with the speed boost failed this session (e.g. not enough graphics memory)
+	draftOn   bool    // the running AI uses the speed boost
+	tokPerSec float64 // speed of the last answer
+	accept    float64 // share of drafted words kept in the last answer
+}
+
+func (a *AI) draftPath() string {
+	if a.DraftPath != "" {
+		return a.DraftPath
+	}
+	return filepath.Join(a.Dir, draftFile.Name)
+}
+
+func (a *AI) draftReady() bool {
+	st, err := os.Stat(a.draftPath())
+	return err == nil && (a.DraftPath != "" || st.Size() == draftFile.Size)
+}
+
+// GetBoost downloads the speed boost model (3.3 GB) in the background, once the main AI is in place.
+func (a *AI) GetBoost() {
+	a.mu.Lock()
+	if a.boostDl || a.state == "downloading" || !a.Installed() || a.draftReady() {
+		a.mu.Unlock()
+		return
+	}
+	a.boostDl, a.boostErr = true, ""
+	a.progDone, a.progAll, a.speed, a.speedAt, a.speedBytes = 0, 0, 0, time.Now(), 0
+	a.mu.Unlock()
+	go func() {
+		err := a.get(draftFile, a.draftPath(), "the speed boost (Gemma 4 E2B)")
+		a.mu.Lock()
+		a.boostDl = false
+		if err != nil {
+			a.boostErr = err.Error()
+		}
+		a.mu.Unlock()
+		if err != nil {
+			a.logf("Speed boost download failed: %v", err)
+			return
+		}
+		a.logf("Speed boost downloaded; it's used the next time the AI loads")
+	}()
 }
 
 func (a *AI) logf(f string, v ...any) {
@@ -130,6 +180,20 @@ func (a *AI) Status() map[string]any {
 		}
 	}
 	out := map[string]any{"state": st, "model": ModelLabel, "gpu": hasNvidia(), "downloadGB": 7.7}
+	boost := map[string]any{"ready": a.draftReady(), "on": a.proc != nil && a.draftOn}
+	if a.boostDl {
+		boost["downloading"] = map[string]any{"done": a.progDone, "total": a.progAll, "speed": int64(a.speed)}
+	}
+	if a.boostErr != "" {
+		boost["error"] = a.boostErr
+	}
+	if a.noDraft {
+		boost["off"] = "not enough graphics memory"
+	}
+	out["boost"] = boost
+	if a.tokPerSec > 0 {
+		out["speed"] = map[string]any{"tokensPerSec": int(a.tokPerSec + 0.5), "accepted": int(a.accept*100 + 0.5)}
+	}
 	if a.errMsg != "" {
 		out["error"] = a.errMsg
 	}
@@ -162,6 +226,7 @@ func (a *AI) Install() {
 		}
 		a.logf("The AI (%s) is downloaded and ready", ModelLabel)
 		a.set("ready", "")
+		a.GetBoost()
 	}()
 }
 
@@ -562,8 +627,16 @@ func (a *AI) ensure() (int, error) {
 	// Full graphics card first; if that fails (another program, such as WorkMation's reader, may hold the memory),
 	// part of the model goes to the graphics card and the rest runs on the processor.
 	var lastErr error
+	if a.draftReady() && !a.noDraft && hasNvidia() {
+		port, err := a.start(exe, "99", true)
+		if err == nil {
+			return port, nil
+		}
+		a.noDraft = true // most likely not enough graphics memory with something else running; plain load from here on
+		a.logf("Loading the AI with the speed boost failed (%v); loading it without", err)
+	}
 	for _, layers := range []string{"99", "24", "0"} {
-		port, err := a.start(exe, layers)
+		port, err := a.start(exe, layers, false)
 		if err == nil {
 			return port, nil
 		}
@@ -573,7 +646,7 @@ func (a *AI) ensure() (int, error) {
 	return 0, lastErr
 }
 
-func (a *AI) start(exe, layers string) (int, error) {
+func (a *AI) start(exe, layers string, draft bool) (int, error) {
 	t0 := time.Now()
 	a.set("loading", "")
 	defer func() {
@@ -589,8 +662,12 @@ func (a *AI) start(exe, layers string) (int, error) {
 	}
 	port := l.Addr().(*net.TCPAddr).Port
 	l.Close()
-	c := exec.Command(exe, "-m", a.modelPath(), "-ngl", layers, "-c", strconv.Itoa(ctxSize), "-np", "1", "--jinja",
-		"--host", "127.0.0.1", "--port", strconv.Itoa(port))
+	args := []string{"-m", a.modelPath(), "-ngl", layers, "-c", strconv.Itoa(ctxSize), "-np", "1", "--jinja",
+		"--host", "127.0.0.1", "--port", strconv.Itoa(port)}
+	if draft {
+		args = append(args, "-md", a.draftPath(), "-ngld", "99", "--spec-draft-n-max", "8")
+	}
+	c := exec.Command(exe, args...)
 	c.Dir = filepath.Dir(exe)
 	hideCmd(c)
 	os.MkdirAll(a.Dir, 0o755)
@@ -636,16 +713,23 @@ func (a *AI) start(exe, layers string) (int, error) {
 		time.Sleep(500 * time.Millisecond)
 	}
 	a.mu.Lock()
-	a.proc, a.port, a.last, a.gpu = c, port, time.Now(), layers != "0"
+	a.proc, a.port, a.last, a.gpu, a.draftOn = c, port, time.Now(), layers != "0", draft
 	a.mu.Unlock()
-	a.logf("AI loaded in %.1f s (%s graphics card layers)", time.Since(t0).Seconds(), layers)
+	boost := ""
+	if draft {
+		boost = ", speed boost on"
+	}
+	a.logf("AI loaded in %.1f s (%s graphics card layers%s)", time.Since(t0).Seconds(), layers, boost)
 	return port, nil
 }
 
 // Watch closes the AI after aiIdle without a question, freeing the graphics card.
 func (a *AI) Watch() {
-	for {
+	for i := 0; ; i++ {
 		time.Sleep(time.Minute)
+		if i == 1 || i%60 == 0 { // two minutes after start, then hourly (retries a failed download)
+			a.GetBoost()
+		}
 		a.mu.Lock()
 		if a.proc != nil && time.Since(a.last) > aiIdle {
 			a.proc.Process.Kill()
@@ -704,6 +788,11 @@ func (a *AI) Chat(msgs []chatMsg, maxTokens int, think bool, onThinking func(), 
 			break
 		}
 		var ev struct {
+			Timings *struct {
+				PerSec   float64 `json:"predicted_per_second"`
+				Draft    int     `json:"draft_n"`
+				Accepted int     `json:"draft_n_accepted"`
+			} `json:"timings"`
 			Choices []struct {
 				Delta struct {
 					Content   string `json:"content"`
@@ -711,7 +800,18 @@ func (a *AI) Chat(msgs []chatMsg, maxTokens int, think bool, onThinking func(), 
 				} `json:"delta"`
 			} `json:"choices"`
 		}
-		if json.Unmarshal([]byte(data), &ev) != nil || len(ev.Choices) == 0 {
+		if json.Unmarshal([]byte(data), &ev) != nil {
+			continue
+		}
+		if t := ev.Timings; t != nil && t.PerSec > 0 {
+			a.mu.Lock()
+			a.tokPerSec, a.accept = t.PerSec, 0
+			if t.Draft > 0 {
+				a.accept = float64(t.Accepted) / float64(t.Draft)
+			}
+			a.mu.Unlock()
+		}
+		if len(ev.Choices) == 0 {
 			continue
 		}
 		d := ev.Choices[0].Delta
