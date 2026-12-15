@@ -1,6 +1,6 @@
 // The Phylactory service worker: offline app shell, cached card data and card images.
 // Bump VERSION with every release; old caches are deleted on activate so nothing is left behind.
-const VERSION = 'v0.8.1';
+const VERSION = 'v0.8.2';
 const SHELL = `phylactory-shell-${VERSION}`;
 const DATA = 'phylactory-data';
 const ART = 'phylactory-art';

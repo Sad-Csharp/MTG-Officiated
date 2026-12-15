@@ -2,6 +2,10 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.8.2 · 2026-12-14
+### Changed
+- A soft shine sweeps across the chosen tab in the tab bar: right after you pick it, then every few seconds.
+
 ## v0.8.1 · 2026-12-14
 ### Changed
 - The Ask tab is now The Judge, with a gavel icon (links to #ask still work).
