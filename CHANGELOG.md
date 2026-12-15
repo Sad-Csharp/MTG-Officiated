@@ -2,6 +2,13 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v0.10.0 · 2026-12-14
+### Added
+- The Judge reads the board: each card chip has a tag (In play? / You / Opponent); tagged cards are written out as the battlefield ahead of the question.
+- Answer check: a ✓ line when every cited rule number exists (and how many card rulings were cited); a warning when an answer cites no rules.
+- Saved decks in Deck check (stored on the phone), with alerts: after the weekly data update, a saved deck whose cards became banned, gained or lost Game Changer status, or changed bracket gets a note on Brackets and a gold dot on its tab.
+- Card filters on Search: colors (has / exactly / fits commander identity), type, mana value, keyword and Commander-legal, searched live on Scryfall with card pictures and Show more.
+
 ## v0.9.7 · 2026-12-14
 ### Fixed
 - The title looked blurry: removed its soft glow layer so the letters are sharp, with stronger shimmer colors instead.

@@ -63,6 +63,18 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .qa i{width:1px;height:20px;background:var(--line)}
 #status{display:block;font-size:13px;color:var(--mute);margin:8px 2px 0}#status:empty{display:none}
 .sbox{position:relative;margin:2px 0 6px}
+.fbar{display:flex;align-items:center;gap:8px;margin:0 2px 4px}
+.fchip{min-height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--mute);font:600 13px Inter,sans-serif}
+.fchip[aria-expanded=true],.fchip.on{background:color-mix(in srgb,var(--vc) 22%,var(--card));color:var(--ink)}
+.fsum{font-size:13px;color:var(--mute);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:8px;margin:8px 0}
+.flab{font-size:13px;color:var(--mute)}
+.fopts{display:flex;flex-wrap:wrap;gap:6px}
+.fopts button{min-width:38px;height:36px;padding:0 10px;border-radius:999px;border:0;background:var(--card2);color:var(--mute);font:600 13px Inter,sans-serif}
+.fopts button[aria-pressed=true]{background:color-mix(in srgb,var(--vc) 35%,var(--card2));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 60%,transparent)}
+.fopts .fc{width:38px;padding:0;font-weight:800}.fopts .fc.W{color:#f8f3d8}.fopts .fc.U{color:#8ec5f2}.fopts .fc.B{color:#c9b4d4}.fopts .fc.R{color:#f29a86}.fopts .fc.G{color:#8fd6a3}
+.fopts .fc[aria-pressed=true].W{background:#f1e8c8;color:#2a2215}.fopts .fc[aria-pressed=true].U{background:var(--U);color:#fff}.fopts .fc[aria-pressed=true].B{background:#4a3d52;color:#fff}.fopts .fc[aria-pressed=true].R{background:var(--R);color:#fff}.fopts .fc[aria-pressed=true].G{background:var(--G);color:#fff}.fopts .fc[aria-pressed=true].C{background:#bdb3a8;color:#2a2215}
+.fpanel select.field,.fpanel input.field{height:40px}
 .sbox svg{position:absolute;left:13px;top:13px;width:20px;height:20px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
 .sbox input{width:100%;height:46px;border:0;border-radius:13px;padding:0 44px 0 42px;font-size:17px;background:var(--card);color:var(--ink)}
 .sbox input::placeholder{color:color-mix(in srgb,var(--mute) 80%,transparent)}
@@ -131,6 +143,16 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 <section class="view" id="v-search">
   <h1 class="ttl">Search</h1>
   <div class="sbox" id="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Rules, keywords and cards" aria-label="Search rules, keywords or cards"><button id="qx" aria-label="Clear search">×</button></div>
+  <div class="fbar"><button class="fchip" id="ftoggle" aria-expanded="false">Card filters</button><span class="fsum" id="fsum"></span></div>
+  <div class="fpanel box" id="fpanel" hidden>
+    <div class="frow"><span class="flab">Colors</span><div class="fopts" id="fcol"><button data-v="W" class="fc W" aria-label="White">W</button><button data-v="U" class="fc U" aria-label="Blue">U</button><button data-v="B" class="fc B" aria-label="Black">B</button><button data-v="R" class="fc R" aria-label="Red">R</button><button data-v="G" class="fc G" aria-label="Green">G</button><button data-v="C" class="fc C" aria-label="Colorless">C</button></div></div>
+    <div class="frow"><span class="flab">Match</span><div class="fopts" id="fmode"><button data-v="has" aria-pressed="true">Has these</button><button data-v="exact">Exactly</button><button data-v="id">Fits commander</button></div></div>
+    <div class="frow"><span class="flab">Type</span><select class="field" id="ftype"><option value="">Any type</option><option>Creature</option><option>Instant</option><option>Sorcery</option><option>Artifact</option><option>Enchantment</option><option>Planeswalker</option><option>Land</option><option>Battle</option><option value="legendary creature">Legendary creature</option></select></div>
+    <div class="frow"><span class="flab">Mana value</span><div class="fopts" id="fmv"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7+</button></div></div>
+    <div class="frow"><span class="flab">Keyword</span><input class="field" id="fkw" list="fkwlist" autocomplete="off" placeholder="e.g. Flying"><datalist id="fkwlist"></datalist></div>
+    <label class="tgl" style="margin-top:4px"><input type="checkbox" id="fcmd"><span>Commander-legal only</span></label>
+    <div class="btns" style="margin-bottom:0"><button class="btn" id="fclear">Clear filters</button></div>
+  </div>
   <span id="status" role="status">Loading rules…</span>
   <div id="results"></div>
   <div id="home">
@@ -142,13 +164,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot" id="slnote"></p>
     <p class="sec">New and upcoming sets</p>
     <ul class="list" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v0.9.7 · <button class="link" id="aboutlink">About and data</button></p>
+    <p class="appver">MTG Officiated™ v0.10.0 · <button class="link" id="aboutlink">About and data</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v0.10.0</b> · Dec 14, 2026</p>
+        <p><b>Added</b>: The Judge reads the board: tag each card as yours or your opponent's, and it's told what's on the battlefield · every answer is checked: a ✓ when all its rule numbers are real, a warning when it cites none · Saved decks in Deck check: name a deck and save it, tap it to check it again · deck alerts: when the weekly update bans a card in a saved deck or changes its Game Changers or bracket, Brackets shows a note and its tab gets a gold dot · Card filters on Search: colors (has, exactly, or fits a commander), type, mana value, keyword and Commander-legal, with card pictures, live from Scryfall.</p>
         <p><b>v0.9.7</b> · Dec 14, 2026</p>
         <p><b>Fixed</b>: the title looked blurry: its soft glow is gone, so the letters are sharp, with stronger shimmer colors instead.</p>
         <p><b>v0.9.6</b> · Dec 14, 2026</p>
@@ -268,6 +292,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 </style>
 <section class="view" id="v-brackets">
   <h1 class="ttl">Brackets</h1>
+  <div id="dalerts"></div>
   <div class="subtabs" data-sub="brk" role="group" aria-label="Brackets"><button data-p="overview" aria-pressed="true">Overview</button><button data-p="gc" id="brk-gc">Game Changers</button><button data-p="deck">Deck check</button></div>
   <div data-pane="brk:overview">
   <div class="scroll"><table class="grid" id="bgrid" aria-label="Bracket limits"></table></div>
@@ -286,10 +311,12 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   <div class="gcards" id="gcrem"></div>
   </div>
 <div id="deckcheck" data-pane="brk:deck" hidden>
-  <p class="small mute" style="margin:0 4px 8px">Paste a decklist to see the lowest bracket its cards allow. It counts Game Changers and fast mana, and finds banned cards and two-card combos.</p>
+  <div id="dsaved"></div>
+  <p class="small mute" style="margin:0 4px 8px">Paste a decklist to see the lowest bracket its cards allow. Save it to keep it here; you'll get a heads-up when a weekly update bans one of its cards or makes one a Game Changer.</p>
+  <input class="field" id="dname" type="text" autocomplete="off" placeholder="Deck name (to save it)" aria-label="Deck name" style="margin-bottom:8px">
   <div id="deck">
     <textarea id="dl" aria-label="Decklist" spellcheck="false" placeholder="1 Tymna the Weaver&#10;1 Kraum, Ludevic's Opus&#10;1 Sol Ring&#10;…"></textarea>
-    <div class="btns"><button class="btn pri" id="dgo">Check deck</button><button class="btn" id="dclr">Clear</button></div>
+    <div class="btns"><button class="btn pri" id="dgo">Check deck</button><button class="btn" id="dsave">Save deck</button><button class="btn" id="dclr">Clear</button></div>
   </div>
   <div id="dout"></div>
 </div>
@@ -307,6 +334,10 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
 .stat{background:var(--card);border-radius:12px;padding:10px 12px}
 .stat b{display:block;font-size:26px;line-height:1.1}
+.dalert{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--gold) 16%,var(--card));border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.dalert .t{flex:1;font-size:14px}.dalert b{display:block}
+.drow{display:flex;align-items:center}.drow .row{flex:1}.drow .x{border:0;background:none;color:var(--mute);width:44px;height:44px;font-size:20px;flex:none}
+nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
 .combo{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;margin:8px 0}.combo p{margin:6px 0 0}.combo .plus{align-self:center;color:var(--mute);font-weight:700}
 </style>
 
@@ -503,6 +534,9 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .cchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .cchip{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:14px}
 .cchip button{border:0;background:none;color:var(--mute);width:28px;height:28px;font-size:18px}
+.cchip .who{width:auto;height:24px;padding:0 8px;border-radius:999px;font:700 11px Inter,sans-serif;background:var(--card);color:var(--mute);margin-left:-6px}
+.cchip .who.you{background:color-mix(in srgb,var(--U) 30%,var(--card));color:#cfe6ff}.cchip .who.opp{background:color-mix(in srgb,var(--R) 30%,var(--card));color:#ffd6cf}
+.okc{color:var(--ok);font-size:13px;margin-top:6px}
 .sugg{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .sugg:empty{display:none}.sugg button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:var(--card)}
 .ans{border:1px solid var(--line);border-left:4px solid var(--vc);border-radius:12px;background:var(--card);padding:14px;margin:12px 0}
@@ -530,6 +564,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   </div>
   <div class="box">
     <textarea id="askq" placeholder="I attack with a 5/5 trample. They block with a 2/2 deathtouch. How much damage goes through?" aria-label="Question"></textarea>
+    <p class="small mute" style="margin:6px 2px 4px">Cards on the table <span class="mute">· tap a tag to set who controls it</span></p>
     <div class="cchips" id="askcards"></div>
     <input class="field" id="askcard" type="text" enterkeyhint="done" autocomplete="off" placeholder="＋ Add a card (optional)" aria-label="Add a card">
     <ul class="sugg" id="asksugg"></ul>
@@ -752,6 +787,59 @@ document.querySelectorAll('[data-sub]').forEach(bar => {
   const saved = store.get('phy.sub.' + bar.dataset.sub); if (saved && bar.querySelector(`[data-p="${saved}"]`)) subPick(bar.dataset.sub, saved);
 });
 
+/* ---------- card filters (live Scryfall search) ---------- */
+const F = {col: new Set(), mode: 'has', type: '', mv: '', kw: '', cmd: false};
+let fTimer = 0, fAbort = null, fNext = '';
+const fActive = () => F.col.size || F.type || F.mv !== '' || F.kw || F.cmd;
+function fQuery(text){
+  const q = [];
+  if (text) q.push(text);
+  if (F.col.size) { const c = [...F.col].join('').replace(/C/g, '') || 'c'; const cs = F.col.has('C') && F.col.size === 1 ? 'c' : c.toLowerCase();
+    q.push(F.mode === 'exact' ? `c=${cs}` : F.mode === 'id' ? `id<=${cs}` : `c>=${cs}`); }
+  if (F.type) q.push(F.type.split(' ').map(t => `t:${t}`).join(' '));
+  if (F.mv !== '') q.push(F.mv === '7' ? 'mv>=7' : `mv=${F.mv}`);
+  if (F.kw) q.push(`kw:"${F.kw.replace(/"/g, '')}"`);
+  if (F.cmd) q.push('f:commander');
+  return q.join(' ');
+}
+function fSummary(){
+  const p = [];
+  if (F.col.size) p.push([...F.col].join('') + (F.mode === 'exact' ? ' exactly' : F.mode === 'id' ? ' identity' : ''));
+  if (F.type) p.push(F.type); if (F.mv !== '') p.push('MV ' + (F.mv === '7' ? '7+' : F.mv)); if (F.kw) p.push(F.kw); if (F.cmd) p.push('Commander-legal');
+  $('#fsum').textContent = p.join(' · '); $('#ftoggle').classList.toggle('on', fActive());
+}
+async function fSearch(more){
+  const out = $('#results'), text = $('#q').value.trim();
+  if (!canLive) { out.innerHTML = '<p class="empty">Card filters search Scryfall, so they work in the GitHub version of the app when you are online.</p>'; return; }
+  if (fAbort) fAbort.abort(); fAbort = new AbortController();
+  const url = more ? fNext : `https://api.scryfall.com/cards/search?q=${encodeURIComponent(fQuery(text))}&order=edhrec&unique=cards`;
+  if (!more) out.innerHTML = '<p class="empty">Searching cards…</p>';
+  try {
+    const r = await fetch(url, {headers: {Accept: 'application/json'}, signal: fAbort.signal});
+    const j = await r.json();
+    if (j.object === 'error') { out.innerHTML = `<p class="empty">${r.status === 404 ? 'No cards match these filters.' : esc(j.details || 'Scryfall could not run that search.')}</p>`; return; }
+    const cards = j.data.map(sfSlim); cards.forEach(c => SF.set(c.id, c)); fNext = j.has_more ? j.next_page : '';
+    const grid = cards.map(c => `<button data-sf="${c.id}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async">` : ''}<span>${esc(c.n)}</span></button>`).join('');
+    if (more) { out.querySelector('.thumbs').insertAdjacentHTML('beforeend', grid); }
+    else out.innerHTML = `<p class="sec">Cards · ${j.total_cards.toLocaleString()}</p><div class="thumbs">${grid}</div>`;
+    out.querySelector('#fmore')?.remove();
+    if (fNext) out.insertAdjacentHTML('beforeend', '<div class="btns" id="fmore"><button class="btn">Show more</button></div>');
+  } catch (e) { if (e.name !== 'AbortError') out.innerHTML = '<p class="empty">Couldn\'t reach Scryfall. Check your connection.</p>'; }
+}
+function fChanged(){ fSummary(); clearTimeout(fTimer); fTimer = setTimeout(runSearch, 350); }
+$('#ftoggle').addEventListener('click', () => { const p = $('#fpanel'); p.hidden = !p.hidden; $('#ftoggle').setAttribute('aria-expanded', !p.hidden);
+  if (!p.hidden && !$('#fkwlist').children.length && R) $('#fkwlist').innerHTML = R.kwAbilities.map(([, n]) => `<option value="${esc(n)}">`).join(''); });
+$('#fcol').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; F.col.has(v) ? F.col.delete(v) : F.col.add(v); b.setAttribute('aria-pressed', F.col.has(v)); fChanged(); });
+$('#fmode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.mode = b.dataset.v; $('#fmode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (F.col.size) fChanged(); });
+$('#fmv').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; F.mv = F.mv === b.dataset.v ? '' : b.dataset.v; $('#fmv').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === F.mv)); fChanged(); });
+$('#ftype').addEventListener('change', e => { F.type = e.target.value.toLowerCase(); fChanged(); });
+$('#fkw').addEventListener('input', e => { F.kw = e.target.value.trim(); fChanged(); });
+$('#fcmd').addEventListener('change', e => { F.cmd = e.target.checked; fChanged(); });
+$('#fclear').addEventListener('click', () => { F.col.clear(); F.mode = 'has'; F.type = ''; F.mv = ''; F.kw = ''; F.cmd = false;
+  document.querySelectorAll('#fcol button,#fmv button').forEach(b => b.setAttribute('aria-pressed', false)); $('#fmode').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === 0));
+  $('#ftype').value = ''; $('#fkw').value = ''; $('#fcmd').checked = false; fChanged(); });
+$('#results').addEventListener('click', e => { if (e.target.closest('#fmore button')) fSearch(true); });
+
 /* ---------- search ---------- */
 // Scryfall's small image for an index entry, from the id list in data/thumbs.json.
 function thumbHTML(i){
@@ -764,6 +852,7 @@ let qTimer = 0;
 function runSearch(){
   const q = $('#q').value.trim(), out = $('#results');
   $('#sbox').classList.toggle('has', !!q);
+  if (fActive()) { $('#home').style.display = 'none'; fSearch(false); return; }
   if (!q) { out.innerHTML = ''; $('#home').style.display = ''; return; }
   $('#home').style.display = 'none';
   if (!R) { out.innerHTML = '<p class="empty">Rules are still loading…</p>'; return; }
@@ -1057,12 +1146,10 @@ async function loadCombos(){
   try { const r = await fetch('data/combos.json'); if (r.ok) COMBOS = await r.json(); } catch (e) {}
   return COMBOS;
 }
-async function checkDeck(){
-  const txt = $('#dl').value; store.set('mtgr.deck', txt);
-  const out = $('#dout');
-  if (!C) { out.innerHTML = '<p class="empty">Card data is still loading. Try again in a moment.</p>'; return; }
+// Reads a decklist against the current card data: Game Changers, banned cards, combos and the lowest bracket.
+async function analyzeDeck(txt){
   const lines = parseDeck(txt);
-  if (!lines.length) { out.innerHTML = ''; return; }
+  if (!lines.length) return null;
   const g = {gc: [], fast: [], ban: [], nl: [], extra: [], mld: [], unk: []}; let count = 0;
   const cats = {}, inDeck = new Set();
   for (const [q, n] of lines) {
@@ -1086,7 +1173,15 @@ async function checkDeck(){
   if (g.extra.length > 1 && br < 4) { br = 4; why.push('more than one extra-turn card usually means intending multiple extra turns'); }
   if (combos && combos.length && br < 4) { br = 4; why.push(`${combos.length} two-card combo${combos.length > 1 ? 's' : ''}, which Brackets 1–3 don't allow`); }
   if (g.mld.length && br < 5) { why.push('if the flagged land cards really are mass land denial, only Bracket 5 allows them'); }
-  const label = br === 1 ? '1–2' : String(br);
+  return {g, cats, count, combos, cdata, br, why, label: br === 1 ? '1–2' : String(br)};
+}
+async function checkDeck(){
+  const txt = $('#dl').value; store.set('mtgr.deck', txt);
+  const out = $('#dout');
+  if (!C) { out.innerHTML = '<p class="empty">Card data is still loading. Try again in a moment.</p>'; return; }
+  const a = await analyzeDeck(txt);
+  if (!a) { out.innerHTML = ''; return; }
+  const {g, cats, count, combos, cdata, br, why, label} = a;
   const list = (t, arr, note) => arr.length ? `<p class="sec">${t} · ${arr.length}</p>${note ? `<p class="small mute">${note}</p>` : ''}<div class="gcards">${arr.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
   out.innerHTML = `<div class="verdict"><span class="small">Lowest bracket by card limits</span><b>${label}</b><span class="small">${why.length ? esc(why.join('; ')) + '.' : 'No Game Changers, two-card combos, extra-turn stacks or land denial found. Choose 1 or 2 by how the deck plays.'}${g.ban.length ? ' Not Commander-legal: it has banned cards.' : ''}</span></div>
     <div class="stats"><div class="stat"><b>${count}</b>cards read</div><div class="stat"><b>${g.gc.length}</b>Game Changers</div><div class="stat"><b>${g.fast.length}</b>fast-mana GCs</div><div class="stat"><b>${combos ? combos.length : '–'}</b>two-card combos</div><div class="stat"><b>${g.ban.length}</b>banned</div></div>
@@ -1098,6 +1193,57 @@ async function checkDeck(){
     ${list('Not recognized', g.unk.map(x => x), 'Check the spelling. These names were skipped.')}`;
   for (const b of out.querySelectorAll('[data-card]')) if (g.unk.includes(b.dataset.card)) b.disabled = true;
 }
+
+/* ---------- saved decks ---------- */
+// Saved on this phone: [{name, list, snap: {gc, ban, br}, t}]. snap is what the deck looked like when last seen,
+// so a weekly data update that bans a card or adds a Game Changer can be pointed out.
+const decks = () => { try { return JSON.parse(store.get('phy.decks') || '[]'); } catch (e) { return []; } };
+const saveDecks = d => store.set('phy.decks', JSON.stringify(d));
+const snapOf = a => ({gc: a.g.gc.slice().sort(), ban: a.g.ban.slice().sort(), br: a.label});
+function renderDecks(){
+  const d = decks();
+  $('#dsaved').innerHTML = d.length ? `<p class="sec" style="margin-top:4px">Your decks</p><ul class="list" style="margin-bottom:14px">${d.map((x, i) => `<li class="drow"><button class="row" data-deck="${i}"><span class="t">${esc(x.name)}<small>Bracket ${esc(x.snap ? x.snap.br : '?')} · ${x.snap ? x.snap.gc.length : 0} Game Changer${x.snap && x.snap.gc.length === 1 ? '' : 's'}${x.snap && x.snap.ban.length ? ` · ${x.snap.ban.length} banned` : ''}</small></span></button><button class="x" data-deckdel="${i}" aria-label="Delete ${esc(x.name)}">×</button></li>`).join('')}</ul>` : '';
+}
+async function saveDeck(){
+  const list = $('#dl').value.trim(); if (!list) { $('#dl').focus(); return; }
+  if (!C) return;
+  const name = $('#dname').value.trim() || 'My deck';
+  const a = await analyzeDeck(list); if (!a) return;
+  const d = decks().filter(x => x.name !== name);
+  d.unshift({name, list, snap: snapOf(a), t: Date.now()}); saveDecks(d); renderDecks(); checkDeck();
+  $('#dsave').textContent = 'Saved ✓'; setTimeout(() => { $('#dsave').textContent = 'Save deck'; }, 1500);
+}
+// After the data loads: compare each saved deck with today's lists and flag what changed.
+async function deckAlerts(){
+  const d = decks(); if (!d.length || !C) return;
+  const notes = [];
+  for (const x of d) {
+    const a = await analyzeDeck(x.list); if (!a || !x.snap) continue;
+    const now = snapOf(a), msg = [];
+    const newBan = now.ban.filter(n => !x.snap.ban.includes(n)), newGc = now.gc.filter(n => !x.snap.gc.includes(n)), offGc = x.snap.gc.filter(n => !now.gc.includes(n));
+    if (newBan.length) msg.push(`now banned: ${newBan.join(', ')}`);
+    if (newGc.length) msg.push(`new Game Changer${newGc.length > 1 ? 's' : ''}: ${newGc.join(', ')}`);
+    if (offGc.length) msg.push(`no longer Game Changer${offGc.length > 1 ? 's' : ''}: ${offGc.join(', ')}`);
+    if (now.br !== x.snap.br) msg.push(`bracket ${x.snap.br} → ${now.br}`);
+    if (msg.length) notes.push({name: x.name, msg, now});
+  }
+  $('#dalerts').innerHTML = notes.map((n, i) => `<div class="dalert"><span class="t"><b>${esc(n.name)} changed</b>${esc(n.msg.join(' · '))}</span><button class="link" data-dack="${esc(n.name)}">Got it</button></div>`).join('');
+  $('nav a[href="#brackets"]').classList.toggle('dot', notes.length > 0);
+  deckAlerts.pending = notes;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-deck],[data-deckdel],[data-dack]'); if (!t) return;
+  const d = decks();
+  if (t.dataset.deck) { const x = d[+t.dataset.deck]; $('#dl').value = x.list; $('#dname').value = x.name; checkDeck(); $('#dout').scrollIntoView({block: 'start'}); }
+  else if (t.dataset.deckdel) { const x = d[+t.dataset.deckdel]; if (confirmDel(t)) { d.splice(+t.dataset.deckdel, 1); saveDecks(d); renderDecks(); } }
+  else if (t.dataset.dack) {
+    const n = (deckAlerts.pending || []).find(p => p.name === t.dataset.dack), x = d.find(y => y.name === t.dataset.dack);
+    if (n && x) { x.snap = n.now; saveDecks(d); renderDecks(); }
+    t.closest('.dalert').remove(); if (!$('#dalerts').children.length) $('nav a[href="#brackets"]').classList.remove('dot');
+  }
+});
+// A second tap within 3 seconds deletes; no pop-up dialogs.
+function confirmDel(b){ if (b.dataset.armed) return true; b.dataset.armed = '1'; b.textContent = 'Delete?'; b.style.width = 'auto'; b.style.color = 'var(--bad)'; setTimeout(() => { delete b.dataset.armed; b.textContent = '×'; b.style.width = ''; b.style.color = ''; }, 3000); return false; }
 
 /* ---------- stack guide ---------- */
 const EX = [
@@ -1164,7 +1310,7 @@ function renderTk(note){
 /* ---------- ask (local AI helper on your PC) ---------- */
 // Your PC's helper, reached over Tailscale.
 const HELPER = 'https://mancave-pc.tail25fc2a.ts.net:8443';
-const ASK = {addr: HELPER, cards: [], thread: [], busy: false, poll: 0, opened: false};
+const ASK = {who: {}, addr: HELPER, cards: [], thread: [], busy: false, poll: 0, opened: false};
 const normAddr = v => { v = v.trim().replace(/\/+$/, ''); if (!v) return ''; if (!/^https?:\/\//i.test(v)) v = 'https://' + v; return v; };
 async function helperGet(path, ms = 8000){
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
@@ -1214,8 +1360,17 @@ function askWarm(){
   fetch(ASK.addr + '/api/warm', {method: 'POST', cache: 'no-store'}).then(() => { if (location.hash === '#ask') askCheck(); }).catch(() => {});
 }
 function askOpen(){ if (!ASK.opened) { ASK.opened = true; renderAskHist(); renderAskCards(); } askCheck(); }
+// Each card can be tagged as on your side or an opponent's side of the battlefield; untagged cards are spells or cards in question.
+const WHO = {'': 'In play?', you: 'You', opp: 'Opponent'};
 function renderAskCards(){
-  $('#askcards').innerHTML = ASK.cards.map((n, i) => `<span class="cchip"><button class="rl" data-card="${esc(n)}" style="width:auto;height:auto;color:var(--ink);text-decoration:none">${esc(n)}</button><button data-askrm="${i}" aria-label="Remove ${esc(n)}">×</button></span>`).join('');
+  $('#askcards').innerHTML = ASK.cards.map((n, i) => { const w = ASK.who[n] || ''; return `<span class="cchip"><button class="who ${w}" data-askwho="${i}" aria-label="Who controls ${esc(n)}: ${WHO[w]}">${WHO[w]}</button><button class="rl" data-card="${esc(n)}" style="width:auto;height:auto;color:var(--ink);text-decoration:none">${esc(n)}</button><button data-askrm="${i}" aria-label="Remove ${esc(n)}">×</button></span>`; }).join('');
+}
+// The board, written out for the Judge ahead of the question.
+function askBoard(){
+  const side = w => ASK.cards.filter(n => ASK.who[n] === w);
+  const you = side('you'), opp = side('opp');
+  if (!you.length && !opp.length) return '';
+  return `Battlefield right now. ${you.length ? `I control: ${you.join(', ')}.` : 'I control no relevant permanents.'} ${opp.length ? `My opponent controls: ${opp.join(', ')}.` : 'My opponent controls no relevant permanents.'}\n\n`;
 }
 function askSuggest(){
   const v = norm($('#askcard').value), out = $('#asksugg');
@@ -1265,7 +1420,7 @@ async function askGo(){
   const quiet = setTimeout(() => { if (!heard) ac.abort(); }, 20000);
   try {
     const r = await fetch(ASK.addr + '/api/ask', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: ac.signal,
-      body: JSON.stringify({question: q, cards: ASK.cards, history: ASK.thread.slice(-3), think: $('#askthink').checked})});
+      body: JSON.stringify({question: askBoard() + q, cards: ASK.cards, history: ASK.thread.slice(-3), think: $('#askthink').checked})});
     heard = true;
     if (!r.ok || !r.body) throw new Error('The helper answered ' + r.status + '.');
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
@@ -1287,6 +1442,9 @@ async function askGo(){
     if (!text) throw new Error('No answer came back. Try again.');
     const bad = [...new Set(text.match(/\b\d{3}\.\d+[a-z]?\b/g) || [])].filter(id => !RI.has(id));
     if (bad.length) box.insertAdjacentHTML('beforeend', `<p class="warn">Not in the rules, so don't trust these: ${bad.map(esc).join(', ')}</p>`);
+    else { const cited = new Set(text.match(/\b\d{3}\.\d+[a-z]?\b/g) || []), rul = (text.match(/\[ruling: [^\]]+\]/gi) || []).length;
+      if (cited.size || rul) box.insertAdjacentHTML('beforeend', `<p class="okc">✓ Checked: ${cited.size ? (cited.size > 1 ? `all ${cited.size} cited rules are real` : 'the cited rule is real') : ''}${cited.size && rul ? ' and ' : ''}${rul ? `${rul} card ruling${rul > 1 ? 's' : ''} cited` : ''}.</p>`);
+      else box.insertAdjacentHTML('beforeend', `<p class="warn">No rule numbers cited, so check this one yourself.</p>`); }
     ASK.thread.push({q, a: text}); $('#askthread').hidden = false;
     const hist = askHist(); hist.unshift({q, a: text, cards: src.cards, t: Date.now()});
     try { store.set('phy.asks', JSON.stringify(hist.slice(0, 20))); } catch (e) {}
@@ -1506,7 +1664,7 @@ async function setView(code, name){
 }
 function aboutView(){
   const src = $('#aboutsrc').innerHTML.replace(' id="about"', '');
-  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.9.7</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
+  return ['About', `<h2>MTG Officiated<sup class="tm">™</sup> <span class="ver">v0.10.0</span></h2><p class="small mute">A pocket rules reference for Magic: The Gathering. Formerly The Phylactory™.</p>${src}`];
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-drop],[data-set],[data-sf]'); if (!t) return;
@@ -1552,9 +1710,10 @@ $('#tkres').addEventListener('click', () => { if (!tk.length) return; const x = 
 $('#tkclr').addEventListener('click', () => { tk.length = 0; renderTk(''); });
 $('#tkask').addEventListener('click', () => { location.hash = 'ask'; setTimeout(() => $('#askstack').click(), 50); });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-askrm],[data-askadd],[data-askhist],[data-askcard]'); if (!t) return;
+  const t = e.target.closest('[data-askrm],[data-askadd],[data-askhist],[data-askcard],[data-askwho]'); if (!t) return;
   const d = t.dataset;
-  if (d.askrm) { ASK.cards.splice(+d.askrm, 1); renderAskCards(); }
+  if (d.askwho) { const n = ASK.cards[+d.askwho], order = ['', 'you', 'opp']; ASK.who[n] = order[(order.indexOf(ASK.who[n] || '') + 1) % 3]; renderAskCards(); }
+  else if (d.askrm) { delete ASK.who[ASK.cards[+d.askrm]]; ASK.cards.splice(+d.askrm, 1); renderAskCards(); }
   else if (d.askadd) askAddCard(d.askadd);
   else if (d.askhist) askShowHist(+d.askhist);
   else if (d.askcard) { askAddCard(d.askcard); closeSheet(); location.hash = 'ask'; setTimeout(() => $('#askq').focus(), 100); }
@@ -1570,7 +1729,7 @@ $('#askthink').addEventListener('change', e => store.set('phy.think', e.target.c
 askWarm();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') askWarm(); });
 $('#askgo').addEventListener('click', askGo);
-$('#asknew').addEventListener('click', () => { ASK.thread = []; ASK.cards = []; renderAskCards(); $('#askout').innerHTML = ''; $('#askthread').hidden = true; $('#askq').value = ''; $('#askq').focus(); });
+$('#asknew').addEventListener('click', () => { ASK.thread = []; ASK.cards = []; ASK.who = {}; renderAskCards(); $('#askout').innerHTML = ''; $('#askthread').hidden = true; $('#askq').value = ''; $('#askq').focus(); });
 $('#askstack').addEventListener('click', () => {
   if (!tk.length) { $('#askq').value = 'Stack (bottom to top):\n1. \n2. \nWhat happens as it resolves?'; $('#askq').focus(); return; }
   $('#askq').value = 'Stack (bottom to top):\n' + tk.map((x, i) => `${i + 1}. ${x[0]}: ${x[1]}`).join('\n') + '\nWalk me through how this resolves.';
@@ -1650,6 +1809,8 @@ $('#aboutlink').addEventListener('click', () => openItem({k: 'about'}));
 }
 $('#kwshuf').addEventListener('click', renderPopular);
 $('#dgo').addEventListener('click', checkDeck);
+$('#dsave').addEventListener('click', saveDeck);
+renderDecks();
 $('#dclr').addEventListener('click', () => { $('#dl').value = ''; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; });
 window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1687,6 +1848,7 @@ $('#dl').value = store.get('mtgr.deck') || '';
     $('#about').insertAdjacentHTML('beforeend', `<li><a class="row" href="https://commanderspellbook.com" target="_blank" rel="noopener"><span class="t">Two-card combos<small>From Commander Spellbook, refreshed weekly</small></span></a></li>`);
     $('#about').insertAdjacentHTML('beforeend', `<li><a class="row" href="https://scryfall.com/docs/api/bulk-data" target="_blank" rel="noopener"><span class="t">Cards and rulings<small>Oracle text and rulings via Scryfall · ${C.length.toLocaleString()} cards · ${fmtDate(cj.updated)}</small></span></a></li>`);
     setStatus(''); runSearch();
+    deckAlerts();
     fetch('data/thumbs.json').then(r => r.json()).then(t => { THUMBS = t.t; if ($('#q').value.trim()) runSearch(); }).catch(() => {});
   } catch (err) { setStatus('Load failed'); $('#results').innerHTML = `<p class="empty">Couldn't load data: ${esc(err.message)}</p>`; }
 })();
