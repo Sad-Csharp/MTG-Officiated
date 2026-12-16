@@ -63,7 +63,12 @@ body.no-neon .neon{display:none}body.no-neon .appbar::before{display:block}
 .sws button.plain{padding:0 14px}
 .sws button i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .sws button[aria-pressed=true]{color:#fff;box-shadow:inset 0 0 0 2px var(--vc)}
-.sctl{display:flex;gap:16px;flex:none}.slist .srow .t{min-width:0}
+.sctl{display:flex;gap:16px;flex:none}
+.slist .srow:not(.wide){flex-wrap:wrap;row-gap:8px}.slist .srow:not(.wide)>.t{flex:1 1 90px;min-width:0}
+.shead{display:flex;align-items:center;gap:10px;margin:2px 2px 14px;font:700 20px var(--hf),Georgia,serif}
+.smenu .row{gap:14px}.smenu .row .t{flex:1}.smenu .chev{color:var(--mute);font-size:22px;line-height:1}
+.sic{flex:none;width:34px;height:34px;border-radius:calc(9px * var(--rs,1));display:grid;place-items:center;background:color-mix(in srgb,var(--ic) 22%,var(--card2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ic) 35%,transparent)}
+.sic svg{width:19px;height:19px;fill:none;stroke:var(--ic);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.slist .srow .t{min-width:0}
 .cpick{width:52px;height:36px;border:0;border-radius:10px;padding:0;background:none}.cpick::-webkit-color-swatch-wrapper{padding:0}.cpick::-webkit-color-swatch{border:2px solid var(--line);border-radius:10px}
 .rng{width:100%;height:32px;accent-color:var(--vc);margin:0}
 .slist .srow .link{flex:none}
@@ -221,13 +226,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.1.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.2.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.2.0</b> · Dec 15, 2026</p>
+        <p><b>Changed</b>: Settings is now a short list of topics (Theme &amp; colors, Text, Animations &amp; speed, Home &amp; search, Life counter, The Judge, Cards &amp; prices, Backup &amp; offline, About), each on its own page · Life counter panels are laid out for the player sitting there: name and ⋯ along their top edge, − and + at their sides, counters and the turn bar along their bottom edge, and numbers sized to fit every panel · The menu is a tidy grid of buttons · <b>Added</b>: speed sliders for everything that moves (overall, app name shine, color stripe, tab shine, tab switching, life counter effects) · Undo in the life counter · Partner and background commanders: both arts share the panel, and commander damage is counted for each · End turn on the active player's panel; a Winner bar with the game time and a New game button · Dice spin before they land · New game at 20, 30 or 40 from the menu.</p>
         <p><b>v1.1.0</b> · Dec 15, 2026</p>
         <p><b>Added</b>: a livelier life counter: your commander's art as the panel background, a mana symbol and a moving shine, ripples where you tap, bouncing numbers and colored change bubbles, a red glow at low life, a Defeated stamp, a gold Winner banner with confetti, monarch and initiative, energy, experience, rad and commander tax counters, turn tracking with a clock, day and night, and a life history with a chart · Themes in Settings: eight ready-made looks (Classic, Midnight, Phyrexian, Gilded, Grove, Arcane, Ember, Frost), your own background and highlight colors, glass or outlined boxes, background patterns, corner shape and text font · Backups: everything you save is copied to your PC a few seconds after each change, offered back after a reinstall, and can be saved to or loaded from a file · The Judge's card board is now saved too · <b>Fixed</b>: the v1.0.1 note appeared twice in this list.</p>
         <p><b>v1.0.1</b> · Dec 15, 2026</p>
@@ -655,8 +662,7 @@ body.lcfs .lcgrid.n1 ~ .lcmenu{top:auto;bottom:calc(env(safe-area-inset-bottom) 
     <div class="lctools"><button class="cpill" id="lcfirst"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Who starts?</button><button class="cpill" id="lcdice"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg>Dice &amp; coin</button><button class="cpill" id="lcreset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>New game</button><button class="cpill" id="lcfs"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
     <div class="lcgrid" id="lcgrid"></div>
     <button class="lcmenu" id="lcmenu" aria-label="Life counter menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button class="lcturn" id="lcturn" hidden aria-label="Pass the turn"></button>
-    <button class="lcdn" id="lcdn" hidden aria-label="Switch day and night"></button>
+
     <p class="chint" style="text-align:center">Tap the right side to gain life, the left side to lose it, hold for 10. Tap ⋯ for poison, commander damage, name and color.</p>
   </div>
   <div class="lcpop" id="lcpop" hidden><div class="lcpop-in" id="lcpopin" role="dialog" aria-modal="true"></div></div>
@@ -924,10 +930,10 @@ nav a[aria-current=page]{color:color-mix(in srgb,var(--c) 55%,#fff);font-weight:
 .thumbs button.new img{box-shadow:0 0 0 2px var(--gold)}.thumbs button.new span::after{content:" new";font-size:11px;font-weight:700;color:var(--gold)}
 .sfimg{width:min(100%,340px);aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;margin:6px auto 12px;box-shadow:0 10px 28px rgba(0,0,0,.5);background:var(--card2)}
 /* ---------- Settings: animations and layout ---------- */
-.neon::before{animation-duration:calc(14s * var(--spd,1))}
-.neon::after{animation-duration:calc(14s * var(--spd,1)),calc(4.5s * var(--spd,1))}
-.bn{animation-duration:calc(18s * var(--spd,1))}
-nav .ind.go::after{animation-duration:calc(5s * var(--spd,1))}
+.neon::before{animation-duration:calc(14s * var(--spd-stripe,1))}
+.neon::after{animation-duration:calc(14s * var(--spd-stripe,1)),calc(4.5s * var(--spd-stripe,1))}
+.bn{animation-duration:calc(18s * var(--spd-title,1))}
+nav .ind.go::after{animation-duration:calc(5s * var(--spd-glint,1))}
 body.no-glint nav .ind::after{display:none}
 body.stripe-section .neon{--neon:linear-gradient(90deg,var(--vc) 0%,color-mix(in srgb,var(--vc) 45%,#fff) 25%,var(--vc) 50%,color-mix(in srgb,var(--vc) 45%,#fff) 75%,var(--vc) 100%)}
 body.stripe-gold .neon{--neon:linear-gradient(90deg,#b8862f 0%,#ffe9a8 25%,#b8862f 50%,#ffe9a8 75%,#b8862f 100%)}
@@ -936,9 +942,9 @@ body.tt-gold .bn{background-image:linear-gradient(90deg,#fff3c4 0%,#d8b25a 25%,#
 body.tt-white .bn{background:none;color:#fffaf0;-webkit-text-fill-color:#fffaf0;animation:none}
 @keyframes vfade{from{opacity:0}to{opacity:1}}
 @keyframes vslide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-body[data-pt=fade] .view.on{animation:vfade calc(.22s * var(--spd,1)) ease-out}
-body[data-pt=slide] .view.on:not(#v-game){animation:vslide calc(.26s * var(--spd,1)) cubic-bezier(.2,.8,.3,1)}
-body[data-pt=slide] #v-game.on{animation:vfade calc(.22s * var(--spd,1)) ease-out}
+body[data-pt=fade] .view.on{animation:vfade calc(.22s * var(--spd-tabs,1)) ease-out}
+body[data-pt=slide] .view.on:not(#v-game){animation:vslide calc(.26s * var(--spd-tabs,1)) cubic-bezier(.2,.8,.3,1)}
+body[data-pt=slide] #v-game.on{animation:vfade calc(.22s * var(--spd-tabs,1)) ease-out}
 body.no-thumbs #results .th{display:none}
 body[data-grid=s] .thumbs{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px 8px}
 body[data-grid=l] .thumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
@@ -954,7 +960,7 @@ body.no-homesl .h-sl,body.no-homesets .h-sets,body.no-homekw .h-kw{display:none}
 .lp.hasart .art{opacity:1}
 .lp.hasart .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 35%,rgba(0,0,0,.25)),color-mix(in srgb,var(--pc) 30%,rgba(0,0,0,.62)))}
 .lp .wm{position:absolute;right:-10%;bottom:-14%;width:62%;aspect-ratio:1;background:center/contain no-repeat;opacity:.2;transform:rotate(-14deg);mix-blend-mode:soft-light}
-.lp .sheen{position:absolute;inset:-60%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.13) 50%,transparent 58%);animation:lpsheen calc(11s * var(--spd,1)) ease-in-out infinite;animation-delay:var(--sd,0s)}
+.lp .sheen{position:absolute;inset:-60%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.13) 50%,transparent 58%);animation:lpsheen calc(11s * var(--spd-lc,1)) ease-in-out infinite;animation-delay:var(--sd,0s)}
 .lcgrid.nosheen .sheen{display:none}
 @keyframes lpsheen{0%,55%{transform:translateX(-45%)}100%{transform:translateX(45%)}}
 .lp .vign,.lp .ring{position:absolute;inset:0;border-radius:inherit;opacity:0}
@@ -979,7 +985,6 @@ body.no-homesl .h-sl,body.no-homesets .h-sets,body.no-homekw .h-kw{display:none}
 @keyframes stampin{from{transform:translate(-50%,-50%) rotate(-12deg) scale(2.4);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
 .lp .crown{display:none;position:absolute;left:50%;top:-34px;transform:translateX(-50%);font:900 18px var(--bf),sans-serif;color:#1b1505;background:linear-gradient(90deg,#fff3c4,#d8a93c,#fff3c4);background-size:200% 100%;padding:4px 14px;border-radius:999px;white-space:nowrap;box-shadow:0 0 24px rgba(255,210,90,.7)}
 .lp.win .crown{display:block;animation:crownin .5s cubic-bezier(.2,1.6,.4,1),crownshine 2.4s linear .5s infinite}
-@keyframes crownin{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
 @keyframes crownshine{to{background-position:200% 0}}
 .lp.win{box-shadow:inset 0 0 0 3px #ffd75a,0 0 30px rgba(255,210,90,.55)}
 .lp .rip{position:absolute;z-index:2;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;animation:rip .6s ease-out forwards}
@@ -990,13 +995,6 @@ body.no-homesl .h-sl,body.no-homesets .h-sets,body.no-homekw .h-kw{display:none}
 @keyframes conf{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 .lp.first .face::after{content:"Goes first!";position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);white-space:nowrap;font:800 13px var(--bf),sans-serif;color:#fff;background:rgba(0,0,0,.45);border-radius:999px;padding:4px 12px}
 .lp.first::after{display:none}
-.lcturn{display:none}
-body.lcfs .lcturn:not([hidden]){display:flex;align-items:center;gap:8px;position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);z-index:2;border:0;border-radius:999px;padding:7px 14px;background:rgba(12,8,5,.82);color:#fff;font:600 13px var(--bf),sans-serif;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.45)}
-.lcturn b{font-weight:800}.lcturn span{opacity:.8;font-variant-numeric:tabular-nums}.lcturn em{font-style:normal;font-weight:800;color:#ffd75a}
-.lcgrid.n1 ~ .lcturn{display:none!important}
-.lcdn{display:none}
-body.lcfs .lcdn:not([hidden]){display:block;position:absolute;left:50%;top:calc(50% - 64px);transform:translateX(-50%);z-index:2;border:0;border-radius:999px;padding:5px 12px;background:rgba(12,8,5,.82);color:#ffe9a8;font:700 12px var(--bf),sans-serif}
-.lcgrid.n1 ~ .lcdn{top:calc(env(safe-area-inset-top) + 14px)!important}
 .lcsec{font:700 12px var(--bf),sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);margin:14px 0 6px}
 .lccmd{display:flex;gap:10px;align-items:center}.lccmd .field{flex:1}
 .lcsugg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.lcsugg:empty{display:none}
@@ -1007,6 +1005,59 @@ body.lcfs .lcdn:not([hidden]){display:block;position:absolute;left:50%;top:calc(
 .lclog{list-style:none;margin:0;padding:0;max-height:40vh;overflow-y:auto}.lclog li{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
 .lclog .dot{width:10px;height:10px;border-radius:50%;flex:none}.lclog em{font-style:normal;font-weight:800}.lclog em.up{color:#6fe39b}.lclog em.dn{color:#ff8a7a}.lclog small{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums}
 body.calm .lp .sheen,body.calm .lp.low .vign,body.calm .lp.turn .ring{animation:none}
+
+/* ---------- life counter: player view (v1.2) ---------- */
+.lp{container-type:size}
+.lp .face{display:none}
+.lp .pv{position:absolute;left:50%;top:50%;width:100cqw;height:100cqh;transform:translate(-50%,-50%) rotate(var(--rot,0deg));z-index:3;pointer-events:none;container:pv/size}
+.lp[data-r="90"] .pv,.lp[data-r="270"] .pv{width:100cqh;height:100cqw}
+.pv .ptop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:9px 9px 0 14px;min-height:42px}
+.pv .nm{flex:1;min-width:0;font:700 15px var(--bf),sans-serif;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv .tags{display:flex;gap:5px;flex:none}
+.pv .tag{font:800 11px var(--bf),sans-serif;letter-spacing:.2px;padding:3px 9px;border-radius:999px;color:#1b1505;background:linear-gradient(90deg,#ffe9a8,#d8a93c);box-shadow:0 2px 10px rgba(0,0,0,.35);white-space:nowrap}
+.pv .tag.ini{background:linear-gradient(90deg,#e7dcff,#9b7bff)}
+.pv .lpm{pointer-events:auto;flex:none;width:40px;height:34px;border:0;border-radius:999px;background:rgba(0,0,0,.28);display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);margin:0}
+.pv .lpm svg{width:18px;height:18px;fill:#fff}
+.pv .pm{position:absolute;top:50%;transform:translateY(-50%);font:200 clamp(26px,9cqmin,44px) var(--bf),sans-serif;color:rgba(255,255,255,.5);pointer-events:none}.pv .pm.m{left:14px}.pv .pm.p{right:14px}
+.pv .pmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pv .lnum{font:800 min(44cqw,46cqh,220px)/.9 var(--bf),sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.45),0 1px 0 rgba(0,0,0,.25);letter-spacing:-.03em;will-change:transform}
+.pv .dl{font:800 15px var(--bf),sans-serif;color:#fff;min-height:24px;padding:2px 10px;border-radius:999px;margin-bottom:2px;visibility:hidden}
+.pv .dl.up,.pv .dl.dn{visibility:visible}.pv .dl.up{background:rgba(30,190,100,.5)}.pv .dl.dn{background:rgba(225,50,50,.5)}
+.pv .pbot{position:absolute;left:0;right:0;bottom:0;padding:0 10px 11px;display:flex;flex-direction:column;align-items:center;gap:7px}
+@container pv (min-aspect-ratio: 3/2){ .pv .pbot{flex-direction:row;justify-content:space-between;align-items:flex-end} .pv .badges2{justify-content:flex-start;max-width:48%} }
+.pv .badges2{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:0}
+.pv .bdg{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.36);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:#fff;border-radius:999px;padding:3px 9px;font:700 12px var(--bf),sans-serif}
+.pv .bdg b{font-weight:800;color:#fff}.pv .bdg.poi{color:#b9ff9a}.pv .bdg.cmd{color:#ffd38a}.pv .bdg.en{color:#9fe3ff}.pv .bdg.xp{color:#f3d4ff}.pv .bdg.rad{color:#d8ff6a}
+.lp.win .badges2{display:none}
+.pv .tbar,.pv .wbar{display:none;align-items:center;gap:10px;background:rgba(10,7,4,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:4px 4px 4px 14px;color:#fff;font:600 13px var(--bf),sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 4px 18px rgba(0,0,0,.4);white-space:nowrap}
+.pv .wbar .wc{color:#ffd75a;font-weight:900}
+.lp.turn .tbar{display:flex}.lp.win .wbar{display:flex;animation:crownin calc(.5s * var(--spd-lc,1)) cubic-bezier(.2,1.6,.4,1)}
+.pv .endturn{pointer-events:auto;border:0;border-radius:999px;padding:7px 13px;background:linear-gradient(90deg,#fff3c4,#d8a93c);color:#1b1505;font:800 13px var(--bf),sans-serif}
+.pv .stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);display:none;font:900 clamp(16px,11cqmin,34px) var(--bf),sans-serif;letter-spacing:3px;text-transform:uppercase;color:#ffdddd;border:3px solid #ffdddd;border-radius:10px;padding:2px 12px;background:rgba(120,0,0,.35);white-space:nowrap}
+.lp.dead .pv .stamp{display:block;animation:stampin calc(.45s * var(--spd-lc,1)) cubic-bezier(.2,1.6,.4,1)}
+.lp.dead .pv .lnum{opacity:.45}
+@keyframes crownin{from{transform:scale(0)}to{transform:scale(1)}}
+.lp.first .pv .pbot::before{content:"Goes first!";font:800 13px var(--bf),sans-serif;color:#fff;background:rgba(0,0,0,.5);border-radius:999px;padding:4px 12px}
+.lp.first .face::after{display:none}
+/* two commanders: their art split along a slant */
+.lp.duo .art.a1{clip-path:polygon(0 0,58% 0,42% 100%,0 100%)}.lp.duo .art.a2{opacity:1;clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
+.lp .art.a2{opacity:0}
+/* effects follow the life counter speed setting */
+.lp .rip{animation-duration:calc(.6s * var(--spd-lc,1))}
+.lp.low .vign{animation-duration:calc(1.1s * var(--spd-lc,1))}
+.lp.turn .ring{animation-duration:calc(1.5s * var(--spd-lc,1))}
+/* the middle button: day/night and "start turns" marks */
+.lcmenu{overflow:visible}
+.lcmenu[data-dn]:not([data-dn=""])::after{content:"";position:absolute;right:-3px;top:-3px;width:18px;height:18px;border-radius:50%;border:2px solid #0c0805;background:radial-gradient(circle at 50% 50%,#ffe27a 45%,#d8a93c 46%)}
+.lcmenu[data-dn=night]::after{background:radial-gradient(circle at 65% 35%,#0c0805 40%,transparent 41%),#c9d6ff}
+.lcmenu[data-turns=start]{box-shadow:0 0 0 3px #ffd75a,0 0 18px rgba(255,215,90,.6)}
+/* the menu sheet */
+.lcm-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.lcm-tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border:0;border-radius:calc(14px * var(--rs,1));background:var(--card2);color:var(--ink);font:700 12.5px var(--bf),sans-serif;padding:8px 4px;line-height:1.2}
+.lcm-tiles button i{font-style:normal;font-size:22px;line-height:1}
+.lcm-tiles button.on{background:linear-gradient(135deg,#fff3c4,#d8a93c);color:#1b1505}
+.lcm-tiles button:disabled{opacity:.4}
+.lcm-row{display:flex;align-items:center;gap:8px;margin-top:12px}.lcm-lab{flex:1;font:600 14px var(--bf),sans-serif;color:var(--mute)}
 </style>
 <script>
 {
@@ -1018,11 +1069,12 @@ const FRESH = !['phy.set', 'phy.decks', 'phy.life', 'phy.game', 'phy.asks', 'phy
 // Settings, saved on this phone (the Settings sheet changes them).
 const SET_DEF = {motion: 'full', neon: true, rotate: true, kwtips: true, life: 20, wake: true, lcPlayers: 1, lcFull: true, cur: 'usd', packAuto: true,
   bg: 'brown', acc: 'auto', bri: 100, sat: 100, tsize: 100, hfont: 'fancy', hic: false,
-  aspeed: 'normal', ptrans: 'fade', title: 'shine', stripe: 'five', glint: true, start: 'search', thumbs: true, grid: 'm', kwn: 4, homesl: true, homesets: true,
+  spd: 100, spdTitle: 100, spdStripe: 100, spdGlint: 100, spdTabs: 100, spdLc: 100, ptrans: 'fade', title: 'shine', stripe: 'five', glint: true, start: 'search', thumbs: true, grid: 'm', kwn: 4, homesl: true, homesets: true,
   lcFx: true, lcLow: true, lcSheen: true, lcStyle: 'art', autobak: true,
   theme: 'classic', cbg: '#2e1f14', cacc: '#8fc0ff', bfont: 'inter', panel: 'solid', tex: 'none', rs: '1'};
-const LOOK = ['theme', 'cbg', 'cacc', 'bfont', 'panel', 'tex', 'rs', 'bg', 'acc', 'bri', 'sat', 'tsize', 'hfont', 'hic', 'motion', 'aspeed', 'ptrans', 'title', 'stripe', 'glint', 'neon', 'rotate'];
+const LOOK = ['theme', 'cbg', 'cacc', 'bfont', 'panel', 'tex', 'rs', 'bg', 'acc', 'bri', 'sat', 'tsize', 'hfont', 'hic', 'motion', 'spd', 'spdTitle', 'spdStripe', 'spdGlint', 'spdTabs', 'spdLc', 'ptrans', 'title', 'stripe', 'glint', 'neon', 'rotate'];
 const SET = Object.assign({}, SET_DEF, (() => { try { return JSON.parse(store.get('phy.set')) || {}; } catch (e) { return {}; } })());
+if (SET.aspeed) { if (SET.aspeed !== 'normal') SET.spd = SET.aspeed === 'slow' ? 55 : 200; delete SET.aspeed; } // the old Slow / Normal / Fast choice
 if (SET.neon === false && SET.stripe === 'five') SET.stripe = 'off'; // the old on/off switch
 function applySet(){
   const bc = document.body.classList;
@@ -1033,7 +1085,10 @@ function applySet(){
   bc.toggle('no-glint', !SET.glint); bc.toggle('no-thumbs', !SET.thumbs);
   bc.toggle('no-homesl', !SET.homesl); bc.toggle('no-homesets', !SET.homesets); bc.toggle('no-homekw', !SET.kwn);
   document.body.dataset.pt = SET.ptrans; document.body.dataset.grid = SET.grid;
-  document.documentElement.style.setProperty('--spd', {slow: 1.8, normal: 1, fast: 0.5}[SET.aspeed] || 1);
+  // Speeds are shown as "how fast" (2× = twice as fast); the CSS uses them as duration multipliers.
+  const g = (SET.spd || 100) / 100, hs = document.documentElement.style;
+  hs.setProperty('--spd', (1 / g).toFixed(3));
+  for (const [k, v] of [['title', 'spdTitle'], ['stripe', 'spdStripe'], ['glint', 'spdGlint'], ['tabs', 'spdTabs'], ['lc', 'spdLc']]) hs.setProperty('--spd-' + k, (1 / (g * (SET[v] || 100) / 100)).toFixed(3));
   document.body.classList.toggle('no-kwtips', !SET.kwtips);
   // Colors & brightness
   const h = document.documentElement;
@@ -1259,7 +1314,7 @@ async function renderSheet(){
   else if (it.k === 'gloss') [title, h] = glossView(it.id);
   else if (it.k === 'glosslist') [title, h] = glossList();
   else if (it.k === 'aw') [title, h] = awView(it.id);
-  else if (it.k === 'about' || it.k === 'settings') [title, h] = settingsView();
+  else if (it.k === 'about' || it.k === 'settings') [title, h] = settingsView(it.id);
   else if (it.k === 'drop') [title, h] = dropView(it.id);
   else if (it.k === 'bkabout') [title, h] = bkAboutView();
   else if (it.k === 'ban') [title, h] = banView(it.id);
@@ -2033,7 +2088,7 @@ const GCOL = ['W', 'U', 'B', 'R', 'G', 'M'];
 const GCV = {W: 'var(--W)', U: 'var(--U)', B: '#8a7699', R: 'var(--R)', G: 'var(--G)', M: 'var(--M)'};
 let G = null, gHist = [], gLock = null, gOn = false;
 let gMode = store.get('phy.gmode') || 'life', LC = (() => { try { return JSON.parse(store.get('phy.life')) || null; } catch (e) { return null; } })();
-const lcP = (keep, i) => ({name: (keep && keep[i] && keep[i].name) || '', col: (keep && keep[i] && keep[i].col) || '', art: (keep && keep[i] && keep[i].art) || '',
+const lcP = (keep, i) => ({name: (keep && keep[i] && keep[i].name) || '', col: (keep && keep[i] && keep[i].col) || '', art: (keep && keep[i] && keep[i].art) || '', art2: (keep && keep[i] && keep[i].art2) || '',
   poison: 0, cmd: {}, energy: 0, exp: 0, rad: 0, tax: 0});
 const lcNew = (n, keep, old) => ({start: SET.life, n, life: new Array(n).fill(SET.life), p: Array.from({length: n}, (_, i) => lcP(keep, i)),
   t0: Date.now(), log: [], mon: -1, ini: -1, dn: '', win: -1, turn: {on: !!(old && old.turn && old.turn.on), act: -1, num: 0, ts: 0}});
@@ -2046,72 +2101,83 @@ const lcSave = () => store.set('phy.life', JSON.stringify(LC));
 const lcName = i => LC.p[i].name || (LC.n === 1 ? '' : (i === LC.n - 1 && LCLAY[LC.n][i][1] === 0 ? 'You' : `Player ${i + 1}`));
 const lcCmdMax = i => Math.max(0, ...Object.values(LC.p[i].cmd));
 const lcOut = i => LC.life[i] <= 0 ? '0 life' : LC.p[i].poison >= 10 ? '10 poison' : lcCmdMax(i) >= 21 ? '21 commander damage' : '';
-const lcD = [0, 0, 0, 0], lcT = [0, 0, 0, 0];
+const lcD = [0, 0, 0, 0], lcT = [0, 0, 0, 0], LCU = [];
+const lcSnap = () => { LCU.push(JSON.stringify(LC)); if (LCU.length > 60) LCU.shift(); };
+function lcUndo(){ if (!LCU.length) return; LC = JSON.parse(LCU.pop()); lcD.fill(0); lcT.forEach(clearTimeout); lcSave(); $('#lcgrid').innerHTML = ''; renderLC(); }
 // Panels: color, and which way the number faces (the player across or beside you). TURN lists seats clockwise.
 const LCLAY = {1: [['R', 0]], 2: [['U', 180], ['R', 0]], 3: [['U', 180], ['G', 90], ['R', 270]], 4: [['U', 90], ['B', 270], ['G', 90], ['R', 270]]};
 const LCTURN = {1: [0], 2: [0, 1], 3: [0, 2, 1], 4: [0, 1, 3, 2]};
 const LCCOL = {W: '#c4ad73', U: '#2b6fb3', B: '#4d3d5c', R: '#b8442f', G: '#2e8a55', M: '#a8842c', C: '#77736c', P: '#6d4fa8', O: '#c46a1f', T: '#1f8a8a', N: '#b0487a', K: '#4b5260'};
 const LCSYM = {W: 'W', U: 'U', B: 'B', R: 'R', G: 'G', C: 'C', P: 'P'}; // mana symbol watermark for these colors
 const lcFx = () => SET.lcFx && SET.motion !== 'off';
+const lcK = () => 100 / (SET.spd || 100) * 100 / (SET.spdLc || 100); // effect duration multiplier from the speed sliders
 const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+// Each panel has a "player view" turned to face its player: name and ⋯ along their top edge, − and + at their
+// left and right, life in the middle, counters and (on their turn) the turn bar along their bottom edge.
+const lcCmdSrc = j => LC.p[j].art2 ? [[String(j), LC.p[j].art || lcName(j) || 'Player ' + (j + 1)], [j + 'b', LC.p[j].art2]] : [[String(j), lcName(j) || 'Player ' + (j + 1)]];
 function renderLC(){
   const g = $('#lcgrid'), lay = LCLAY[LC.n];
   document.querySelectorAll('#lcn button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lcn === LC.n));
-  g.classList.toggle('flat', SET.lcStyle === 'flat'); g.classList.toggle('nosheen', !SET.lcSheen);
   if (g.childElementCount !== LC.n) {
-    g.className = 'lcgrid n' + LC.n + (SET.lcStyle === 'flat' ? ' flat' : '') + (SET.lcSheen ? '' : ' nosheen');
-    g.innerHTML = lay.map(([c, rot], i) => `<div class="lp" data-lp="${i}" style="--rot:${rot}deg;--fs:${LC.n === 1 ? '40vw' : LC.n === 2 ? '26vw' : '15vw'};--sd:${-i * 2.3}s" role="group" aria-label="Player ${i + 1}">
-      <div class="bg"><span class="art"></span><span class="wm"></span><span class="sheen"></span><span class="vign"></span><span class="ring"></span></div>
-      <span class="zone m"></span><span class="zone p"></span>${rot % 180 ? '' : rot ? '<span class="pm m">+</span><span class="pm p">−</span>' : '<span class="pm m">−</span><span class="pm p">+</span>'}
-      <div class="face"><div class="tags"></div><button class="lpm" data-lpm="${i}" aria-label="Player options">⋯</button><small class="dl"></small><b></b><i></i><div class="badges2"></div>
-      <div class="stamp"></div><div class="crown">Winner!</div></div></div>`).join('');
+    g.innerHTML = lay.map(([c, rot], i) => `<div class="lp" data-lp="${i}" data-r="${rot}" style="--rot:${rot}deg;--sd:${-i * 2.3}s" role="group" aria-label="Player ${i + 1}">
+      <div class="bg"><span class="art a1"></span><span class="art a2"></span><span class="wm"></span><span class="sheen"></span><span class="vign"></span><span class="ring"></span></div>
+      <span class="zone m"></span><span class="zone p"></span>
+      <div class="pv">
+        <div class="ptop"><span class="nm"></span><span class="tags"></span><button class="lpm" data-lpm="${i}" aria-label="Player options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+        <span class="pm m">−</span><span class="pm p">+</span>
+        <div class="pmid"><small class="dl"></small><b class="lnum"></b></div>
+        <div class="pbot"><div class="badges2"></div><div class="tbar"><span class="tt"></span><button class="endturn" data-endturn>End turn ›</button></div>
+          <div class="wbar"><span class="ws"></span><button class="endturn" data-lcnew>New game</button></div></div>
+        <div class="stamp"></div>
+      </div></div>`).join('');
   }
+  g.className = 'lcgrid n' + LC.n + (SET.lcStyle === 'flat' ? ' flat' : '') + (SET.lcSheen ? '' : ' nosheen');
   const alive = LC.life.map((_, i) => i).filter(i => !lcOut(i));
   const win = LC.n > 1 && alive.length === 1 ? alive[0] : -1;
-  if (win !== LC.win) { const was = LC.win; LC.win = win; lcSave(); if (win >= 0 && was !== win) setTimeout(() => lcConfetti(g.children[win]), 60); }
+  if (win !== LC.win) { const was = LC.win; LC.win = win; if (win >= 0 && was !== win) { LC.wonAt = Date.now(); setTimeout(() => lcConfetti(g.children[win]), 60); } lcSave(); }
   g.querySelectorAll('.lp').forEach((p, i) => {
     const pl = LC.p[i], out = lcOut(i), cm = lcCmdMax(i), col = pl.col || lay[i][0];
     p.style.setProperty('--pc', LCCOL[col] || LCCOL.R);
-    const pic = pl.art ? cardPic(pl.art, 'art_crop') : '';
-    const art = p.querySelector('.art'); if (art.dataset.src !== pic) { art.dataset.src = pic; art.style.backgroundImage = pic ? `url("${pic}")` : ''; }
-    p.classList.toggle('hasart', !!pic);
+    const pic = pl.art ? cardPic(pl.art, 'art_crop') : '', pic2 = pl.art && pl.art2 ? cardPic(pl.art2, 'art_crop') : '';
+    for (const [sel, u] of [['.a1', pic], ['.a2', pic2]]) { const el = p.querySelector('.art' + sel); if (el.dataset.src !== u) { el.dataset.src = u; el.style.backgroundImage = u ? `url("${u}")` : ''; } }
+    p.classList.toggle('hasart', !!pic); p.classList.toggle('duo', !!pic2);
     p.querySelector('.wm').style.backgroundImage = !pic && LCSYM[col] ? `url("https://svgs.scryfall.io/card-symbols/${LCSYM[col]}.svg")` : '';
-    p.querySelector('b').textContent = LC.life[i];
+    p.querySelector('.lnum').textContent = LC.life[i];
     const dl = p.querySelector('.dl'), d = lcD[i];
     dl.textContent = d ? (d > 0 ? '+' : '−') + Math.abs(d) : ''; dl.className = 'dl' + (d > 0 ? ' up' : d < 0 ? ' dn' : '');
-    p.querySelector('i').textContent = lcName(i) + (pl.art && !pl.name ? '' : '');
-    const B = (k, ic, v, t) => v ? `<span class="bdg ${k}" title="${t}">${ic} ${v}</span>` : '';
+    p.querySelector('.nm').textContent = lcName(i) || (pl.art ? pl.art.split(',')[0] : '');
+    const B = (k, ic, v, t) => v ? `<span class="bdg ${k}" title="${t}">${ic}<b>${v}</b></span>` : '';
     p.querySelector('.badges2').innerHTML = B('poi', '☠', pl.poison, 'Poison') + B('cmd', '⚔', cm, 'Most commander damage from one commander') + B('en', 'ϟ', pl.energy, 'Energy')
       + B('xp', '✦', pl.exp, 'Experience') + B('rad', '☢', pl.rad, 'Rad counters') + B('tax', '⟳', pl.tax ? '+' + pl.tax * 2 : 0, 'Commander tax');
     p.querySelector('.tags').innerHTML = (LC.mon === i ? '<span class="tag mon">♛ Monarch</span>' : '') + (LC.ini === i ? '<span class="tag ini">◆ Initiative</span>' : '');
     const st = p.querySelector('.stamp'); if (st.textContent !== (out ? 'Defeated' : '')) st.textContent = out ? 'Defeated' : '';
     st.title = out;
     p.classList.toggle('dead', !!out);
-    p.classList.toggle('low', !out && LC.n >= 1 && LC.life[i] <= Math.max(5, Math.round(LC.start / 4)) && SET.lcLow);
+    p.classList.toggle('low', !out && LC.life[i] <= Math.max(5, Math.round(LC.start / 4)) && SET.lcLow);
     p.classList.toggle('win', i === win);
     p.classList.toggle('turn', LC.turn.on && LC.turn.act === i && win < 0);
+    if (i === win) p.querySelector('.ws').innerHTML = `<b class="wc">♛ Winner!</b> ${clock((LC.wonAt || Date.now()) - LC.t0)}${LC.turn.on && LC.turn.num ? ` · turn ${LC.turn.num}` : ''}`;
   });
   lcTurnUI();
 }
 function lcTurnUI(){
-  const t = LC.turn, pill = $('#lcturn'), dn = $('#lcdn');
-  pill.hidden = !(t.on && LC.n > 1);
-  if (!pill.hidden) pill.innerHTML = t.act < 0 ? 'Start turns ▸' : `<b>Turn ${t.num}</b><span>${esc(lcName(t.act) || 'Player ' + (t.act + 1))} · ${clock(Date.now() - t.ts)}</span><em>Pass ▸</em>`;
-  dn.hidden = !LC.dn; if (LC.dn) dn.textContent = LC.dn === 'day' ? '☀ Day' : '☾ Night';
+  const t = LC.turn, g = $('#lcgrid');
+  if (t.on && t.act >= 0 && LC.n > 1) { const p = g.children[t.act]; if (p) p.querySelector('.tt').innerHTML = `<b>Turn ${t.num}</b> · ${clock(Date.now() - t.ts)}`; }
+  const m = $('#lcmenu'); m.dataset.dn = LC.dn || ''; m.dataset.turns = t.on && LC.n > 1 && t.act < 0 ? 'start' : '';
 }
 function lcPassTurn(){
   const t = LC.turn, ord = LCTURN[LC.n], alive = i => !lcOut(i);
   if (t.act < 0) { t.act = ord.find(alive) ?? ord[0]; t.num = 1; }
   else { let k = ord.indexOf(t.act); for (let n = 0; n < ord.length; n++) { k = (k + 1) % ord.length; if (alive(ord[k])) break; } t.act = ord[k]; t.num++; }
   t.ts = Date.now(); lcSave(); renderLC();
-  const p = $('#lcgrid').children[t.act]; if (p && lcFx()) p.animate([{transform: 'scale(.97)'}, {transform: 'scale(1)'}], {duration: 260, easing: 'cubic-bezier(.2,1.4,.4,1)'});
+  const p = $('#lcgrid').children[t.act]; if (p && lcFx()) p.animate([{transform: 'scale(.97)'}, {transform: 'scale(1)'}], {duration: 260 * lcK(), easing: 'cubic-bezier(.2,1.4,.4,1)'});
 }
 // Confetti over the winner's panel.
 function lcConfetti(p){
   if (!p || !lcFx()) return;
   const cols = ['#ffe27a', '#4cc3ff', '#c98bff', '#ff6464', '#3df59a', '#fff'];
   const box = document.createElement('div'); box.className = 'confetti';
-  box.innerHTML = Array.from({length: 46}, (_, k) => `<i style="left:${Math.random() * 100}%;background:${cols[k % cols.length]};--dx:${(Math.random() - .5) * 120}px;--r:${Math.random() * 720 - 360}deg;animation-delay:${Math.random() * .5}s;animation-duration:${1.6 + Math.random() * 1.2}s"></i>`).join('');
+  box.innerHTML = Array.from({length: 46}, (_, k) => `<i style="left:${Math.random() * 100}%;background:${cols[k % cols.length]};--dx:${(Math.random() - .5) * 120}px;--r:${Math.random() * 720 - 360}deg;animation-delay:${Math.random() * .5}s;animation-duration:${(1.6 + Math.random() * 1.2) * lcK()}s"></i>`).join('');
   p.append(box); setTimeout(() => box.remove(), 3600);
 }
 // Player options: name, commander art, color, counters, commander damage, monarch and initiative.
@@ -2123,7 +2189,8 @@ function lcPlayerPop(i){
     <input class="field" id="lcpname" value="${esc(pl.name)}" placeholder="Name" aria-label="Name" data-pi="${i}">
     <p class="lcsec">Commander art</p>
     <div class="lccmd"><input class="field" id="lccmd" value="${esc(pl.art)}" placeholder="Type your commander's name" aria-label="Commander" autocomplete="off" autocapitalize="words">${pl.art ? '<button class="link" data-pclear>Remove</button>' : ''}</div>
-    <div class="lcsugg" id="lccmdsug"></div>
+    <div class="lcsugg" id="lccmdsug" data-for="art"></div>
+    ${pl.art ? `<div class="lccmd" style="margin-top:8px"><input class="field" id="lccmd2" value="${esc(pl.art2 || '')}" placeholder="Partner or background (optional)" aria-label="Second commander" autocomplete="off" autocapitalize="words">${pl.art2 ? '<button class="link" data-pclear2>Remove</button>' : ''}</div><div class="lcsugg" id="lccmdsug2" data-for="art2"></div>` : ''}
     <p class="lcsec">Color</p>
     <div class="swatches">${Object.entries(LCCOL).map(([k, c]) => `<button data-pcol="${k}" style="background:${c}" aria-label="Color" aria-pressed="${(pl.col || LCLAY[LC.n][i][0]) === k}"></button>`).join('')}</div>
     ${LC.n > 1 ? `<div class="lctoggles"><button class="cpill${LC.mon === i ? ' on' : ''}" data-ptag="mon">♛ ${LC.mon === i ? 'Monarch' : 'Make monarch'}</button><button class="cpill${LC.ini === i ? ' on' : ''}" data-ptag="ini">◆ ${LC.ini === i ? 'Has the initiative' : 'Take the initiative'}</button></div>` : ''}
@@ -2131,44 +2198,48 @@ function lcPlayerPop(i){
     ${step('poison', pl.poison, '☠ Poison', '10 or more and they lose')}
     ${step('energy', pl.energy, 'ϟ Energy')}${step('exp', pl.exp, '✦ Experience')}${step('rad', pl.rad, '☢ Rad')}
     ${step('tax', pl.tax, '⟳ Commander casts', pl.tax ? `Tax: {${pl.tax * 2}} more` : 'Each cast from the command zone costs {2} more')}
-    ${others.length ? `<p class="lcsec">Commander damage taken</p><p class="small mute" style="margin:0 0 4px">It also takes away life; 21 from one commander and they lose.</p>` + others.map(j => step('cmd' + j, pl.cmd[j] || 0, 'From ' + esc(lcName(j) || 'Player ' + (j + 1)))).join('') : ''}
+    ${others.length ? `<p class="lcsec">Commander damage taken</p><p class="small mute" style="margin:0 0 4px">It also takes away life; 21 from one commander and they lose.</p>` + others.flatMap(j => lcCmdSrc(j).map(([key, lab]) => step('cmd' + key, pl.cmd[key] || 0, 'From ' + esc(lab)))).join('') : ''}
     <div class="btns" style="margin-bottom:0"><button class="btn pri" data-lcclose>Done</button></div>`);
   $('#lcpopin').dataset.pi = i;
 }
-function lcCmdSugg(q){
-  q = norm(q); const box = $('#lccmdsug'); if (!box) return;
+function lcCmdSugg(q, which){
+  q = norm(q); const box = $(which === 'art2' ? '#lccmdsug2' : '#lccmdsug'); if (!box) return;
   if (!C || q.length < 2) { box.innerHTML = ''; return; }
   // Commanders are usually "Name, Title": those come first, then other names that start with what was typed, then the rest.
   const a = [], b = [], c2 = [];
   for (const c of C) { const n = norm(c[0]); if (!n.includes(q)) continue; if (n.startsWith(q) && /, /.test(c[0])) a.push(c[0]); else if (n.startsWith(q)) b.push(c[0]); else if (c2.length < 6) c2.push(c[0]); }
   const hit = [...a, ...b, ...c2].slice(0, 6);
-  box.innerHTML = hit.map(n => { const u = cardPic(n, 'art_crop'); return `<button data-pcmd="${esc(n)}">${u ? `<img src="${u}" alt="" loading="lazy">` : ''}<span>${esc(n)}</span></button>`; }).join('');
+  box.innerHTML = hit.map(n => { const u = cardPic(n, 'art_crop'); return `<button data-pcmd="${esc(n)}" data-w="${which || 'art'}">${u ? `<img src="${u}" alt="" loading="lazy">` : ''}<span>${esc(n)}</span></button>`; }).join('');
 }
 $('#lcgrid').addEventListener('click', e => { const b = e.target.closest('[data-lpm]'); if (b) lcPlayerPop(+b.dataset.lpm); });
 $('#lcpop').addEventListener('click', e => {
   if (e.target === $('#lcpop') || e.target.closest('[data-lcclose]')) { $('#lcpop').hidden = true; return; }
-  const dv = e.target.closest('[data-die]'); if (dv) { const n = dv.dataset.die, r = n === 'coin' ? (Math.random() < .5 ? 'Heads' : 'Tails') : 1 + Math.floor(Math.random() * +n);
-    const box = $('#droll'); box.classList.remove('spin'); void box.offsetWidth; box.classList.add('spin');
-    box.innerHTML = `<b>${r}</b><small>${n === 'coin' ? 'Coin flip' : 'd' + n}</small>`;
+  const dv = e.target.closest('[data-die]'); if (dv) { const n = dv.dataset.die, roll = () => n === 'coin' ? (Math.random() < .5 ? 'Heads' : 'Tails') : 1 + Math.floor(Math.random() * +n), r = roll();
+    const box = $('#droll'), lab = n === 'coin' ? 'Coin flip' : 'd' + n;
+    if (lcFx()) { let k = 0; clearInterval(box._t); box._t = setInterval(() => { box.innerHTML = `<b class="rolling">${roll()}</b><small>${lab}</small>`; if (++k >= 9) { clearInterval(box._t); box.classList.remove('spin'); void box.offsetWidth; box.classList.add('spin'); box.innerHTML = `<b>${r}</b><small>${lab}</small>`; } }, 55 * (SET.spdLc ? 100 / SET.spdLc : 1)); }
+    else box.innerHTML = `<b>${r}</b><small>${lab}</small>`;
     const h = $('#dhist'); h.textContent = [`${n === 'coin' ? 'coin' : 'd' + n}: ${r}`].concat(h.textContent ? h.textContent.split(' · ') : []).slice(0, 6).join(' · '); return; }
   const pi = $('#lcpopin').dataset.pi; if (pi === undefined || pi === '') return;
   const i = +pi, pl = LC.p[i]; if (!pl) return;
+  if (e.target.closest('[data-pcol],[data-ps],[data-ptag],[data-pcmd],[data-pclear]')) lcSnap();
   const sw = e.target.closest('[data-pcol]'); if (sw) { pl.col = sw.dataset.pcol; lcSave(); renderLC(); $('#lcpopin').querySelectorAll('[data-pcol]').forEach(x => x.setAttribute('aria-pressed', x === sw)); return; }
-  const cm = e.target.closest('[data-pcmd]'); if (cm) { pl.art = cm.dataset.pcmd; if (!pl.name) pl.name = cm.dataset.pcmd.split(/,| \/\/ /)[0].slice(0, 18); lcSave(); renderLC(); lcPlayerPop(i); return; }
-  if (e.target.closest('[data-pclear]')) { pl.art = ''; lcSave(); renderLC(); lcPlayerPop(i); return; }
+  const cm = e.target.closest('[data-pcmd]'); if (cm) { const w = cm.dataset.w === 'art2' ? 'art2' : 'art'; pl[w] = cm.dataset.pcmd; if (w === 'art' && !pl.name) pl.name = cm.dataset.pcmd.split(/,| \/\/ /)[0].slice(0, 18); lcSave(); renderLC(); lcPlayerPop(i); return; }
+  if (e.target.closest('[data-pclear]')) { pl.art = ''; pl.art2 = ''; lcSave(); renderLC(); lcPlayerPop(i); return; }
+  if (e.target.closest('[data-pclear2]')) { pl.art2 = ''; for (const q of LC.p) for (const key of Object.keys(q.cmd)) if (key === i + 'b') delete q.cmd[key]; lcSave(); renderLC(); lcPlayerPop(i); return; }
   const tg = e.target.closest('[data-ptag]'); if (tg) { const k = tg.dataset.ptag; LC[k] = LC[k] === i ? -1 : i; lcSave(); renderLC(); lcPlayerPop(i); return; }
   const st = e.target.closest('[data-ps]'); if (st) {
     const k = st.dataset.ps, v = +st.dataset.v;
-    if (k.startsWith('cmd')) { const j = +k.slice(3), now = pl.cmd[j] || 0, nv = Math.max(0, now + v); if (nv !== now) { pl.cmd[j] = nv; lcChange(i, -(nv - now)); } }
+    if (k.startsWith('cmd')) { const j = k.slice(3), now = pl.cmd[j] || 0, nv = Math.max(0, now + v); if (nv !== now) { pl.cmd[j] = nv; lcChange(i, -(nv - now), true); } }
     else pl[k] = Math.max(0, (pl[k] || 0) + v);
-    lcSave(); renderLC(); st.parentElement.querySelector('b').textContent = k.startsWith('cmd') ? pl.cmd[+k.slice(3)] || 0 : pl[k];
+    lcSave(); renderLC(); st.parentElement.querySelector('b').textContent = k.startsWith('cmd') ? pl.cmd[k.slice(3)] || 0 : pl[k];
     if (k === 'tax') { const sm = st.closest('.lcrow').querySelector('small'); if (sm) sm.textContent = pl.tax ? `Tax: {${pl.tax * 2}} more` : 'Each cast from the command zone costs {2} more'; }
     return;
   }
 });
 $('#lcpop').addEventListener('input', e => {
   if (e.target.id === 'lcpname') { LC.p[+e.target.dataset.pi].name = e.target.value.trim().slice(0, 18); lcSave(); renderLC(); }
-  if (e.target.id === 'lccmd') lcCmdSugg(e.target.value);
+  if (e.target.id === 'lccmd') lcCmdSugg(e.target.value, 'art');
+  if (e.target.id === 'lccmd2') lcCmdSugg(e.target.value, 'art2');
 });
 $('#lcdice').addEventListener('click', () => (($('#lcpopin').dataset.pi = ''), lcPop(`<h3>Dice &amp; coin</h3><div class="droll" id="droll"><b>–</b><small>Tap a die</small></div>
   <div class="dice">${['4', '6', '8', '10', '12', '20'].map(n => `<button data-die="${n}">d${n}</button>`).join('')}<button data-die="coin" style="grid-column:span 2">Flip a coin</button></div>
@@ -2183,18 +2254,20 @@ $('#lcfirst').addEventListener('click', () => {
   const steps = ps.length * 3 + win; let k = 0;
   const tick = () => { ps.forEach(x => x.classList.remove('pick')); ps[k % ps.length].classList.add('pick');
     if (k === steps) { setTimeout(() => { ps[win].classList.remove('pick'); done(); navigator.vibrate && navigator.vibrate(30); }, 350); return; }
-    k++; setTimeout(tick, 70 + k * k * 1.6); };
+    k++; setTimeout(tick, (70 + k * k * 1.6) * lcK()); };
   tick();
 });
-function lcChange(i, v){
+function lcChange(i, v, nosnap){
+  if (!nosnap) lcSnap();
   LC.life[i] += v; lcD[i] += v; clearTimeout(lcT[i]);
   // A burst of taps becomes one line in the history once it settles.
   lcT[i] = setTimeout(() => { if (lcD[i]) { LC.log.push({i, d: lcD[i], l: LC.life[i], t: Date.now()}); if (LC.log.length > 400) LC.log.splice(0, LC.log.length - 400); lcSave(); } lcD[i] = 0; renderLC(); }, 2200);
   lcSave(); renderLC();
   const p = $('#lcgrid').children[i];
   if (p && lcFx()) {
-    p.querySelector('.face b').animate([{transform: 'scale(1)'}, {transform: 'scale(1.09)', color: v > 0 ? '#d4ffe3' : '#ffd6d0'}, {transform: 'scale(1)'}], {duration: 240, easing: 'ease-out'});
-    const dl = p.querySelector('.dl'); dl.animate([{transform: 'scale(.7)', opacity: .4}, {transform: 'scale(1.12)', opacity: 1}, {transform: 'scale(1)'}], {duration: 220, easing: 'ease-out'});
+    const k = lcK();
+    p.querySelector('.lnum').animate([{transform: 'scale(1)'}, {transform: 'scale(1.09)', color: v > 0 ? '#d4ffe3' : '#ffd6d0'}, {transform: 'scale(1)'}], {duration: 240 * k, easing: 'ease-out'});
+    const dl = p.querySelector('.dl'); dl.animate([{transform: 'scale(.7)', opacity: .4}, {transform: 'scale(1.12)', opacity: 1}, {transform: 'scale(1)'}], {duration: 220 * k, easing: 'ease-out'});
   }
 }
 function lcHistView(){
@@ -2627,7 +2700,8 @@ $('#scan').addEventListener('click', e => {
 const swRow = (key, title, sub, on) => `<li class="srow"><label><span class="t">${title}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" class="sw" data-opt="${key}"${on ? ' checked' : ''}></label></li>`;
 const wideRow = (key, title, opts, sub) => `<li class="srow wide"><div class="t">${title}${sub ? `<small>${sub}</small>` : ''}</div><div class="sws">${opts.map(([v, l, c]) => `<button data-opt="${key}" data-v="${v}" aria-pressed="${String(SET[key]) === String(v)}"${c ? '' : ' class="plain"'}>${c ? `<i style="background:${c}"></i>` : ''}${l}</button>`).join('')}</div></li>`;
 const colorRow = (key, title) => `<li class="srow"><div class="t">${title}<small>${esc(SET[key])}</small></div><input type="color" class="cpick" data-opt="${key}" value="${esc(SET[key])}" aria-label="${title}"></li>`;
-const rangeRow = (key, title, min, max, step) => `<li class="srow wide"><div class="t">${title}<b class="rv" id="rv-${key}">${SET[key]}%</b></div><input type="range" class="rng" data-opt="${key}" min="${min}" max="${max}" step="${step}" value="${SET[key]}" aria-label="${title}"></li>`;
+const rvText = (v, u) => u === 'x' ? (v / 100).toFixed(2).replace(/0$/, '') + '×' : v + '%';
+const rangeRow = (key, title, min, max, step, u) => `<li class="srow wide"><div class="t">${title}<b class="rv" id="rv-${key}" data-u="${u || ''}">${rvText(SET[key], u)}</b></div><input type="range" class="rng" data-opt="${key}" min="${min}" max="${max}" step="${step}" value="${SET[key]}" aria-label="${title}" list="${u === 'x' ? 'rng1x' : ''}"></li>`;
 const segRow = (key, title, opts) => `<li class="srow"><div class="t">${title}</div><div class="fopts">${opts.map(([v, l]) => `<button data-opt="${key}" data-v="${v}" aria-pressed="${String(SET[key]) === String(v)}">${l}</button>`).join('')}</div></li>`;
 /* ---------- backups: everything you save in the app, copied to your PC (and to a file when you ask) ---------- */
 // Deleting the Home Screen app deletes what it saved on the phone. A copy on your PC (through the helper) or in a
@@ -2716,100 +2790,128 @@ document.addEventListener('change', async e => {
 // Leaving the app (switching away or locking the phone) sends anything not yet backed up.
 document.addEventListener('visibilitychange', () => { if (document.hidden && BAK.dirty && SET.autobak && !BAK.hold) { clearTimeout(BAK.timer); bakNow(true); } });
 
-function settingsView(){
-  const asks = (() => { try { return JSON.parse(store.get('phy.asks') || '[]').length; } catch (e) { return 0; } })(), nd = decks().length;
-  const src = [
-    R && [`Comprehensive Rules`, `Effective ${R.effective}, from Wizards of the Coast`, R.source],
-    [`Cards, rulings and pictures`, `Scryfall${C ? ` · ${C.length.toLocaleString()} cards` : ''}. Not made or endorsed by Scryfall.`, 'https://scryfall.com/docs/api'],
-    [`Two-card combos`, 'Commander Spellbook, refreshed weekly', 'https://commanderspellbook.com'],
-    [`Secret Lair drops and new sets`, 'Scryfall, plus drop announcements', 'https://scryfall.com/sets/sld'],
-    [`The Judge`, 'Google Gemma 4 running on your PC through llama.cpp', 'https://github.com/ggml-org/llama.cpp'],
-  ].filter(Boolean);
-  const log = $('#aboutsrc details');
-  return ['Settings', `<h2>Settings</h2>
-  <p class="sec">Theme</p><ul class="list slist">
-    ${wideRow('theme', 'Theme', [...Object.entries(THEMES).map(([k, t]) => [k, t.t, t.sw]), ['custom', 'Custom', 'conic-gradient(#ffe27a,#4cc3ff,#c98bff,#ff6464,#3df59a,#ffe27a)']], 'Sets colors, fonts, corners and background in one tap')}
-    ${wideRow('panel', 'Boxes', [['solid', 'Solid'], ['glass', 'Glass'], ['outline', 'Outline']])}
-    ${wideRow('tex', 'Background pattern', [['none', 'None'], ['vignette', 'Vignette'], ['glow', 'Mana glow'], ['ripples', 'Ripples'], ['dots', 'Dots']])}
-    ${segRow('rs', 'Corners', [['0.35', 'Sharp'], ['0.7', 'Soft'], ['1', 'Round'], ['1.4', 'Rounder']])}
-    ${wideRow('bfont', 'Text font', [['inter', 'Inter'], ['system', 'iPhone'], ['rounded', 'Rounded'], ['serif', 'Serif']])}
-  </ul>
-  <p class="sec">Colors &amp; brightness</p><ul class="list slist">
-    ${wideRow('bg', 'Background', [['custom', 'My color', SET.cbg],['brown', 'Card brown', '#3b2a1d'], ['deep', 'Deep brown', '#2b1d13'], ['black', 'Black', '#000'], ['night', 'Night blue', '#1b2432'], ['forest', 'Forest', '#1b2b22'], ['plum', 'Plum', '#2c1f36']])}
-    ${wideRow('acc', 'Highlight color', [['auto', 'Each section', 'conic-gradient(var(--W) 0 20%,var(--U) 0 40%,var(--B) 0 60%,var(--R) 0 80%,var(--G) 0)'], ['X', 'My color', SET.cacc], ['W', 'White', 'var(--W)'], ['U', 'Blue', 'var(--U)'], ['B', 'Black', 'var(--B)'], ['R', 'Red', 'var(--R)'], ['G', 'Green', 'var(--G)'], ['M', 'Gold', 'var(--M)']], 'Each section has its own color, or pick one for everything')}
-    ${SET.bg === 'custom' ? colorRow('cbg', 'Background color') : ''}
-    ${SET.acc === 'X' ? colorRow('cacc', 'Highlight color') : ''}
-    ${rangeRow('bri', 'Brightness', 70, 130, 5)}
-    ${rangeRow('sat', 'Color strength', 40, 170, 10)}
-    ${segRow('tsize', 'Text size', [[90, 'S'], [100, 'M'], [112, 'L'], [125, 'XL']])}
-    ${segRow('hfont', 'Heading font', [['fancy', 'Fantasy'], ['book', 'Book'], ['plain', 'Plain']])}
-    ${swRow('hic', 'High contrast text', 'Lighter small text and outlined boxes', SET.hic)}
-    <li class="srow"><div class="t">Back to the original look</div><button class="link" data-act="lookreset">Reset</button></li>
-  </ul>
-  <p class="sec">Animations</p><ul class="list slist">
-    ${wideRow('motion', 'Animations', [['full', 'Full'], ['calm', 'Calm'], ['off', 'Off']], 'Calm stops the effects that keep moving; Off stops all movement')}
-    ${segRow('aspeed', 'Speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']])}
-    ${segRow('ptrans', 'Switching tabs', [['none', 'Instant'], ['fade', 'Fade'], ['slide', 'Slide']])}
-    ${wideRow('title', 'App name', [['shine', 'Moving colors', 'linear-gradient(90deg,#ffd23f,#4cc3ff,#c98bff,#ff6464,#3df59a)'], ['still', 'Still colors', 'linear-gradient(90deg,#4cc3ff,#c98bff)'], ['gold', 'Gold', 'linear-gradient(90deg,#fff3c4,#d8b25a)'], ['white', 'White', '#fffaf0']])}
-    ${wideRow('stripe', 'Color stripe', [['five', 'Five colors', 'linear-gradient(90deg,#ffe27a,#1f8bff,#a25bff,#ff3b2f,#2bd47a)'], ['section', 'Section color', 'var(--vc)'], ['gold', 'Gold', 'linear-gradient(90deg,#b8862f,#ffe9a8)'], ['off', 'Off', 'transparent']])}
-    ${swRow('glint', 'Tab bar shine', 'A soft light sweeps over the selected tab', SET.glint)}
-    ${swRow('rotate', 'Rotate the app name', 'Now and then shows one of its other names', SET.rotate)}
-  </ul>
-  <p class="sec">Layout</p><ul class="list slist">
-    ${wideRow('start', 'Open the app on', [['search', 'Search'], ['rules', 'Rules'], ['brackets', 'Brackets'], ['ask', 'The Judge'], ['game', 'Game'], ['last', 'Where I left off']])}
-    ${segRow('kwn', 'Keyword tiles on Search', [[0, 'None'], [4, '4'], [6, '6'], [8, '8']])}
-    ${swRow('homesl', 'Secret Lair drops on Search', '', SET.homesl)}
-    ${swRow('homesets', 'New sets on Search', '', SET.homesets)}
-    ${swRow('thumbs', 'Card pictures in search results', 'Off saves data', SET.thumbs)}
-    ${segRow('grid', 'Card picture size', [['s', 'S'], ['m', 'M'], ['l', 'L']])}
-  </ul>
-  <p class="sec">Keywords</p><ul class="list slist">
-    ${swRow('kwtips', 'Explain keywords when tapped', 'Keywords like deathtouch get a dotted underline: tap for what they do', SET.kwtips)}
-  </ul>
-  <p class="sec">Game</p><ul class="list slist">
-    ${segRow('lcPlayers', 'Life counter players', [[1, '1'], [2, '2'], [3, '3'], [4, '4']])}
-    ${segRow('life', 'Life counter starts at', [[20, '20'], [30, '30'], [40, '40']])}
-    ${swRow('wake', 'Keep the screen on', 'While the Game tab is open', SET.wake)}
-    ${swRow('lcFull', 'Life counter full screen', 'Edge to edge; the middle button opens the menu', SET.lcFull)}
-    ${segRow('lcStyle', 'Life panels', [['art', 'Rich'], ['flat', 'Flat']])}
-    ${swRow('lcFx', 'Tap effects', 'Ripples, bouncing numbers and confetti for the winner', SET.lcFx)}
-    ${swRow('lcSheen', 'Moving shine on panels', '', SET.lcSheen)}
-    ${swRow('lcLow', 'Low life warning', 'The panel glows red at a quarter of starting life', SET.lcLow)}
-  </ul>
-  <p class="sec">The Judge</p><ul class="list slist">
-    ${swRow('think', 'Think it through by default', 'Slower, for tricky stacks and layers', $('#askthink').checked)}
-    <li class="srow"><div class="t">Your PC<small>${esc(HELPER.replace('https://', ''))}</small></div><button class="link" data-act="ping">Test</button></li>
-  </ul>
-  <p class="sec">Prices</p><ul class="list slist">
-    ${segRow('cur', 'Show prices in', [['usd', 'US $ · TCGplayer'], ['eur', '€ · Cardmarket']])}
-  </ul>
-  <p class="sec">Backup</p><ul class="list slist">
-    ${swRow('autobak', 'Back up to my PC automatically', 'Settings, decks, games and the Judge, a few seconds after each change', SET.autobak)}
-    <li class="srow"><div class="t">Backup on your PC<small id="bakst">${esc(bakStatus())}</small></div><button class="link" data-act="baknow">Back up now</button></li>
-    <li class="srow"><div class="t">Restore from your PC<small>If you deleted the app or use a new phone</small></div><button class="link" data-act="bakpc">Restore</button></li>
-    <li class="srow"><div class="t">Backup file<small>${bakInfo().file ? 'Last saved ' + ago(bakInfo().file) : 'Save one to Files, or load one'}</small></div><span class="sctl"><button class="link" data-act="bakfile">Save</button><label class="link">Load<input type="file" id="bakload" accept="application/json,.json" hidden></label></span></li>
-  </ul>
-  <p class="sec">Offline</p><ul class="list slist">
-    ${packRow()}
-    ${swRow('packAuto', 'Keep it up to date', 'Refreshes the offline copy once a week when you are online', SET.packAuto)}
-  </ul>
-  <p class="sec">Data on this phone</p><ul class="list slist">
-    <li class="srow"><div class="t">Past questions<small>${asks} saved</small></div><button class="link" data-act="clrasks"${asks ? '' : ' disabled'}>Clear</button></li>
-    <li class="srow"><div class="t">Saved decks<small>${nd} saved</small></div><button class="link" data-act="clrdecks"${nd ? '' : ' disabled'}>Delete all</button></li>
-    <li class="srow"><div class="t">Offline copy<small id="setstore">Rules, cards and pictures kept for offline use</small></div><button class="link" data-act="clrcache">Clear</button></li>
-  </ul>
-  <p class="sec">Sources</p><ul class="list">
-    ${src.map(([t, d, u]) => `<li><a class="row" href="${esc(u)}" target="_blank" rel="noopener"><span class="t">${t}<small>${esc(d)}</small></span></a></li>`).join('')}
-    ${B ? B.sources.map(x => `<li><a class="row" href="${esc(x.u)}" target="_blank" rel="noopener"><span class="t">${esc(x.t)}<small>Brackets and Game Changers</small></span></a></li>`).join('') : ''}
-  </ul>
-  <p class="sec">About</p>
-  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v1.1.0</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
-  ${log ? log.outerHTML : ''}`];
+// Settings: a short list of topics; each opens its own page (back arrow returns to the list).
+const SPAGES = [
+  ['look', 'Theme & colors', 'M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.6-9-7.6zM7.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z', '#c98bff'],
+  ['text', 'Text', 'M4 7V5h16v2M9 19h6M12 5v14', '#4cc3ff'],
+  ['motion', 'Animations & speed', 'M13 2 4 14h7l-1 8 9-12h-7z', '#ffd23f'],
+  ['home', 'Home & search', 'M3 11 12 4l9 7M5 10v10h14V10', '#3df59a'],
+  ['life', 'Life counter', 'M12 21s-7-4.4-9.3-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z', '#ff6464'],
+  ['judge', 'The Judge', 'M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z', '#f1e8c8'],
+  ['cards', 'Cards & prices', 'M4 5h11v14H4zM15 8l5 1-2 12-5-1', '#d8b25a'],
+  ['data', 'Backup & offline', 'M12 3v12m-4-4 4 4 4-4M5 21h14', '#8fc0ff'],
+  ['about', 'About', 'M12 8h.01M11 12h1v5h1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', '#c9b39a'],
+];
+function settingsSummary(k){
+  const T = THEMES[SET.theme];
+  return ({look: (T ? T.t : 'Custom') + ' theme', text: {90: 'Small', 100: 'Medium', 112: 'Large', 125: 'Extra large'}[SET.tsize] + ' text',
+    motion: SET.motion === 'off' ? 'Off' : (SET.motion === 'calm' ? 'Calm · ' : '') + (SET.spd / 100).toFixed(2).replace(/\.?0+$/, '') + '× speed',
+    home: 'Opens on ' + ({search: 'Search', rules: 'Rules', brackets: 'Brackets', ask: 'The Judge', game: 'Game', last: 'where you left off'}[SET.start] || 'Search'),
+    life: `${SET.lcPlayers} player${SET.lcPlayers > 1 ? 's' : ''} · ${SET.life} life`, judge: $('#askthink').checked ? 'Thinks it through' : 'Quick answers',
+    cards: SET.cur === 'eur' ? 'Prices in €' : 'Prices in US $', data: SET.autobak ? (bakInfo().pc ? 'Backed up ' + ago(bakInfo().pc) : 'Automatic backup on') : 'Automatic backup off', about: APPV})[k] || '';
 }
+function settingsView(page){
+  if (!page) return ['Settings', `<div class="shead"><b>MTG Officiated™</b><span class="ver">${APPV}</span></div>
+    <ul class="list slist smenu">${SPAGES.map(([k, t, ic, c]) => `<li><button class="row" data-spage="${k}"><span class="sic" style="--ic:${c}"><svg viewBox="0 0 24 24"><path d="${ic}"/></svg></span><span class="t">${t}<small>${esc(settingsSummary(k))}</small></span></button></li>`).join('')}</ul>`];
+  const asks = (() => { try { return JSON.parse(store.get('phy.asks') || '[]').length; } catch (e) { return 0; } })(), nd = decks().length;
+  const sec = (t, rows) => `<p class="sec">${t}</p><ul class="list slist">${rows}</ul>`;
+  const title = (SPAGES.find(x => x[0] === page) || [])[1] || 'Settings';
+  let h = '';
+  if (page === 'look') h = sec('Theme', `
+    ${wideRow('theme', 'Theme', [...Object.entries(THEMES).map(([k, t]) => [k, t.t, t.sw]), ['custom', 'Custom', 'conic-gradient(#ffe27a,#4cc3ff,#c98bff,#ff6464,#3df59a,#ffe27a)']], 'Sets colors, fonts, corners and background in one tap')}`)
+    + sec('Colors', `
+    ${wideRow('bg', 'Background', [['brown', 'Card brown', '#3b2a1d'], ['deep', 'Deep brown', '#2b1d13'], ['black', 'Black', '#000'], ['night', 'Night blue', '#1b2432'], ['forest', 'Forest', '#1b2b22'], ['plum', 'Plum', '#2c1f36'], ['custom', 'My color', SET.cbg]])}
+    ${SET.bg === 'custom' ? colorRow('cbg', 'My background color') : ''}
+    ${wideRow('acc', 'Highlight', [['auto', 'Each section', 'conic-gradient(var(--W) 0 20%,var(--U) 0 40%,var(--B) 0 60%,var(--R) 0 80%,var(--G) 0)'], ['W', 'White', 'var(--W)'], ['U', 'Blue', 'var(--U)'], ['B', 'Black', 'var(--B)'], ['R', 'Red', 'var(--R)'], ['G', 'Green', 'var(--G)'], ['M', 'Gold', 'var(--M)'], ['X', 'My color', SET.cacc]], 'Each section has its own color, or one for everything')}
+    ${SET.acc === 'X' ? colorRow('cacc', 'My highlight color') : ''}
+    ${rangeRow('bri', 'Brightness', 70, 130, 5)}
+    ${rangeRow('sat', 'Color strength', 40, 170, 10)}`)
+    + sec('Shapes', `
+    ${segRow('panel', 'Boxes', [['solid', 'Solid'], ['glass', 'Glass'], ['outline', 'Outline']])}
+    ${segRow('rs', 'Corners', [['0.35', 'Sharp'], ['0.7', 'Soft'], ['1', 'Round'], ['1.4', 'Rounder']])}
+    ${wideRow('tex', 'Background pattern', [['none', 'None'], ['vignette', 'Vignette'], ['glow', 'Mana glow'], ['ripples', 'Ripples'], ['dots', 'Dots']])}`)
+    + `<ul class="list slist" style="margin-top:14px"><li class="srow"><div class="t">Back to the original look<small>Theme, colors, text and animations</small></div><button class="link" data-act="lookreset">Reset</button></li></ul>`;
+  else if (page === 'text') h = sec('Text', `
+    ${segRow('tsize', 'Size', [[90, 'S'], [100, 'M'], [112, 'L'], [125, 'XL']])}
+    ${segRow('bfont', 'Font', [['inter', 'Inter'], ['system', 'iPhone'], ['rounded', 'Rounded'], ['serif', 'Serif']])}
+    ${segRow('hfont', 'Headings', [['fancy', 'Fantasy'], ['book', 'Book'], ['plain', 'Plain']])}
+    ${swRow('hic', 'High contrast', 'Lighter small text and outlined boxes', SET.hic)}`)
+    + sec('Keywords', `${swRow('kwtips', 'Explain keywords when tapped', 'Keywords like deathtouch get a dotted underline: tap for what they do', SET.kwtips)}`);
+  else if (page === 'motion') h = sec('Animations', `
+    ${segRow('motion', 'Animations', [['full', 'Full'], ['calm', 'Calm'], ['off', 'Off']])}
+    <li class="srow"><div class="t"><small style="margin:0">Calm stops the effects that keep moving. Off stops all movement.</small></div></li>
+    ${rangeRow('spd', 'Overall speed', 25, 300, 5, 'x')}`)
+    + sec('App name', `
+    ${wideRow('title', 'Style', [['shine', 'Moving colors', 'linear-gradient(90deg,#ffd23f,#4cc3ff,#c98bff,#ff6464,#3df59a)'], ['still', 'Still colors', 'linear-gradient(90deg,#4cc3ff,#c98bff)'], ['gold', 'Gold', 'linear-gradient(90deg,#fff3c4,#d8b25a)'], ['white', 'White', '#fffaf0']])}
+    ${rangeRow('spdTitle', 'Shine speed', 25, 400, 5, 'x')}
+    ${swRow('rotate', 'Show its other names now and then', '', SET.rotate)}`)
+    + sec('Color stripe', `
+    ${wideRow('stripe', 'Style', [['five', 'Five colors', 'linear-gradient(90deg,#ffe27a,#1f8bff,#a25bff,#ff3b2f,#2bd47a)'], ['section', 'Section color', 'var(--vc)'], ['gold', 'Gold', 'linear-gradient(90deg,#b8862f,#ffe9a8)'], ['off', 'Off', 'transparent']])}
+    ${rangeRow('spdStripe', 'Flow speed', 25, 400, 5, 'x')}`)
+    + sec('Tab bar', `
+    ${swRow('glint', 'Shine on the selected tab', '', SET.glint)}
+    ${rangeRow('spdGlint', 'Shine speed', 25, 400, 5, 'x')}
+    ${segRow('ptrans', 'Switching tabs', [['none', 'Instant'], ['fade', 'Fade'], ['slide', 'Slide']])}
+    ${rangeRow('spdTabs', 'Switch speed', 25, 400, 5, 'x')}`)
+    + sec('Life counter', `${rangeRow('spdLc', 'Effects speed', 25, 400, 5, 'x')}`)
+    + '<datalist id="rng1x"><option value="100"></option></datalist><p class="small mute" style="margin:10px 4px">1× is normal speed; higher is faster. Overall speed multiplies the others.</p>';
+  else if (page === 'home') h = sec('When the app opens', `
+    ${wideRow('start', 'Open on', [['search', 'Search'], ['rules', 'Rules'], ['brackets', 'Brackets'], ['ask', 'The Judge'], ['game', 'Game'], ['last', 'Where I left off']])}`)
+    + sec('Search page', `
+    ${segRow('kwn', 'Keyword tiles', [[0, 'None'], [4, '4'], [6, '6'], [8, '8']])}
+    ${swRow('homesl', 'Secret Lair drops', '', SET.homesl)}
+    ${swRow('homesets', 'New sets', '', SET.homesets)}
+    ${swRow('thumbs', 'Card pictures in results', 'Off saves data', SET.thumbs)}
+    ${segRow('grid', 'Card picture size', [['s', 'S'], ['m', 'M'], ['l', 'L']])}`);
+  else if (page === 'life') h = sec('New games', `
+    ${segRow('lcPlayers', 'Players', [[1, '1'], [2, '2'], [3, '3'], [4, '4']])}
+    ${segRow('life', 'Starting life', [[20, '20'], [30, '30'], [40, '40']])}`)
+    + sec('Screen', `
+    ${swRow('lcFull', 'Full screen', 'Edge to edge; the middle button opens the menu', SET.lcFull)}
+    ${swRow('wake', 'Keep the screen on', 'While the Game tab is open', SET.wake)}`)
+    + sec('Look', `
+    ${segRow('lcStyle', 'Panels', [['art', 'Rich'], ['flat', 'Flat']])}
+    ${swRow('lcFx', 'Tap effects', 'Ripples, bouncing numbers and confetti for the winner', SET.lcFx)}
+    ${swRow('lcSheen', 'Moving shine', '', SET.lcSheen)}
+    ${swRow('lcLow', 'Low life warning', 'Glows red at a quarter of starting life', SET.lcLow)}
+    <li class="srow"><div class="t">Effects speed<small>In Animations &amp; speed</small></div><button class="link" data-spage="motion">Change</button></li>`);
+  else if (page === 'judge') h = sec('Answers', `
+    ${swRow('think', 'Think it through by default', 'Slower, for tricky stacks and layers', $('#askthink').checked)}`)
+    + sec('Your PC', `<li class="srow"><div class="t">Helper address<small>${esc(HELPER.replace('https://', ''))}</small></div><button class="link" data-act="ping">Test</button></li>`)
+    + sec('History', `<li class="srow"><div class="t">Past questions<small>${asks} saved on this phone</small></div><button class="link" data-act="clrasks"${asks ? '' : ' disabled'}>Clear</button></li>`);
+  else if (page === 'cards') h = sec('Prices', `${wideRow('cur', 'Show prices in', [['usd', 'US $ · TCGplayer'], ['eur', '€ · Cardmarket']])}`)
+    + sec('Decks', `<li class="srow"><div class="t">Saved decks<small>${nd} saved</small></div><button class="link" data-act="clrdecks"${nd ? '' : ' disabled'}>Delete all</button></li>`);
+  else if (page === 'data') h = sec('Backup', `
+    ${swRow('autobak', 'Back up to my PC automatically', 'A few seconds after each change', SET.autobak)}
+    <li class="srow"><div class="t">On your PC<small id="bakst">${esc(bakStatus())}</small></div><button class="link" data-act="baknow">Back up now</button></li>
+    <li class="srow"><div class="t">Restore from your PC<small>After deleting the app, or on a new phone</small></div><button class="link" data-act="bakpc">Restore</button></li>
+    <li class="srow"><div class="t">Backup file<small>${bakInfo().file ? 'Last saved ' + ago(bakInfo().file) : 'Save one to Files, or load one'}</small></div><span class="sctl"><button class="link" data-act="bakfile">Save</button><label class="link">Load<input type="file" id="bakload" accept="application/json,.json" hidden></label></span></li>`)
+    + sec('Offline', `
+    ${packRow()}
+    ${swRow('packAuto', 'Keep it up to date', 'Refreshes it weekly when you are online', SET.packAuto)}
+    <li class="srow"><div class="t">Stored pictures and data<small id="setstore">Kept so the app opens fast</small></div><button class="link" data-act="clrcache">Clear</button></li>`);
+  else if (page === 'about') {
+    const src = [
+      R && [`Comprehensive Rules`, `Effective ${R.effective}, from Wizards of the Coast`, R.source],
+      [`Cards, rulings and pictures`, `Scryfall${C ? ` · ${C.length.toLocaleString()} cards` : ''}. Not made or endorsed by Scryfall.`, 'https://scryfall.com/docs/api'],
+      [`Two-card combos`, 'Commander Spellbook, refreshed weekly', 'https://commanderspellbook.com'],
+      [`Secret Lair drops and new sets`, 'Scryfall, plus drop announcements', 'https://scryfall.com/sets/sld'],
+      [`The Judge`, 'Google Gemma 4 running on your PC through llama.cpp', 'https://github.com/ggml-org/llama.cpp'],
+    ].filter(Boolean);
+    const log = $('#aboutsrc details');
+    h = `<div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">${APPV}</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
+    ${log ? log.outerHTML : ''}
+    <p class="sec">Sources</p><ul class="list">
+    ${src.map(([t, d, u]) => `<li><a class="row" href="${esc(u)}" target="_blank" rel="noopener"><span class="t">${t}<small>${esc(d)}</small></span></a></li>`).join('')}
+    ${B ? B.sources.map(x => `<li><a class="row" href="${esc(x.u)}" target="_blank" rel="noopener"><span class="t">${esc(x.t)}<small>Brackets and Game Changers</small></span></a></li>`).join('') : ''}</ul>`;
+  }
+  return [title, h];
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-spage]'); if (b) openItem({k: 'settings', id: b.dataset.spage}); });
 document.addEventListener('input', e => {
   const c = e.target.closest('input.cpick[data-opt]'); if (c) { SET[c.dataset.opt] = c.value; applySet(); return; }
   const r = e.target.closest('input.rng[data-opt]'); if (!r) return;
-  SET[r.dataset.opt] = +r.value; applySet(); const l = $('#rv-' + r.dataset.opt); if (l) l.textContent = r.value + '%';
+  SET[r.dataset.opt] = +r.value; applySet(); const l = $('#rv-' + r.dataset.opt); if (l) l.textContent = rvText(+r.value, l.dataset.u);
 });
 document.addEventListener('change', e => {
   const t = e.target.closest('input[data-opt]'); if (!t) return;
@@ -2984,7 +3086,7 @@ $('#gmode').addEventListener('click', e => { const b = e.target.closest('[data-g
   const flash = (p, s) => { const z = p.querySelector(s < 0 ? '.zone.m' : '.zone.p'); z.classList.add('flash'); setTimeout(() => z.classList.remove('flash'), 140); };
   const end = () => { if (hold) { clearTimeout(hold.t); clearInterval(hold.r); hold = null; } };
   $('#lcgrid').addEventListener('pointerdown', e => {
-    const p = e.target.closest('.lp'); if (!p || e.target.closest('.lpm')) return;
+    const p = e.target.closest('.lp'); if (!p || e.target.closest('.lpm, .endturn')) return;
     end();
     const i = +p.dataset.lp, s = sideOf(p, e);
     hold = {i, s, big: false, x: e.clientX, y: e.clientY};
@@ -3004,34 +3106,42 @@ $('#gmode').addEventListener('click', e => { const b = e.target.closest('[data-g
   $('#lcgrid').addEventListener('contextmenu', e => e.preventDefault());
 }
 $('#lcn').addEventListener('click', e => { const b = e.target.closest('[data-lcn]'); if (!b) return; LC = lcNew(+b.dataset.lcn, LC.p, LC); lcD.fill(0); lcSave(); $('#lcgrid').innerHTML = ''; renderLC(); });
-$('#lcturn').addEventListener('click', lcPassTurn);
+$('#lcgrid').addEventListener('click', e => { if (e.target.closest('[data-endturn]')) lcPassTurn(); else if (e.target.closest('[data-lcnew]')) $('#lcreset').click(); });
 if (location.search.includes('lcdebug')) window.lcDbg = {get LC(){ return LC; }, renderLC, lcSave}; // for automated tests only
-$('#lcdn').addEventListener('click', () => { LC.dn = LC.dn === 'day' ? 'night' : 'day'; lcSave(); lcTurnUI(); });
 setInterval(() => { if (gOn && gMode === 'life' && LC.turn.on && LC.turn.act >= 0 && !document.hidden) lcTurnUI(); }, 1000);
 $('#lcfs').addEventListener('click', () => { lcExit = false; if (!SET.lcFull) { SET.lcFull = true; saveSet(); } lcFsSync(); });
-$('#lcmenu').addEventListener('click', () => {
+function lcMenu(){
   $('#lcpopin').dataset.pi = '';
-  lcPop(`<h3>Life counter <small class="mute">· game ${clock(Date.now() - LC.t0)}</small></h3>
-    <div class="fopts" role="group" aria-label="Players">${[1, 2, 3, 4].map(n => `<button data-lcmn="${n}" aria-pressed="${LC.n === n}">${n === 1 ? '1 player' : n}</button>`).join('')}</div>
-    <div class="lcmenu-grid"><button class="btn" data-lcm="first">🎲 Who starts?</button><button class="btn" data-lcm="dice">Dice &amp; coin</button>
-    <button class="btn" data-lcm="hist">📈 History</button><button class="btn" data-lcm="reset">↺ New game</button>
-    ${LC.n > 1 ? `<button class="btn${LC.turn.on ? ' on' : ''}" data-lcm="turns">${LC.turn.on ? '⏱ Turns: on' : '⏱ Track turns'}</button>` : ''}<button class="btn${LC.dn ? ' on' : ''}" data-lcm="dn">${LC.dn ? (LC.dn === 'day' ? '☀ Day' : '☾ Night') + ' · clear' : '☀ Day / night'}</button>
-    <button class="btn" data-lcm="full">Full tracker</button></div>
-    <div class="btns" style="margin-bottom:0"><button class="btn" data-lcm="exit">Exit full screen</button><button class="btn pri" data-lcclose>Done</button></div>`);
-});
+  const T = (k, ic, t, on, dis) => `<button data-lcm="${k}"${on ? ' class="on"' : ''}${dis ? ' disabled' : ''}><i>${ic}</i>${t}</button>`;
+  const multi = LC.n > 1;
+  lcPop(`<h3>Life counter <small class="mute">· ${clock(Date.now() - LC.t0)}</small></h3>
+    <div class="fopts" role="group" aria-label="Players">${[1, 2, 3, 4].map(n => `<button data-lcmn="${n}" aria-pressed="${LC.n === n}">${n === 1 ? '1 player' : n + ' players'}</button>`).join('')}</div>
+    <div class="lcm-tiles">
+      ${T('undo', '↶', 'Undo', false, !LCU.length)}${T('first', '🎲', 'Who starts?', false, !multi)}${T('dice', '⚂', 'Dice &amp; coin')}
+      ${T('turns', '⏱', LC.turn.on ? 'Turns on' : 'Track turns', LC.turn.on, !multi)}${T('dn', LC.dn === 'night' ? '☾' : '☀', LC.dn ? (LC.dn === 'day' ? 'Day' : 'Night') : 'Day / night', !!LC.dn)}${T('hist', '📈', 'History')}
+      ${T('full', '▦', 'Full tracker')}${T('exit', '⤢', 'Exit full screen')}${T('settings', '⚙', 'Settings')}
+    </div>
+    <div class="lcm-row"><span class="lcm-lab">New game at</span>${[20, 30, 40].map(l => `<button class="cpill${LC.start === l ? ' on' : ''}" data-lcm="new${l}">${l}</button>`).join('')}</div>
+    <div class="btns" style="margin-bottom:0"><button class="btn pri" data-lcclose>Done</button></div>`);
+}
+$('#lcmenu').addEventListener('click', lcMenu);
 $('#lcpopin').addEventListener('click', e => {
   const n = e.target.closest('[data-lcmn]'), a = e.target.closest('[data-lcm]');
-  if (n) { $(`#lcn [data-lcn="${n.dataset.lcmn}"]`).click(); $('#lcpop').hidden = true; return; }
+  if (n) { $(`#lcn [data-lcn="${n.dataset.lcmn}"]`).click(); lcMenu(); return; }
   if (!a) return;
-  const k = a.dataset.lcm; $('#lcpop').hidden = true;
+  const k = a.dataset.lcm;
+  // Toggles stay in the menu; actions close it.
+  if (k === 'turns') { LC.turn.on = !LC.turn.on; if (!LC.turn.on) LC.turn.act = -1; lcSave(); renderLC(); lcMenu(); return; }
+  if (k === 'dn') { LC.dn = !LC.dn ? 'day' : LC.dn === 'day' ? 'night' : ''; lcSave(); lcTurnUI(); lcMenu(); return; }
+  if (k === 'undo') { lcUndo(); lcMenu(); return; }
+  $('#lcpop').hidden = true;
   if (k === 'first') $('#lcfirst').click();
   else if (k === 'dice') $('#lcdice').click();
-  else if (k === 'reset') $('#lcreset').click();
   else if (k === 'hist') { lcPop(lcHistView()); $('#lcpopin').dataset.pi = ''; }
-  else if (k === 'turns') { LC.turn.on = !LC.turn.on; if (!LC.turn.on) LC.turn.act = -1; lcSave(); renderLC(); }
-  else if (k === 'dn') { LC.dn = LC.dn ? '' : 'day'; lcSave(); lcTurnUI(); }
   else if (k === 'full') $('#gmode [data-gm="full"]').click();
   else if (k === 'exit') { lcExit = true; lcFsSync(); }
+  else if (k === 'settings') openItem({k: 'settings', id: 'life'});
+  else if (k.startsWith('new')) { const l = +k.slice(3); if (SET.life !== l) { SET.life = l; saveSet(); } $('#lcreset').click(); }
 });
 $('#lcreset').addEventListener('click', () => { LC = lcNew(LC.n, LC.p, LC); $('#lcgrid').querySelectorAll('.lp').forEach(x => x.classList.remove('first')); lcD.fill(0); lcT.forEach(clearTimeout); lcSave(); renderLC(); });
 $('#gundo').addEventListener('click', () => { if (!gHist.length) return; G = JSON.parse(gHist.pop()); gSave(); renderGame(); });

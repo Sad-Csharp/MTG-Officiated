@@ -2,6 +2,17 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.2.0 · 2026-12-15
+### Added
+- Speed sliders (Settings → Animations & speed): overall speed (0.25× to 3×) plus separate speeds for the app name shine, the color stripe, the tab bar shine, switching tabs and the life counter's effects (ripples, number bounce, low-life pulse, turn glow, confetti, the Who starts? spin, dice). They replace Slow / Normal / Fast, which carries over.
+- Life counter: Undo (menu) steps back one change at a time, including counters and commander damage. Partner or background: a second commander in a player's ⋯ sheet splits the panel art between both, and the other players count commander damage from each commander separately. Dice show spinning numbers before they land. "New game at 20 / 30 / 40" in the menu.
+### Changed
+- Settings is a list of topics, each on its own page with a back arrow: Theme & colors, Text, Animations & speed, Home & search, Life counter, The Judge, Cards & prices, Backup & offline, About. Each topic shows its current choice. Rows wrap instead of squeezing on small phones.
+- Life counter panels are laid out for the player who sits there: name, monarch / initiative and ⋯ along their top edge, − and + on their left and right, counters along their bottom edge. Life numbers are sized from each panel, so they never spill out. The turn bar with End turn sits on the active player's panel (instead of a pill in the middle), and the winner gets a bar with the game time and New game. Day / night shows as a sun or moon on the middle button.
+- The life counter menu is a grid of buttons (Undo, Who starts?, Dice & coin, Track turns, Day / night, History, Full tracker, Exit full screen, Settings); choosing players, turns or day / night keeps it open.
+### Fixed
+- The single-player life number could sit off center and run past the edge of the screen.
+
 ## v1.1.0 · 2026-12-15
 ### Added
 - Life counter:
