@@ -2,6 +2,12 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.8.0 · 2026-12-16
+### Added
+- The counts in a deck's Bracket tab (cards read, Game Changers, fast-mana GCs, two-card combos, banned) open a page of those cards as pictures. Tap a card for its rulings; back returns to the list. Two-card combos show as pairs with what each does and a link to how it works. A count of 0 isn't tappable, so nothing opens empty.
+### Fixed
+- Card picture grids (tokens, banned list, Game Changers, sets, deck pictures) lined each picture up with the middle of its row, so cards with longer names below them sat lower than their neighbours. Every picture now starts at the top of its row, at the same card shape.
+
 ## v1.7.0 · 2026-12-16
 ### Changed
 - Decks is rebuilt around a list of decks and a page for each one.

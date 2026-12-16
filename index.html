@@ -228,13 +228,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.7.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.8.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.8.0</b> · Dec 16, 2026</p>
+        <p><b>Fixed</b>: Card picture grids (tokens, banned list, Game Changers, set lists) no longer shift up and down when names wrap to different lengths · <b>Added</b>: In a deck's Bracket tab, tap Cards read, Game Changers, fast-mana GCs, two-card combos or banned to see those cards as pictures; tap one for its rulings. Combos show in pairs with what they do. A count of 0 can't be tapped</p>
         <p><b>v1.7.0</b> · Dec 16, 2026</p>
         <p><b>Changed</b>: Decks is rebuilt. It opens on your decks as tiles, with New deck at the top. Adding a deck happens in a sheet (paste a list or import a link), so the text box is gone from the page. A deck opens on its own page: commander art, bracket, legal or not, card count and price, then Cards, Stats, Bracket, Rules, Play test and Tokens. Copy, share, edit as text, history, rename and delete are under ⋯. Decks save as you edit them, and the app reopens the deck you were in · Prices are part of Stats · Shorter, plainer help text around the app</p>
         <p><b>v1.6.0</b> · Dec 16, 2026</p>
@@ -967,8 +969,8 @@ nav a[aria-current=page]{color:color-mix(in srgb,var(--c) 55%,#fff);font-weight:
 .pill{display:inline-block;font:700 11px var(--bf),sans-serif;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--G) 22%,transparent);color:#7fdba3;white-space:nowrap;vertical-align:1px;margin-left:4px}
 .pill.soon{background:color-mix(in srgb,var(--M) 22%,transparent);color:var(--M)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px 10px;margin:14px 0}
-.thumbs button{padding:0;border:0;background:none;text-align:left;color:var(--mute);font-size:12px;line-height:1.3}
-.thumbs img{width:100%;aspect-ratio:146/204;border-radius:calc(6px * var(--rs,1));display:block;background:var(--card2)}
+.thumbs button{padding:0;border:0;background:none;text-align:left;color:var(--mute);font-size:12px;line-height:1.3;display:flex;flex-direction:column;justify-content:flex-start;align-self:start;min-width:0}
+.thumbs img{width:100%;height:auto;aspect-ratio:146/204;object-fit:cover;border-radius:calc(6px * var(--rs,1));display:block;background:var(--card2)}
 .thumbs span{display:block;padding:5px 2px 0;overflow-wrap:anywhere}
 .thumbs button.new img{box-shadow:0 0 0 2px var(--gold)}.thumbs button.new span::after{content:" new";font-size:11px;font-weight:700;color:var(--gold)}
 .sfimg{width:min(100%,340px);aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;margin:6px auto 12px;box-shadow:0 10px 28px rgba(0,0,0,.5);background:var(--card2)}
@@ -1273,6 +1275,11 @@ button.dtile{display:block;width:100%;border:0;padding:0;text-align:left;color:v
 .dmenu button+button{border-top:1px solid rgba(255,255,255,.06)}.dmenu .ic,.dmdel .ic{width:20px;height:20px;color:var(--mute)}
 .dmenu small{margin-left:auto;font-weight:400;font-size:13px;color:var(--mute)}
 .dmdel{margin-top:10px;border-radius:calc(14px * var(--rs,1));background:var(--card);color:#ff8a7a}.dmdel .ic{color:currentColor}
+
+button.stat.stbtn{border:0;text-align:left;font:inherit;font-size:12px;color:var(--mute);cursor:pointer;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--vc) 40%,transparent);position:relative}
+button.stat.stbtn::after{content:"›";position:absolute;top:6px;right:10px;font-size:16px;color:var(--mute)}
+button.stat.stbtn:active{transform:scale(.97)}
+.combo2{background:var(--card);border-radius:calc(14px * var(--rs,1));padding:2px 10px 10px;margin-top:12px}.combo2 .thumbs{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 6px}
 </style>
 <script>
 {
@@ -1544,6 +1551,7 @@ async function renderSheet(){
   else if (it.k === 'gc') [title, h] = gcView(it.id);
   else if (it.k === 'restore') [title, h] = restoreView();
   else if (it.k === 'sf') [title, h] = sfView(it.id);
+  else if (it.k === 'dstat') [title, h] = dstatView(it.id);
   else if (it.k === 'set') { $('#stitle').textContent = it.name; body.innerHTML = '<p class="empty">Loading cards…</p>'; [title, h] = await setView(it.id, it.name); if (stack[stack.length-1] !== it) return; }
   else if (it.k === 'card') { $('#stitle').textContent = it.id; body.innerHTML = '<p class="empty">Loading card…</p>'; [title, h] = await cardView(it.id); if (stack[stack.length-1] !== it) return; }
   $('#stitle').textContent = title; body.innerHTML = h; sh.scrollTop = 0; body._arts = null; delete body.dataset.art;
@@ -1796,6 +1804,13 @@ async function renderBanned(){
 }
 const BANG = [['card', 'Banned cards', 'Banned one by one by the Commander Format Panel.'], ['conspiracy', 'Conspiracy cards', 'Every card with the Conspiracy type. They only work in Conspiracy drafts.'],
   ['ante', 'Ante cards', 'Cards that play for ante, a rule Magic no longer uses.'], ['offensive', 'Removed by Wizards', 'Taken out of every format in 2020 for racist imagery.']];
+// The cards behind one of a deck's counts, as pictures. Combos come in pairs, each with what it does.
+function dstatView(k){
+  const x = DSTAT[k]; if (!x) return ['Cards', '<p class="empty">Not found.</p>'];
+  if (k === 'combo') return [x.t, `<h2>${x.t}</h2><p class="small mute">${x.combos.length} in this deck · from Commander Spellbook</p>${x.combos.map(c => `<div class="combo2"><div class="thumbs">${[c[0], c[1]].map(n => { const u = cardPic(n, 'normal'); return `<button data-card="${esc(n)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '<img alt="">'}<span>${esc(n)}</span></button>`; }).join('')}</div><p class="small">${esc(c[2])}${c[5] ? ' · one of them must be your commander' : ''} · <a href="https://commanderspellbook.com/combo/${encodeURIComponent(c[3])}/" target="_blank" rel="noopener">How it works ↗︎</a></p></div>`).join('')}`];
+  return [x.t, `<h2>${x.t}</h2><p class="small mute">${k === 'all' ? `${x.list.length} different cards` : `${x.list.length} card${x.list.length === 1 ? '' : 's'} in this deck`}</p>${picGrid(x.list.slice().sort((a, b) => a.localeCompare(b)))}`];
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-bst]'); if (t && DSTAT[t.dataset.bst]) openItem({k: 'dstat', id: t.dataset.bst}); });
 function banView(k){
   const grp = BANG.find(x => x[0] === k), list = BAN && BAN.groups[k];
   if (!grp || !list) return ['Banned', '<p class="empty">Not found.</p>'];
@@ -1877,6 +1892,7 @@ async function analyzeDeck(txt){
   return {g, cats, count, combos, cdata, br, why, label: br === 1 ? '1–2' : String(br)};
 }
 let DGEN = 0;
+let DSTAT = {};
 async function checkDeck(){
   const gen = ++DGEN, txt = $('#dl').value; store.set('mtgr.deck', txt);
   if (!txt.trim()) { $('#dout').innerHTML = ''; return; }
@@ -1885,9 +1901,13 @@ async function checkDeck(){
   const a = await analyzeDeck(txt);
   if (!a) { out.innerHTML = ''; return; }
   const {g, cats, count, combos, cdata, br, why, label} = a;
+  // Each count opens the cards behind it as pictures; a zero stays a plain box.
+  const allNames = [...new Set(parseDeck(txt).map(l => (lookup(l[1]) || [l[1]])[0]))];
+  DSTAT = {all: {t: 'Cards read', list: allNames.filter(n => !g.unk.includes(n))}, gc: {t: 'Game Changers', list: g.gc}, fast: {t: 'Fast-mana Game Changers', list: g.fast}, ban: {t: 'Banned', list: g.ban}, combo: {t: 'Two-card combos', combos: combos || []}};
+  const bst = (k, n, label) => n ? `<button class="stat stbtn" data-bst="${k}"><b>${n}</b>${label}</button>` : `<div class="stat"><b>${n}</b>${label}</div>`;
   const list = (t, arr, note) => arr.length ? `<p class="sec">${t} · ${arr.length}</p>${note ? `<p class="small mute">${note}</p>` : ''}<div class="gcards">${arr.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
   out.innerHTML = `<div class="verdict"><span class="small">Lowest bracket by card limits</span><b>${label}</b><span class="small">${why.length ? esc(why.join('; ')) + '.' : 'Nothing here pushes it past Bracket 2. Pick 1 or 2 by how it plays.'}${g.ban.length ? ' Not Commander-legal: it has banned cards.' : ''}</span></div>
-    <div class="stats"><div class="stat"><b>${count}</b>cards read</div><div class="stat"><b>${g.gc.length}</b>Game Changers</div><div class="stat"><b>${g.fast.length}</b>fast-mana GCs</div><div class="stat"><b>${combos ? combos.length : '–'}</b>two-card combos</div><div class="stat"><b>${g.ban.length}</b>banned</div></div>
+    <div class="stats">${bst('all', count, 'cards read')}${bst('gc', g.gc.length, 'Game Changers')}${bst('fast', g.fast.length, 'fast-mana GCs')}${combos ? bst('combo', combos.length, 'two-card combos') : '<div class="stat"><b>–</b>two-card combos</div>'}${bst('ban', g.ban.length, 'banned')}</div>
     ${combos ? (combos.length ? `<p class="sec">Two-card combos · ${combos.length}</p><p class="small mute">From Commander Spellbook (${esc(cdata.updated)}). Each needs only these two cards to loop, lock or win.</p><div class="combos">${combos.map(c => `<div class="combo"><div class="gcards"><button data-card="${esc(c[0])}">${esc(c[0])}</button><span class="plus">+</span><button data-card="${esc(c[1])}">${esc(c[1])}</button></div><p class="small">${esc(c[2])}${c[5] ? ' · one card must be your commander' : ''} · <a href="https://commanderspellbook.com/combo/${encodeURIComponent(c[3])}/" target="_blank" rel="noopener">How it works ↗︎</a></p></div>`).join('')}</div>` : '') : '<p class="small mute">The combo list could not be loaded, so two-card combos were not checked.</p>'}
     ${Object.keys(cats).map(k => list('Game Changers: ' + k, cats[k])).join('')}
     ${list('Banned in Commander', g.ban)}${list('Not legal in Commander', g.nl, 'Not legal in the format, for example un-cards or other non-Commander cards.')}
