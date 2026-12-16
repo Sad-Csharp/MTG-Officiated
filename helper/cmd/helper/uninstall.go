@@ -21,7 +21,7 @@ func uninstall() {
 	if winx.MessageBox("Uninstall "+appName, "Remove Phylactory Helper from this PC?", 0x4|0x20) != 6 {
 		return
 	}
-	deleteData := winx.MessageBox("Uninstall "+appName, "Also delete the downloaded AI and its files (about 7.7 GB)?\n\nYes = delete everything\nNo = keep them in "+root+" for a later reinstall", 0x4|0x30) == 6
+	deleteData := winx.MessageBox("Uninstall "+appName, "Also delete the downloaded AI and its files (about 7.7 GB), and the backups of your MTG Officiated app?\n\nYes = delete everything\nNo = keep them in "+root+" for a later reinstall", 0x4|0x30) == 6
 	self, _ := os.Executable()
 	helper.StopRunning(winx.KillExe)
 	for _, d := range []string{"desktop", "programs", "startup"} {

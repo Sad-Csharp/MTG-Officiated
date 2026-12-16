@@ -2,6 +2,10 @@
 
 The helper is the local AI for MTG Officiated's Ask tab (the app was called The Phylactory). It runs on your Windows PC and is versioned on its own.
 
+## v0.6.0 · 2026-12-15
+### Added
+- Keeps backups of the MTG Officiated app's saved data (settings, decks, games, Judge history), sent by the app after changes: the newest in data/backup/backup.json plus one copy per hour for the last 24 hours. The app offers them back after a reinstall. Updating the helper keeps them; uninstalling asks before deleting them.
+
 ## v0.5.2 · 2026-12-15
 ### Changed
 - Follows the repo's new name, MTG-Officiated: updates come from Sad-Csharp/MTG-Officiated and the rules and card data from sad-csharp.github.io/MTG-Officiated (the old address is only a fallback now).

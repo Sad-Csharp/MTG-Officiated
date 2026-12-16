@@ -2,9 +2,25 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
-## v1.0.1 · 2026-12-15
+## v1.1.0 · 2026-12-15
+### Added
+- Life counter:
+  - Commander art: type your commander's name in a player's ⋯ sheet and its art fills the panel, tinted with the player's color. Without art, panels get a richer gradient, a faint mana symbol and a slow moving shine (each can be turned off).
+  - Tap effects: a ripple where you touch, the life number bounces and flashes green or red, and the change shows in a colored bubble.
+  - Low life: the panel glows red at a quarter of starting life (5 at 20, 10 at 40). At 0 life, 10 poison or 21 commander damage the panel turns gray with a Defeated stamp. When one player is left, their panel gets a gold Winner banner and confetti.
+  - Counters: energy, experience, rad and commander casts (showing the tax) beside poison and commander damage, with badges on the panel.
+  - Monarch and initiative tags on the holder's panel; a day / night chip.
+  - Turns (menu → Track turns): the active player's panel glows; a pill under the menu button shows the turn number, whose turn it is and the turn clock; tap it to pass the turn clockwise, skipping defeated players. Who starts? gives the winner turn 1.
+  - History (menu): a chart of every player's life over the game and a list of changes with times; quick taps count as one change.
+  - More panel colors (gold, colorless, teal, pink, steel).
+  - Settings: Life panels Rich / Flat, Tap effects, Moving shine, Low life warning.
+- Themes (Settings → Theme): Classic, Midnight, Phyrexian, Gilded, Grove, Arcane, Ember and Frost presets; Boxes (solid, glass, outline); Background pattern (vignette, mana glow, ripples, dots); Corners (sharp to rounder); Text font (Inter, iPhone, Rounded, Serif). "My color" for the background and highlight, with a color picker. Changing any part makes the theme Custom; Reset also resets these.
+- Backups (Settings → Backup): everything the app saves (settings, decks, life counter, game tracker, Judge questions and card board, quiz level, deck check text) is copied to your PC through the helper a few seconds after each change, when you leave the app, and at least daily. A new install finds that backup and offers it back before anything can replace it. Also Back up now, Restore from your PC, and Save / Load a backup file. The app asks the phone to keep its storage.
+- The Judge's card board is saved between visits.
+### Changed
+- Corner rounding and the body font now come from the theme settings.
 ### Fixed
-- The repo is now Sad-Csharp/MTG-Officiated, so the app lives at https://sad-csharp.github.io/MTG-Officiated/. Links inside the app, the data refresh tools and the README point there.
+- The v1.0.1 entry appeared twice in the in-app changelog and here; the duplicate was removed.
 
 ## v1.0.1 · 2026-12-15
 ### Fixed

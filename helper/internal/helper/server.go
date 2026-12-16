@@ -118,6 +118,7 @@ func (s *Server) Serve(l net.Listener) error {
 	mux.HandleFunc("/api/ask", s.ask)
 	mux.HandleFunc("/api/warm", s.warm)
 	mux.HandleFunc("/api/deck", s.deck)
+	mux.HandleFunc("/api/backup", s.backup)
 	mux.HandleFunc("/api/quit", s.quit)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
@@ -164,7 +165,7 @@ func writeJSON(w http.ResponseWriter, v any) {
 }
 
 func (s *Server) status(w http.ResponseWriter, r *http.Request) {
-	out := map[string]any{"app": PingReply, "version": s.Version, "ai": s.AI.Status()}
+	out := map[string]any{"app": PingReply, "version": s.Version, "ai": s.AI.Status(), "backup": true}
 	if k := s.Store.Get(); k != nil {
 		out["rules"] = k.Effective
 		out["cards"] = k.Updated
