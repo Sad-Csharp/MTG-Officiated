@@ -2,6 +2,21 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.7.0 · 2026-12-16
+### Changed
+- Decks is rebuilt around a list of decks and a page for each one.
+  - The list shows your decks as tiles, with a New deck button at the top. With no decks, it shows Paste a list and Import a link.
+  - Adding a deck happens in a sheet: a name, then a pasted list or a link. The decklist text box no longer sits on the page, and opening a deck no longer fills it.
+  - A deck's page has its commander art, bracket, whether it's legal, card count and price, then tabs: Cards (the default), Stats, Bracket, Rules, Play test and Tokens.
+  - The ⋯ button holds Edit list as text, Copy list, Share, Ask the Judge, History, Rename and Delete.
+  - Decks save as you change them. Changes made within 15 minutes of each other show as one line in History.
+  - The app reopens the deck you were in. Tapping Decks in the tab bar goes back to the list.
+  - A new deck without a name is named after its commanders, like "Tymna + Kraum".
+- Prices moved into Stats.
+- Help text around the app is shorter and plainer.
+### Removed
+- The Check deck and Save buttons (decks check and save on their own).
+
 ## v1.6.0 · 2026-12-16
 ### Added
 - Nerd stats: the mana curve is stacked by card color (each color, gold for multicolored, gray for colorless) with a legend. Tapping a curve bar, a stat row (roles, mana symbols, creature types, keywords, rarity, price ranges, formats, mana value by type) or a box (land kinds, staples, deep cuts, X spells, Reserved List) lists the cards it counts; tap again to close.
