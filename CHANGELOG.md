@@ -2,6 +2,13 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.2.1 · 2026-12-15
+### Fixed
+- Life counter with one player: the counter badges overlapped the menu button at the bottom; they now sit above it.
+### Changed
+- Life counter icons are drawn icons instead of emoji: poison, energy, experience, rad, commander tax and commander damage badges; monarch and initiative tags; the Winner bar; the player sheet's counters; every menu button.
+- Counter badges are bigger (larger again with one or two players).
+
 ## v1.2.0 · 2026-12-15
 ### Added
 - Speed sliders (Settings → Animations & speed): overall speed (0.25× to 3×) plus separate speeds for the app name shine, the color stripe, the tab bar shine, switching tabs and the life counter's effects (ripples, number bounce, low-life pulse, turn glow, confetti, the Who starts? spin, dice). They replace Slow / Normal / Fast, which carries over.

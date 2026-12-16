@@ -226,13 +226,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.2.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.2.1 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.2.1</b> · Dec 15, 2026</p>
+        <p><b>Fixed</b>: with one player, the counters sat under the menu button; they now stay above it · <b>Changed</b>: the life counter uses drawn icons instead of emoji (counters, monarch, initiative, the menu and the player sheet), and the counter badges are bigger, most of all with one or two players.</p>
         <p><b>v1.2.0</b> · Dec 15, 2026</p>
         <p><b>Changed</b>: Settings is now a short list of topics (Theme &amp; colors, Text, Animations &amp; speed, Home &amp; search, Life counter, The Judge, Cards &amp; prices, Backup &amp; offline, About), each on its own page · Life counter panels are laid out for the player sitting there: name and ⋯ along their top edge, − and + at their sides, counters and the turn bar along their bottom edge, and numbers sized to fit every panel · The menu is a tidy grid of buttons · <b>Added</b>: speed sliders for everything that moves (overall, app name shine, color stripe, tab shine, tab switching, life counter effects) · Undo in the life counter · Partner and background commanders: both arts share the panel, and commander damage is counted for each · End turn on the active player's panel; a Winner bar with the game time and a New game button · Dice spin before they land · New game at 20, 30 or 40 from the menu.</p>
         <p><b>v1.1.0</b> · Dec 15, 2026</p>
@@ -1058,6 +1060,23 @@ body.calm .lp .sheen,body.calm .lp.low .vign,body.calm .lp.turn .ring{animation:
 .lcm-tiles button.on{background:linear-gradient(135deg,#fff3c4,#d8a93c);color:#1b1505}
 .lcm-tiles button:disabled{opacity:.4}
 .lcm-row{display:flex;align-items:center;gap:8px;margin-top:12px}.lcm-lab{flex:1;font:600 14px var(--bf),sans-serif;color:var(--mute)}
+
+/* life counter icons (v1.2.1): drawn icons instead of emoji, bigger badges */
+.ic{width:1.2em;height:1.2em;flex:none;display:block}
+.pv .bdg{gap:6px;padding:5px 12px 5px 9px;font:800 16px var(--bf),sans-serif;background:rgba(0,0,0,.42)}
+.pv .bdg .ic{width:20px;height:20px}
+.pv .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 10px 4px 7px}.pv .tag .ic{width:15px;height:15px}
+.pv .wbar .wc{display:inline-flex;align-items:center;gap:5px}.pv .wbar .wc .ic{width:17px;height:17px}
+.lcm-tiles button .ic{width:26px;height:26px}
+.lctoggles .cpill{display:inline-flex;align-items:center;gap:6px}.lctoggles .cpill .ic{width:17px;height:17px}
+.lcrow .t{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px}.lcrow .t small{flex-basis:100%}
+.ci{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--card2)}.ci .ic{width:19px;height:19px}
+.ci.poi,.pv .bdg.poi{color:#b9ff9a}.ci.en,.pv .bdg.en{color:#9fe3ff}.ci.xp,.pv .bdg.xp{color:#f3d4ff}.ci.rad,.pv .bdg.rad{color:#d8ff6a}.ci.tax{color:#ffe9a8}.pv .bdg.cmd{color:#ffd38a}
+/* one player: the menu button sits at the bottom of the panel, so the counters stay above it */
+body.lcfs .lcgrid.n1 .pv .pbot{padding-bottom:80px}
+.lcgrid.n1 .pv .bdg,.lcgrid.n2 .pv .bdg{font-size:19px;padding:7px 15px 7px 11px;gap:7px}.lcgrid.n1 .pv .bdg .ic,.lcgrid.n2 .pv .bdg .ic{width:24px;height:24px}
+.lcgrid.n1 .pv .badges2,.lcgrid.n2 .pv .badges2{gap:8px}
+body.lcfs .lcgrid.n1 .pv .pm{top:46%}
 </style>
 <script>
 {
@@ -2109,6 +2128,27 @@ const LCLAY = {1: [['R', 0]], 2: [['U', 180], ['R', 0]], 3: [['U', 180], ['G', 9
 const LCTURN = {1: [0], 2: [0, 1], 3: [0, 2, 1], 4: [0, 1, 3, 2]};
 const LCCOL = {W: '#c4ad73', U: '#2b6fb3', B: '#4d3d5c', R: '#b8442f', G: '#2e8a55', M: '#a8842c', C: '#77736c', P: '#6d4fa8', O: '#c46a1f', T: '#1f8a8a', N: '#b0487a', K: '#4b5260'};
 const LCSYM = {W: 'W', U: 'U', B: 'B', R: 'R', G: 'G', C: 'C', P: 'P'}; // mana symbol watermark for these colors
+const LCI = {
+  poison: ['M12 2.5c3.2 4.6 6.5 8 6.5 11.6a6.5 6.5 0 0 1-13 0C5.5 10.5 8.8 7.1 12 2.5zM9 15.5c.4 1.6 1.6 2.6 3.2 2.8', 0],
+  energy: ['M13.5 2 4.5 13.5h6.5L10 22l9.5-12H13z', 1],
+  exp: ['M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z', 1],
+  rad: ['M10.4 9.2L7.2 3.7A9.6 9.6 0 0 1 16.8 3.7L13.6 9.2A3.2 3.2 0 0 0 10.4 9.2ZM15.2 12L21.6 12A9.6 9.6 0 0 1 16.8 20.3L13.6 14.8A3.2 3.2 0 0 0 15.2 12ZM10.4 14.8L7.2 20.3A9.6 9.6 0 0 1 2.4 12L8.8 12A3.2 3.2 0 0 0 10.4 14.8ZM12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z', 1],
+  tax: ['M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5', 0],
+  cmd: ['M4 4l11 11M20 4 9 15M12.5 17.5l5-5M11.5 17.5l-5-5M5.5 18.5l2-2M18.5 18.5l-2-2', 0],
+  crown: ['M3 8l4.5 4.2L12 5l4.5 7.2L21 8l-2 11H5z', 1],
+  ini: ['M5 21V9l3 2V5.5l4 3 4-3V11l3-2v12h-5v-4a2 2 0 0 0-4 0v4z', 1],
+  undo: ['M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11', 0],
+  first: ['M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 0],
+  dice: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01', 0],
+  turns: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2', 0],
+  sun: ['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', 0],
+  moon: ['M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z', 0],
+  hist: ['M3 20h18M5 16l4-5 4 3 6-8', 0],
+  tracker: ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 0],
+  exit: ['M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5', 0],
+  gear: ['M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', 0],
+};
+const ico = (k, cls) => { const [d, f] = LCI[k]; return `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true"${f ? ' fill="currentColor"' : ' fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'}><path d="${d}"/></svg>`; };
 const lcFx = () => SET.lcFx && SET.motion !== 'off';
 const lcK = () => 100 / (SET.spd || 100) * 100 / (SET.spdLc || 100); // effect duration multiplier from the speed sliders
 const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
@@ -2147,16 +2187,18 @@ function renderLC(){
     dl.textContent = d ? (d > 0 ? '+' : '−') + Math.abs(d) : ''; dl.className = 'dl' + (d > 0 ? ' up' : d < 0 ? ' dn' : '');
     p.querySelector('.nm').textContent = lcName(i) || (pl.art ? pl.art.split(',')[0] : '');
     const B = (k, ic, v, t) => v ? `<span class="bdg ${k}" title="${t}">${ic}<b>${v}</b></span>` : '';
-    p.querySelector('.badges2').innerHTML = B('poi', '☠', pl.poison, 'Poison') + B('cmd', '⚔', cm, 'Most commander damage from one commander') + B('en', 'ϟ', pl.energy, 'Energy')
-      + B('xp', '✦', pl.exp, 'Experience') + B('rad', '☢', pl.rad, 'Rad counters') + B('tax', '⟳', pl.tax ? '+' + pl.tax * 2 : 0, 'Commander tax');
-    p.querySelector('.tags').innerHTML = (LC.mon === i ? '<span class="tag mon">♛ Monarch</span>' : '') + (LC.ini === i ? '<span class="tag ini">◆ Initiative</span>' : '');
+    const bh = B('poi', ico('poison'), pl.poison, 'Poison') + B('cmd', ico('cmd'), cm, 'Most commander damage from one commander') + B('en', ico('energy'), pl.energy, 'Energy')
+      + B('xp', ico('exp'), pl.exp, 'Experience') + B('rad', ico('rad'), pl.rad, 'Rad counters') + B('tax', ico('tax'), pl.tax ? '+' + pl.tax * 2 : 0, 'Commander tax');
+    const bd = p.querySelector('.badges2'); if (bd.innerHTML !== bh) bd.innerHTML = bh;
+    const th = (LC.mon === i ? `<span class="tag mon">${ico('crown')}Monarch</span>` : '') + (LC.ini === i ? `<span class="tag ini">${ico('ini')}Initiative</span>` : '');
+    const tg = p.querySelector('.tags'); if (tg.innerHTML !== th) tg.innerHTML = th;
     const st = p.querySelector('.stamp'); if (st.textContent !== (out ? 'Defeated' : '')) st.textContent = out ? 'Defeated' : '';
     st.title = out;
     p.classList.toggle('dead', !!out);
     p.classList.toggle('low', !out && LC.life[i] <= Math.max(5, Math.round(LC.start / 4)) && SET.lcLow);
     p.classList.toggle('win', i === win);
     p.classList.toggle('turn', LC.turn.on && LC.turn.act === i && win < 0);
-    if (i === win) p.querySelector('.ws').innerHTML = `<b class="wc">♛ Winner!</b> ${clock((LC.wonAt || Date.now()) - LC.t0)}${LC.turn.on && LC.turn.num ? ` · turn ${LC.turn.num}` : ''}`;
+    if (i === win) p.querySelector('.ws').innerHTML = `<b class="wc">${ico('crown')}Winner!</b> ${clock((LC.wonAt || Date.now()) - LC.t0)}${LC.turn.on && LC.turn.num ? ` · turn ${LC.turn.num}` : ''}`;
   });
   lcTurnUI();
 }
@@ -2193,11 +2235,11 @@ function lcPlayerPop(i){
     ${pl.art ? `<div class="lccmd" style="margin-top:8px"><input class="field" id="lccmd2" value="${esc(pl.art2 || '')}" placeholder="Partner or background (optional)" aria-label="Second commander" autocomplete="off" autocapitalize="words">${pl.art2 ? '<button class="link" data-pclear2>Remove</button>' : ''}</div><div class="lcsugg" id="lccmdsug2" data-for="art2"></div>` : ''}
     <p class="lcsec">Color</p>
     <div class="swatches">${Object.entries(LCCOL).map(([k, c]) => `<button data-pcol="${k}" style="background:${c}" aria-label="Color" aria-pressed="${(pl.col || LCLAY[LC.n][i][0]) === k}"></button>`).join('')}</div>
-    ${LC.n > 1 ? `<div class="lctoggles"><button class="cpill${LC.mon === i ? ' on' : ''}" data-ptag="mon">♛ ${LC.mon === i ? 'Monarch' : 'Make monarch'}</button><button class="cpill${LC.ini === i ? ' on' : ''}" data-ptag="ini">◆ ${LC.ini === i ? 'Has the initiative' : 'Take the initiative'}</button></div>` : ''}
+    ${LC.n > 1 ? `<div class="lctoggles"><button class="cpill${LC.mon === i ? ' on' : ''}" data-ptag="mon">${ico('crown')}${LC.mon === i ? 'Monarch' : 'Make monarch'}</button><button class="cpill${LC.ini === i ? ' on' : ''}" data-ptag="ini">${ico('ini')}${LC.ini === i ? 'Has the initiative' : 'Take the initiative'}</button></div>` : ''}
     <p class="lcsec">Counters</p>
-    ${step('poison', pl.poison, '☠ Poison', '10 or more and they lose')}
-    ${step('energy', pl.energy, 'ϟ Energy')}${step('exp', pl.exp, '✦ Experience')}${step('rad', pl.rad, '☢ Rad')}
-    ${step('tax', pl.tax, '⟳ Commander casts', pl.tax ? `Tax: {${pl.tax * 2}} more` : 'Each cast from the command zone costs {2} more')}
+    ${step('poison', pl.poison, `<span class="ci poi">${ico('poison')}</span>Poison`, '10 or more and they lose')}
+    ${step('energy', pl.energy, `<span class="ci en">${ico('energy')}</span>Energy`)}${step('exp', pl.exp, `<span class="ci xp">${ico('exp')}</span>Experience`)}${step('rad', pl.rad, `<span class="ci rad">${ico('rad')}</span>Rad`)}
+    ${step('tax', pl.tax, `<span class="ci tax">${ico('tax')}</span>Commander casts`, pl.tax ? `Tax: {${pl.tax * 2}} more` : 'Each cast from the command zone costs {2} more')}
     ${others.length ? `<p class="lcsec">Commander damage taken</p><p class="small mute" style="margin:0 0 4px">It also takes away life; 21 from one commander and they lose.</p>` + others.flatMap(j => lcCmdSrc(j).map(([key, lab]) => step('cmd' + key, pl.cmd[key] || 0, 'From ' + esc(lab)))).join('') : ''}
     <div class="btns" style="margin-bottom:0"><button class="btn pri" data-lcclose>Done</button></div>`);
   $('#lcpopin').dataset.pi = i;
@@ -3117,9 +3159,9 @@ function lcMenu(){
   lcPop(`<h3>Life counter <small class="mute">· ${clock(Date.now() - LC.t0)}</small></h3>
     <div class="fopts" role="group" aria-label="Players">${[1, 2, 3, 4].map(n => `<button data-lcmn="${n}" aria-pressed="${LC.n === n}">${n === 1 ? '1 player' : n + ' players'}</button>`).join('')}</div>
     <div class="lcm-tiles">
-      ${T('undo', '↶', 'Undo', false, !LCU.length)}${T('first', '🎲', 'Who starts?', false, !multi)}${T('dice', '⚂', 'Dice &amp; coin')}
-      ${T('turns', '⏱', LC.turn.on ? 'Turns on' : 'Track turns', LC.turn.on, !multi)}${T('dn', LC.dn === 'night' ? '☾' : '☀', LC.dn ? (LC.dn === 'day' ? 'Day' : 'Night') : 'Day / night', !!LC.dn)}${T('hist', '📈', 'History')}
-      ${T('full', '▦', 'Full tracker')}${T('exit', '⤢', 'Exit full screen')}${T('settings', '⚙', 'Settings')}
+      ${T('undo', ico('undo'), 'Undo', false, !LCU.length)}${T('first', ico('first'), 'Who starts?', false, !multi)}${T('dice', ico('dice'), 'Dice &amp; coin')}
+      ${T('turns', ico('turns'), LC.turn.on ? 'Turns on' : 'Track turns', LC.turn.on, !multi)}${T('dn', ico(LC.dn === 'night' ? 'moon' : 'sun'), LC.dn ? (LC.dn === 'day' ? 'Day' : 'Night') : 'Day / night', !!LC.dn)}${T('hist', ico('hist'), 'History')}
+      ${T('full', ico('tracker'), 'Full tracker')}${T('exit', ico('exit'), 'Exit full screen')}${T('settings', ico('gear'), 'Settings')}
     </div>
     <div class="lcm-row"><span class="lcm-lab">New game at</span>${[20, 30, 40].map(l => `<button class="cpill${LC.start === l ? ' on' : ''}" data-lcm="new${l}">${l}</button>`).join('')}</div>
     <div class="btns" style="margin-bottom:0"><button class="btn pri" data-lcclose>Done</button></div>`);
