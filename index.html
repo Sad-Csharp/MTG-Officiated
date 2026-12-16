@@ -206,13 +206,17 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.0.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.0.1 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.0.1</b> · Dec 15, 2026</p>
+        <p><b>Fixed</b>: links in the app point to the new address, sad-csharp.github.io/MTG-Officiated.</p>
+        <p><b>v1.0.1</b> · Dec 15, 2026</p>
+        <p><b>Fixed</b>: links that still pointed to the old address, which stopped working when the repo was renamed to MTG-Officiated.</p>
         <p><b>v1.0.0</b> · Dec 15, 2026</p>
         <p>First full release. Everything from v0.19.0, tested end to end: rules, keywords and card rulings, the stack guide and quiz, brackets with Game Changers and the banned list, deck check with prices, The Judge, the card scanner, offline mode, the life counter and game tracker, and all the settings.</p>
         <p><b>v0.19.0</b> · Dec 15, 2026</p>
@@ -1261,7 +1265,7 @@ async function showArts(body, oid, btn){
     info.textContent = list.length > 1 ? 'Tap an art to show it above.' : 'This card has one artwork.';
   } catch (e) {
     btn.disabled = false;
-    info.innerHTML = `Couldn't reach Scryfall for art versions. They load in the <a href="https://sad-csharp.github.io/The-Phylactory/" target="_blank" rel="noopener">GitHub version</a> when you're online.`;
+    info.innerHTML = `Couldn't reach Scryfall for art versions. They load in the <a href="https://sad-csharp.github.io/MTG-Officiated/" target="_blank" rel="noopener">GitHub version</a> when you're online.`;
   }
 }
 const ptOf = f => f.p || (f.l ? 'Loyalty ' + f.l : f.d ? 'Defense ' + f.d : '');
@@ -1741,7 +1745,7 @@ function askConn(kind, text){ $('#askdot').className = 'dot' + (kind ? ' ' + kin
 async function askCheck(){
   clearTimeout(ASK.poll);
   if (!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)) {
-    askConn('bad', 'The Judge works in the GitHub version of MTG Officiated: sad-csharp.github.io/The-Phylactory');
+    askConn('bad', 'The Judge works in the GitHub version of MTG Officiated: sad-csharp.github.io/MTG-Officiated');
     $('#askretry').hidden = true; return;
   }
   $('#askretry').hidden = true;
@@ -2494,7 +2498,7 @@ function settingsView(){
     ${B ? B.sources.map(x => `<li><a class="row" href="${esc(x.u)}" target="_blank" rel="noopener"><span class="t">${esc(x.t)}<small>Brackets and Game Changers</small></span></a></li>`).join('') : ''}
   </ul>
   <p class="sec">About</p>
-  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v1.0.0</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
+  <div class="box"><p style="margin:0"><b>MTG Officiated™</b> <span class="ver">v1.0.1</span></p><p class="small mute" style="margin:6px 0 0">A pocket rules reference for Magic: The Gathering, formerly The Phylactory™. Unofficial fan app; Magic: The Gathering is © Wizards of the Coast.</p></div>
   ${log ? log.outerHTML : ''}`];
 }
 document.addEventListener('input', e => {

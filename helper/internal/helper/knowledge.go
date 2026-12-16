@@ -17,12 +17,11 @@ import (
 	"time"
 )
 
-// DefaultSite is where the app (and its data) is published.
-// The repo keeps its old name for now, so this is still the old address.
-const DefaultSite = "https://sad-csharp.github.io/The-Phylactory/"
+// DefaultSite is where the app (and its data) is published, since the repo was renamed to MTG-Officiated.
+const DefaultSite = "https://sad-csharp.github.io/MTG-Officiated/"
 
-// FallbackSite is the address the app moves to if the repo is renamed to MTG-Officiated.
-const FallbackSite = "https://sad-csharp.github.io/MTG-Officiated/"
+// FallbackSite is the app's old address, tried only if the new one can't be reached.
+const FallbackSite = "https://sad-csharp.github.io/The-Phylactory/"
 
 type Rule struct {
 	ID   string

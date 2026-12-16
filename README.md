@@ -1,6 +1,6 @@
 # MTG Officiated™
 
-Formerly The Phylactory™. Live at https://sad-csharp.github.io/The-Phylactory/ (the repo keeps its old name for now).
+Formerly The Phylactory™. Live at https://sad-csharp.github.io/MTG-Officiated/.
 
 A phone-first Magic: The Gathering rules companion: the Comprehensive Rules, every keyword, card rulings, a stack guide and Commander brackets in one installable web app.
 

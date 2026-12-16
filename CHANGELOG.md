@@ -2,6 +2,14 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.0.1 · 2026-12-15
+### Fixed
+- The repo is now Sad-Csharp/MTG-Officiated, so the app lives at https://sad-csharp.github.io/MTG-Officiated/. Links inside the app, the data refresh tools and the README point there.
+
+## v1.0.1 · 2026-12-15
+### Fixed
+- The repo was renamed to MTG-Officiated, so the app now lives at sad-csharp.github.io/MTG-Officiated/ and the old /The-Phylactory/ address shows GitHub's 404. The art-versions fallback link, the Judge's "use the GitHub version" message, the README and the data tools' contact address now use the new name.
+
 ## v1.0.0 · 2026-12-15
 First full release. No feature changes from v0.19.0: this marks the app as complete and tested end to end (every tab at four phone widths, offline start, the Judge against ten kinds of helper replies, the card scanner on real card photos, and speed on a slowed processor).
 

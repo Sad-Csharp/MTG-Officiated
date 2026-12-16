@@ -8,7 +8,7 @@ import gzip, json, pathlib, re, subprocess, sys, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / ".raw"
-HEADERS = {"User-Agent": "MTGOfficiated/0.8 (+https://github.com/Sad-Csharp/The-Phylactory)",
+HEADERS = {"User-Agent": "MTGOfficiated/0.8 (+https://github.com/Sad-Csharp/MTG-Officiated)",
            "Accept": "application/json;q=0.9,*/*;q=0.8"}
 
 
