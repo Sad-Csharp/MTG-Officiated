@@ -2,6 +2,17 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.4.1 · 2026-12-16
+### Fixed
+- Split cards written with both halves (for example "Fire // Ice") weren't found on Scryfall, which looks them up by the first half only, so they were left out of the curve, pictures, prices, play test and rules check. Lists that write a card as "Fire/Ice" are matched too.
+- Without a connection to Scryfall the rules check listed every card as not recognized; it now says it couldn't check, and the editor shows one plain list.
+- Checking a deck again before the last check finished could let the older check fill the pictures and prices with the old list.
+- Deck editor: long names wrap to two lines instead of being cut off; double-faced and adventure cards show their front name and front mana cost; controls are a little smaller on phones 370 px wide or less.
+- Deck tiles sit two to a row on small phones.
+- The "Delete?" confirmation on a deck tile was squeezed into the round button.
+- Enter in "Add a card" adds the top match.
+- Print proxies is hidden in copies of the app that can't load card pictures.
+
 ## v1.4.0 · 2026-12-16
 ### Added
 - Deck library: saved decks are tiles with the commander's art, color identity, lowest bracket, card count and price, and the deck that's open is outlined. A New deck tile clears the editor; decks sort by recent or A–Z.
