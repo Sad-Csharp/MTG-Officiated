@@ -2,6 +2,16 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.3.0 · 2026-12-15
+### Added
+- Commander damage mode (life counter menu): tap the attacking player, choose which commander for partners and backgrounds, then tap + or − on each player it hit. Each panel shows the damage from that commander, and life goes down with it; holding adds 10. Done ends the mode.
+- Group life (menu): set an amount, then Everyone loses, Everyone gains, or pick a player to drain each opponent (they gain the total). One Undo reverts the whole thing.
+- Shared games (menu → Share game): your PC's helper hosts the game; other phones join with a link, the QR code or the 6-letter code. Every phone sees the same life totals, counters, names, turns and monarch live. Taps on two phones at once both count (changes are sent as "add" steps, not overwrites), and phones reconnect on their own. Each phone can mark which player it is and show all numbers upright. Starting a game asks your PC (over your own Tailscale link) to open Tailscale Funnel on port 10000, which leads only to the game tables; turning it on the first time may need Funnel allowed in Tailscale.
+- Play test (Deck check → Play test): opening hands from your list with the commander(s) set aside; mulligans follow multiplayer Commander rules (first one free, then London: draw 7, put one on the bottom per extra mulligan); goldfish with Draw and Next turn, tap cards to play them. Odds of drawing at least 1, 2 or 3 of the chosen cards (lands, mana rocks and ramp, card draw, tutors, or cards you pick) in the opening hand and by each turn, the chance of each number of lands in the opening 7, and mana sources: each color's share of the colored symbols in your costs against the share of your mana cards that make it, flagging colors that are short.
+- Alerts (Settings → Alerts): with the app on the Home Screen, turn on alerts and pick topics: Commander ban list changes, Game Changers changes, Secret Lair drops (announced and release day), new sets (release day) and new Comprehensive Rules. The helper on your PC checks every three hours and sends them; Send a test checks the setup.
+### Changed
+- The life counter menu adds Commander damage, Group life and Share game; the middle button glows green while a shared game is connected.
+
 ## v1.2.1 · 2026-12-15
 ### Fixed
 - Life counter with one player: the counter badges overlapped the menu button at the bottom; they now sit above it.

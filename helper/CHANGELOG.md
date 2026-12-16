@@ -2,6 +2,11 @@
 
 The helper is the local AI for MTG Officiated's Ask tab (the app was called The Phylactory). It runs on your Windows PC and is versioned on its own.
 
+## v0.7.0 · 2026-12-15
+### Added
+- Shared game tables for the app's life counter, on their own local port (8791). When you turn sharing on from the app, the helper opens Tailscale Funnel on port 10000 to that port only, so other phones can join over the internet while the Judge, backups and alerts stay private to your Tailscale devices. Turning sharing off closes it; the setting survives restarts. Tables live in memory and end after 12 idle hours.
+- Phone alerts (Web Push): the helper keeps its own signing keys, remembers the phones that turned alerts on and their topics, and checks the app's published data every three hours. It alerts on ban list and Game Changers changes, new Secret Lair drops and their release day, new set release days and new Comprehensive Rules. Nothing that already existed when alerts were first set up is announced. Phones that turned alerts off are dropped.
+
 ## v0.6.0 · 2026-12-15
 ### Added
 - Keeps backups of the MTG Officiated app's saved data (settings, decks, games, Judge history), sent by the app after changes: the newest in data/backup/backup.json plus one copy per hour for the last 24 hours. The app offers them back after a reinstall. Updating the helper keeps them; uninstalling asks before deleting them.

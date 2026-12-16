@@ -34,13 +34,17 @@ const (
 var allowedOrigins = []string{"https://sad-csharp.github.io"}
 
 type Server struct {
-	Root    string
-	Version string
-	Site    string
-	Store   *Store
-	AI      *AI
-	Updater *Updater
-	OnQuit  func()
+	Tables *Tables
+	Push   *Push
+	// TableShare turns the internet door for game tables on or off (Tailscale Funnel; Windows only) and reports it.
+	TableShare func(on *bool) (url, state string)
+	Root       string
+	Version    string
+	Site       string
+	Store      *Store
+	AI         *AI
+	Updater    *Updater
+	OnQuit     func()
 
 	logMu   sync.Mutex
 	lines   []string
@@ -72,6 +76,51 @@ func (s *Server) Init() {
 		}
 	}()
 	go s.AI.Watch()
+	if s.Tables == nil {
+		s.Tables = NewTables()
+	}
+	s.Push = &Push{Dir: filepath.Join(s.dataDir(), "push"), Site: s.siteURL, Log: s.Logf, Get: httpGet}
+	s.Push.Send = s.Push.DefaultSend
+	if err := s.Push.Load(); err != nil {
+		s.Logf("Alerts unavailable: %v", err)
+		s.Push = nil
+	} else {
+		go s.Push.Watch()
+	}
+}
+
+func httpGet(url string) ([]byte, error) {
+	c := &http.Client{Timeout: 60 * time.Second}
+	r, err := c.Get(url)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Body.Close()
+	if r.StatusCode != 200 {
+		return nil, fmt.Errorf("%s: %s", url, r.Status)
+	}
+	return io.ReadAll(io.LimitReader(r.Body, 32<<20))
+}
+
+// tables: GET reports whether other phones can reach game tables; POST {"on": true|false} turns that on or off.
+func (s *Server) tablesAPI(w http.ResponseWriter, r *http.Request) {
+	if s.TableShare == nil {
+		writeJSON(w, map[string]any{"on": false, "url": "", "state": "Sharing games needs the helper on Windows."})
+		return
+	}
+	var on *bool
+	if r.Method == http.MethodPost {
+		var in struct {
+			On bool `json:"on"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		on = &in.On
+	}
+	url, state := s.TableShare(on)
+	writeJSON(w, map[string]any{"on": url != "", "url": url, "state": state})
 }
 
 // Logf writes to data/helper.log (kept small) and to the recent lines shown in the tray.
@@ -119,6 +168,8 @@ func (s *Server) Serve(l net.Listener) error {
 	mux.HandleFunc("/api/warm", s.warm)
 	mux.HandleFunc("/api/deck", s.deck)
 	mux.HandleFunc("/api/backup", s.backup)
+	mux.HandleFunc("/api/push/", s.pushAPI)
+	mux.HandleFunc("/api/tables", s.tablesAPI)
 	mux.HandleFunc("/api/quit", s.quit)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
@@ -165,7 +216,7 @@ func writeJSON(w http.ResponseWriter, v any) {
 }
 
 func (s *Server) status(w http.ResponseWriter, r *http.Request) {
-	out := map[string]any{"app": PingReply, "version": s.Version, "ai": s.AI.Status(), "backup": true}
+	out := map[string]any{"app": PingReply, "version": s.Version, "ai": s.AI.Status(), "backup": true, "push": s.Push != nil, "tables": true}
 	if k := s.Store.Get(); k != nil {
 		out["rules"] = k.Effective
 		out["cards"] = k.Updated

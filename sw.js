@@ -1,6 +1,6 @@
 // MTG Officiated service worker: opens instantly from the phone's cache, keeps data fresh in the background,
 // and works offline. Bump VERSION with every release; caches from older versions are deleted on activate.
-const VERSION = 'v1.2.1';
+const VERSION = 'v1.3.0';
 const SHELL = `phylactory-shell-${VERSION}`; // the app itself
 const DATA = `phylactory-data-${VERSION}`;   // rules, cards and lists; fresh per release so new code never reads old formats
 const ART = 'phylactory-art';                // card images (never change for a given address)
@@ -78,4 +78,19 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   if (url.pathname.includes('/data/')) { e.respondWith(staleWhileRevalidate(e, req, DATA)); return; }
   e.respondWith(networkFirst(req, SHELL));
+});
+
+// Phone alerts sent by the helper on your PC (Settings → Alerts).
+self.addEventListener('push', e => {
+  let a = {};
+  try { a = e.data ? e.data.json() : {}; } catch (err) { a = {title: 'MTG Officiated', body: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(a.title || 'MTG Officiated', {body: a.body || '', tag: a.tag || undefined, data: {url: a.url || './'}, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png'}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    for (const c of list) if (c.url.startsWith(self.registration.scope)) { c.navigate(url).catch(() => {}); return c.focus(); }
+    return clients.openWindow(url);
+  }));
 });

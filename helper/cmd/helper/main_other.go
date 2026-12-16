@@ -18,5 +18,8 @@ func main() {
 		os.Exit(1)
 	}
 	fmt.Printf("Phylactory Helper %s on port %d\n", Version, helper.Port)
+	if tl, err := helper.ListenTables(); err == nil {
+		go s.ServeTables(tl)
+	}
 	fmt.Println(s.Serve(l))
 }

@@ -381,7 +381,14 @@ func main() {
 	}
 	srv.Logf("Phylactory Helper %s started (data in %s)", Version, filepath.Join(root, "data"))
 	go srv.Serve(l)
+	if tl, err := helper.ListenTables(); err == nil {
+		go srv.ServeTables(tl)
+	} else {
+		srv.Logf("Game tables could not start on port %d: %v", helper.TablePort, err)
+	}
+	srv.TableShare = funnelShare
 	go tsLoop()
+	go funnelLoop()
 
 	inst, _, _ := pGetModuleHandle.Call(0)
 	hicon, _, _ = pLoadIcon.Call(inst, 1)

@@ -226,13 +226,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.2.1 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.3.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.3.0</b> · Dec 15, 2026</p>
+        <p><b>Added</b>: Commander damage mode in the life counter: tap the attacking player (and which commander, for partners), then + or − on each player it hit; life goes down with it · Group life: everyone loses or gains, or one player drains each opponent · Shared games: start one from the life counter menu and other phones join by link, QR code or a 6-letter code; everyone sees the same life totals live, with their own panel marked and numbers upright · Play test in Deck check: draw opening hands with free-first-then-London mulligans and goldfish turns, the odds of drawing lands, ramp, card draw, tutors or any cards you pick by each turn, the lands you can expect in your opening 7, and whether each color has enough mana sources · Alerts (Settings → Alerts): your PC sends this phone an alert when the ban list or Game Changers change, a Secret Lair drop is announced or comes out, a new set comes out, or new rules take effect.</p>
         <p><b>v1.2.1</b> · Dec 15, 2026</p>
         <p><b>Fixed</b>: with one player, the counters sat under the menu button; they now stay above it · <b>Changed</b>: the life counter uses drawn icons instead of emoji (counters, monarch, initiative, the menu and the player sheet), and the counter badges are bigger, most of all with one or two players.</p>
         <p><b>v1.2.0</b> · Dec 15, 2026</p>
@@ -663,6 +665,7 @@ body.lcfs .lcgrid.n1 ~ .lcmenu{top:auto;bottom:calc(env(safe-area-inset-bottom) 
     <div class="lctop"><div class="fopts" id="lcn" role="group" aria-label="Players"><button data-lcn="1">1 player</button><button data-lcn="2">2</button><button data-lcn="3">3</button><button data-lcn="4">4</button></div></div>
     <div class="lctools"><button class="cpill" id="lcfirst"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Who starts?</button><button class="cpill" id="lcdice"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg>Dice &amp; coin</button><button class="cpill" id="lcreset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>New game</button><button class="cpill" id="lcfs"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button></div>
     <div class="lcgrid" id="lcgrid"></div>
+    <div class="cdhint" id="cdhint" hidden><span></span><button class="endturn" id="cddone">Done</button></div>
     <button class="lcmenu" id="lcmenu" aria-label="Life counter menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
     <p class="chint" style="text-align:center">Tap the right side to gain life, the left side to lose it, hold for 10. Tap ⋯ for poison, commander damage, name and color.</p>
@@ -1077,6 +1080,50 @@ body.lcfs .lcgrid.n1 .pv .pbot{padding-bottom:80px}
 .lcgrid.n1 .pv .bdg,.lcgrid.n2 .pv .bdg{font-size:19px;padding:7px 15px 7px 11px;gap:7px}.lcgrid.n1 .pv .bdg .ic,.lcgrid.n2 .pv .bdg .ic{width:24px;height:24px}
 .lcgrid.n1 .pv .badges2,.lcgrid.n2 .pv .badges2{gap:8px}
 body.lcfs .lcgrid.n1 .pv .pm{top:46%}
+
+/* play test */
+.ptbox{background:var(--card);border-radius:calc(16px * var(--rs,1));padding:12px;margin-top:12px}
+.pthead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.pthead b{font:700 16px var(--hf),Georgia,serif}
+.ptlab{font:700 11px var(--bf),sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--mute);margin:10px 2px 6px}
+.ptrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.ptrow.bf{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
+.ptc{border:0;padding:0;background:none;border-radius:6px;overflow:hidden;aspect-ratio:488/680;background:var(--card2)}.ptc img{width:100%;height:100%;object-fit:cover;display:block}
+.ptc span{display:block;padding:6px;font:600 11px var(--bf),sans-serif;color:var(--ink)}
+.ptbtns{margin:12px 0 0;flex-wrap:wrap}
+.ptchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ptchips .cpill.on,.ptopts .cpill.on{background:color-mix(in srgb,var(--vc) 48%,var(--card2));color:#fff;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--vc) 85%,#fff)}
+.ptpick summary{font:600 13px var(--bf),sans-serif;color:var(--mute);padding:6px 2px;cursor:pointer}.ptpick .ptchips{max-height:220px;overflow-y:auto}
+.ptopts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}.ptopts>span{font:600 13px var(--bf),sans-serif;color:var(--mute)}
+.podds{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.podd{display:grid;grid-template-columns:96px 1fr 46px;align-items:center;gap:8px;font:600 13px var(--bf),sans-serif}
+.podd i{height:10px;border-radius:999px;background:var(--card2);overflow:hidden}.podd i b{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--vc) 70%,#fff),var(--vc));border-radius:999px}
+.podd em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.pdist{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;height:110px;align-items:end}
+.pdist div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.pdist i{width:100%;min-height:2px;border-radius:5px 5px 2px 2px;background:var(--vc)}
+.pdist b{font:700 10px var(--bf),sans-serif;color:var(--mute)}.pdist span{font:700 12px var(--bf),sans-serif}
+.pmana{display:grid;grid-template-columns:30px 1fr 1fr;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pmana .sym{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--bf),sans-serif;color:#1b140c}
+.pmana em{grid-column:2/-1;font-style:normal;font-weight:700;color:#ff9a7a;font-size:12px}.pmana.low{background:color-mix(in srgb,#ff6a4a 7%,transparent)}
+
+/* commander damage mode */
+.pv .cdbox{display:none}
+.lcgrid.cdmode .lp.cdtgt .pv .cdbox{display:flex;align-items:center;gap:6px;margin-top:6px;padding:5px 14px;border-radius:999px;background:rgba(10,7,4,.72);color:#ffd38a;font:800 20px var(--bf),sans-serif}
+.pv .cdbox .cdic .ic{width:22px;height:22px}.pv .cdbox small{font:600 12px var(--bf),sans-serif;color:#fff;opacity:.85}
+.lcgrid.cdmode .lp.cdtgt .pv .lnum{font-size:min(30cqw,30cqh,140px);opacity:.75}
+.lcgrid.cdmode .lp.cdsrc{box-shadow:inset 0 0 0 4px #ffd38a,0 0 26px rgba(255,211,138,.6)}
+.lcgrid.cdmode .lp.cdsrc .pv .pbot::before{content:"Attacking";font:800 13px var(--bf),sans-serif;color:#1b1505;background:#ffd38a;border-radius:999px;padding:4px 12px}
+.lcgrid.cdmode .lp.cdsrc .zone,.lcgrid.cdmode .lp.cdsrc .pm{opacity:.25}
+.cdhint{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);background:rgba(10,7,4,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:16px;padding:8px 8px 8px 14px;font:600 13px var(--bf),sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.cdhint[hidden]{display:none}
+.cdhint .endturn{flex:none;border:0;border-radius:999px;padding:8px 16px;background:linear-gradient(90deg,#fff3c4,#d8a93c);color:#1b1505;font:800 13px var(--bf),sans-serif}
+body:not(.lcfs) .cdhint{position:fixed;top:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
+
+/* shared game */
+.tblcode{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 10px}.tblcode span{font:700 11px var(--bf),sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--mute)}
+.tblcode b{font:800 34px var(--bf),sans-serif;letter-spacing:6px}.tblcode small{color:var(--mute)}
+.tblqr{width:200px;max-width:70%;margin:0 auto 8px;background:#fff;border-radius:12px;padding:8px}.tblqr svg{display:block;width:100%;height:auto}.tblqr:empty{display:none}
+.lcmenu[data-shared=on]{box-shadow:0 0 0 3px #3df59a,0 0 18px rgba(61,245,154,.5)}.lcmenu[data-shared=off]{box-shadow:0 0 0 3px #ffb347}
+.lp.me{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}
+.lp.me .pv .nm::after{content:" · You";opacity:.8}
 </style>
 <script>
 {
@@ -1686,7 +1733,7 @@ async function checkDeck(){
   const verdict = out.querySelector('.verdict'), details = document.createElement('div');
   details.dataset.dp = 'bracket';
   while (verdict.nextSibling) details.append(verdict.nextSibling);
-  verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket details</button><button data-dt="curve" aria-pressed="false">Curve &amp; colors</button><button data-dt="cards" aria-pressed="false">Cards</button><button data-dt="price" aria-pressed="false">Prices</button></div><div id="dstats" data-dp="curve" hidden></div><div id="dpics" data-dp="cards" hidden></div><div id="dprice" data-dp="price" hidden></div>`);
+  verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket details</button><button data-dt="curve" aria-pressed="false">Curve &amp; colors</button><button data-dt="cards" aria-pressed="false">Cards</button><button data-dt="price" aria-pressed="false">Prices</button><button data-dt="play" aria-pressed="false">Play test</button></div><div id="dstats" data-dp="curve" hidden></div><div id="dplay" data-dp="play" hidden></div><div id="dpics" data-dp="cards" hidden></div><div id="dprice" data-dp="price" hidden></div>`);
   out.append(details);
   deckStats(parseDeck(txt));
 }
@@ -1745,6 +1792,121 @@ async function deckStats(lines){
     <p class="sec">Most valuable</p><ul class="list">${priced.slice(0, 12).map(([n, q, v]) => `<li><button class="row" data-card="${esc(n)}"><span class="t">${q > 1 ? q + '× ' : ''}${esc(n)}</span><b class="pv">${money(v * q, cur)}</b></button></li>`).join('')}</ul>`;
   $('#dpics').innerHTML = `<p class="small mute" style="margin:8px 4px 0">${cards.reduce((a, c) => a + c.q, 0)} cards, by type and mana value. Tap one for its rulings.</p><div class="thumbs">${cards.map(c => `<button data-card="${esc(c.n)}">${c.im ? `<img src="${esc(c.im)}" alt="" loading="lazy" decoding="async">` : ''}<span>${c.q > 1 ? c.q + '× ' : ''}${esc(c.n)}</span></button>`).join('')}</div>`;
 }
+/* ---------- play test: opening hands and draws, the odds of drawing cards, and mana sources ---------- */
+// Uses the Scryfall card data the deck check already loaded. Commander rules: in multiplayer the first mulligan is free,
+// then London mulligan (draw 7, put one card on the bottom per mulligan after the free one); no one skips their first draw.
+const PT = {key: '', cards: [], cz: [], lib: [], hand: [], bf: [], turn: 0, mull: 0, toBottom: 0, kept: false, sel: new Set(['land']), picks: new Set(), k: 1, ndraw: true, landsThisTurn: 0};
+const ptFace = c => c.card_faces && !c.image_uris ? c.card_faces[0] : c;
+const ptImg = c => (c.image_uris || (c.card_faces && c.card_faces[0].image_uris) || {}).small || '';
+const ptType = c => (c.type_line || '').split(' // ')[0];
+const ptText = c => (c.oracle_text || (c.card_faces || []).map(f => f.oracle_text || '').join('\n') || '').toLowerCase();
+const PT_GROUPS = {
+  land: ['Lands', c => /\bLand\b/.test(ptType(c))],
+  ramp: ['Mana rocks, dorks and ramp', c => !/\bLand\b/.test(ptType(c)) && ((c.produced_mana || []).length > 0 || /search your library for [^.]*land/.test(ptText(c)))],
+  draw: ['Card draw', c => !/\bLand\b/.test(ptType(c)) && /\bdraws? (a|two|three|four|five|x|that many|cards)\b/.test(ptText(c)) && !/target opponent draws/.test(ptText(c))],
+  tutor: ['Tutors', c => /search your library for (a|an|up to|any)\b/.test(ptText(c)) && !/(basic land|land card|forest|island|swamp|mountain|plains) card/.test(ptText(c))],
+};
+function ptCommanders(txt, lines){
+  // A "Commander" section in the list, or else a legendary creature (or a partner pair) at the top of a 100-card list.
+  const out = [], rows = txt.split(/\r?\n/);
+  const at = rows.findIndex(r => /^\s*(commanders?|command zone)\b\s*:?\s*$/i.test(r));
+  if (at >= 0) for (const r of rows.slice(at + 1)) { if (!r.trim() || /^\s*[a-z ]+:?\s*$/i.test(r) && !/^\d/.test(r.trim())) break; const l = parseDeck(r)[0]; if (l) out.push(l[1]); }
+  if (!out.length && lines.reduce((a, l) => a + l[0], 0) >= 99) {
+    const leg = n => { const c = SFN.get(n.toLowerCase()); return c && /Legendary/.test(c.type_line || '') && /(Creature|Planeswalker|Background)/.test(c.type_line || ''); };
+    const pair = n => /partner|background|friends forever|doctor's companion/i.test(((SFN.get(n.toLowerCase()) || {}).oracle_text || '') + ((SFN.get(n.toLowerCase()) || {}).keywords || []).join(' '));
+    if (lines[0] && lines[0][0] === 1 && leg(lines[0][1])) { out.push(lines[0][1]); if (lines[1] && lines[1][0] === 1 && leg(lines[1][1]) && pair(lines[0][1]) && pair(lines[1][1])) out.push(lines[1][1]); }
+  }
+  return out.slice(0, 2);
+}
+async function ptOpen(){
+  const box = $('#dplay'), txt = $('#dl').value, lines = parseDeck(txt);
+  if (!canLive) { box.innerHTML = '<p class="small mute">Play test needs card data from Scryfall: use the GitHub version.</p>'; return; }
+  if (PT.key !== txt || !PT.cards.length) {
+    box.innerHTML = '<p class="small mute" style="margin:10px 4px">Getting the cards ready…</p>';
+    try { await sfCollection(lines.map(l => l[1])); } catch (e) { box.innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the cards.</p>'; return; }
+    const cz = ptCommanders(txt, lines), czl = new Set(cz.map(n => n.toLowerCase())), cards = [];
+    for (const [q, n] of lines) { const c = SFN.get(n.toLowerCase()); if (!c) continue; if (czl.has(n.toLowerCase())) { czl.delete(n.toLowerCase()); continue; } for (let k = 0; k < q; k++) cards.push(c); }
+    Object.assign(PT, {key: txt, cards, cz: cz.map(n => SFN.get(n.toLowerCase())).filter(Boolean)});
+    PT.picks = new Set([...PT.picks].filter(n => cards.some(c => c.name === n)));
+    ptNew();
+  }
+  ptRender();
+}
+function ptNew(){ Object.assign(PT, {lib: shuffle(PT.cards.slice()), hand: [], bf: [], turn: 0, mull: 0, toBottom: 0, kept: false, landsThisTurn: 0}); PT.hand = PT.lib.splice(0, 7); }
+function ptDraw(n = 1){ PT.hand.push(...PT.lib.splice(0, n)); }
+const ptCard = (c, i, where) => `<button class="ptc" data-pt="${where}" data-i="${i}" title="${esc(c.name)}">${ptImg(c) ? `<img src="${ptImg(c)}" alt="${esc(c.name)}" loading="lazy">` : `<span>${esc(c.name)}</span>`}</button>`;
+function ptRender(){
+  const box = $('#dplay'); if (!box) return;
+  if (!PT.cards.length) { box.innerHTML = '<p class="empty">Add a deck list and check it first.</p>'; return; }
+  const lands = PT.hand.filter(c => PT_GROUPS.land[1](c)).length, bfl = PT.bf.filter(c => PT_GROUPS.land[1](c)).length;
+  const free = PT.mull >= 1 ? ' (first one free)' : '';
+  const status = !PT.kept ? (PT.toBottom ? `Put ${PT.toBottom} card${PT.toBottom > 1 ? 's' : ''} on the bottom: tap ${PT.toBottom > 1 ? 'them' : 'it'}.` : `${PT.mull ? `Mulligan ${PT.mull}${free}. ` : ''}${lands} land${lands === 1 ? '' : 's'} in hand.`)
+    : `Turn ${PT.turn} · ${PT.hand.length} in hand · ${bfl} land${bfl === 1 ? '' : 's'} out · library ${PT.lib.length}`;
+  box.innerHTML = `<div class="ptbox">
+    <div class="pthead"><b>${PT.kept ? 'Goldfish' : 'Opening hand'}</b><span class="small mute">${status}</span></div>
+    ${PT.cz.length ? `<p class="ptlab">Command zone</p><div class="ptrow cz">${PT.cz.map((c, i) => ptCard(c, i, 'cz')).join('')}</div>` : ''}
+    <p class="ptlab">Hand${PT.kept ? ' · tap a card to play it' : ''}</p><div class="ptrow hand">${PT.hand.map((c, i) => ptCard(c, i, 'hand')).join('')}</div>
+    ${PT.bf.length ? `<p class="ptlab">On the battlefield · tap to take back</p><div class="ptrow bf">${PT.bf.map((c, i) => ptCard(c, i, 'bf')).join('')}</div>` : ''}
+    <div class="btns ptbtns">${!PT.kept ? (PT.toBottom ? '' : `<button class="btn" data-ptact="mull">Mulligan</button><button class="btn pri" data-ptact="keep">Keep ${7 - Math.max(0, PT.mull - 1)}</button>`)
+      : `<button class="btn" data-ptact="draw">Draw</button><button class="btn pri" data-ptact="turn">Next turn</button>`}<button class="btn" data-ptact="new">New hand</button></div>
+  </div>${ptOddsHTML()}${ptManaHTML()}`;
+}
+// Odds: chance of at least k of the chosen cards in your opening hand and by each turn (hypergeometric).
+function choose(n, k){ if (k < 0 || k > n) return 0; k = Math.min(k, n - k); let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; }
+function atLeast(N, K, n, k){ let p = 0; for (let i = 0; i < k; i++) p += choose(K, i) * choose(N - K, n - i); return Math.max(0, 1 - p / choose(N, n)); }
+function ptSelected(){ const pick = PT.picks; return PT.cards.filter(c => [...PT.sel].some(g => PT_GROUPS[g][1](c)) || pick.has(c.name)); }
+function ptOddsHTML(){
+  const N = PT.cards.length, K = ptSelected().length, k = PT.k;
+  const names = [...new Set(PT.cards.filter(c => !PT_GROUPS.land[1](c)).map(c => c.name))].sort();
+  const rows = [0, 1, 2, 3, 4, 5, 6].map(t => { const n = Math.min(N, 7 + t - (PT.ndraw ? 0 : Math.min(1, t))); const pr = K ? atLeast(N, K, n, k) : 0;
+    return `<div class="podd"><span>${t ? 'By turn ' + t : 'Opening hand'}</span><i><b style="width:${(pr * 100).toFixed(1)}%"></b></i><em>${(pr * 100).toFixed(pr > .995 || pr < .005 ? 0 : 1)}%</em></div>`; }).join('');
+  const landK = PT.cards.filter(c => PT_GROUPS.land[1](c)).length;
+  const dist = [0, 1, 2, 3, 4, 5, 6, 7].map(x => choose(landK, x) * choose(N - landK, 7 - x) / choose(N, 7));
+  const dmax = Math.max(...dist, .01);
+  return `<div class="ptbox"><div class="pthead"><b>Odds of drawing</b><span class="small mute">${K} of your ${N} cards</span></div>
+    <div class="ptchips">${Object.entries(PT_GROUPS).map(([g, [t, f]]) => `<button class="cpill${PT.sel.has(g) ? ' on' : ''}" data-ptsel="${g}">${t} · ${PT.cards.filter(f).length}</button>`).join('')}</div>
+    <details class="ptpick"><summary>Pick specific cards${PT.picks.size ? ` · ${PT.picks.size} picked` : ''}</summary><div class="ptchips">${names.map(n => `<button class="cpill${PT.picks.has(n) ? ' on' : ''}" data-ptpick="${esc(n)}">${esc(n)}</button>`).join('')}</div></details>
+    <div class="ptopts"><span>At least</span>${[1, 2, 3].map(x => `<button class="cpill${PT.k === x ? ' on' : ''}" data-ptk="${x}">${x}</button>`).join('')}<button class="cpill${PT.ndraw ? ' on' : ''}" data-ptdraw>Draw on turn 1</button></div>
+    <div class="podds">${rows}</div>
+    <p class="small mute" style="margin:6px 2px 0">Groups are found by card text, so a few cards may land in the wrong one. Mulligans are not counted.</p>
+    <div class="pthead" style="margin-top:14px"><b>Lands in your opening 7</b><span class="small mute">${landK} lands</span></div>
+    <div class="pdist">${dist.map((v, x) => `<div><i style="height:${(v / dmax * 100).toFixed(0)}%"></i><b>${(v * 100).toFixed(0)}%</b><span>${x}</span></div>`).join('')}</div></div>`;
+}
+// Mana: colored symbols in your costs against the cards that make each color.
+function ptManaHTML(){
+  const pips = {W: 0, U: 0, B: 0, R: 0, G: 0}, src = {W: 0, U: 0, B: 0, R: 0, G: 0}; let producers = 0;
+  for (const c of [...PT.cards, ...PT.cz]) {
+    for (const m of (ptFace(c).mana_cost || '').matchAll(/\{([^}]+)\}/g)) for (const ch of m[1].split('/')) if (ch in pips) pips[ch]++;
+    const pm = (c.produced_mana || []).filter(x => x in src); if (pm.length) producers++; for (const x of pm) src[x]++;
+  }
+  const tp = Object.values(pips).reduce((a, b) => a + b, 0); if (!tp) return '';
+  const cols = Object.keys(pips).filter(k => pips[k]);
+  const rows = cols.map(k => { const ps = pips[k] / tp, ss = producers ? src[k] / producers : 0, low = ps - ss > .1;
+    return `<div class="pmana${low ? ' low' : ''}"><span class="sym" style="background:${PIP[k]}">${k}</span><span><b>${pips[k]}</b> symbols · ${Math.round(ps * 100)}%</span><span><b>${src[k]}</b> sources · ${Math.round(ss * 100)}% of mana cards</span>${low ? '<em>Few sources</em>' : ''}</div>`; }).join('');
+  return `<div class="ptbox"><div class="pthead"><b>Mana sources</b><span class="small mute">${producers} cards make mana</span></div>${rows}
+    <p class="small mute" style="margin:6px 2px 0">Symbols: colored mana in your costs (commander included). Sources: lands and other cards that can make that color. "Few sources" means a color's share of sources is well below its share of symbols.</p></div>`;
+}
+$('#dout').addEventListener('click', e => {
+  const t = e.target.closest('[data-pt],[data-ptact],[data-ptsel],[data-ptpick],[data-ptk],[data-ptdraw]'); if (!t || !$('#dplay')) return;
+  const d = t.dataset;
+  if (d.ptact === 'new') ptNew();
+  else if (d.ptact === 'mull') { PT.mull++; PT.lib = shuffle([...PT.lib, ...PT.hand]); PT.hand = PT.lib.splice(0, 7); }
+  else if (d.ptact === 'keep') { PT.toBottom = Math.max(0, PT.mull - 1); if (!PT.toBottom) PT.kept = true; }
+  else if (d.ptact === 'draw') ptDraw();
+  else if (d.ptact === 'turn') { PT.turn++; PT.landsThisTurn = 0; if (PT.turn > 1 || PT.ndraw) ptDraw(); }
+  else if (d.pt === 'hand') { const i = +d.i, c = PT.hand[i];
+    if (!PT.kept && PT.toBottom) { PT.lib.push(...PT.hand.splice(i, 1)); if (!--PT.toBottom) PT.kept = true; }
+    else if (PT.kept) { PT.bf.push(...PT.hand.splice(i, 1)); if (PT_GROUPS.land[1](c)) PT.landsThisTurn++; }
+    else { openItem({k: 'card', id: c.name}); return; } }
+  else if (d.pt === 'bf') PT.hand.push(...PT.bf.splice(+d.i, 1));
+  else if (d.pt === 'cz') { openItem({k: 'card', id: PT.cz[+d.i].name}); return; }
+  else if (d.ptsel) { PT.sel.has(d.ptsel) ? PT.sel.delete(d.ptsel) : PT.sel.add(d.ptsel); }
+  else if (d.ptpick) { PT.picks.has(d.ptpick) ? PT.picks.delete(d.ptpick) : PT.picks.add(d.ptpick); }
+  else if (d.ptk) PT.k = +d.ptk;
+  else if ('ptdraw' in d) PT.ndraw = !PT.ndraw;
+  const open = $('#dplay .ptpick') && $('#dplay .ptpick').open;
+  ptRender(); if (open && $('#dplay .ptpick')) $('#dplay .ptpick').open = true;
+});
 async function importDeck(){
   const url = $('#durl').value.trim(), msg = $('#dimpmsg');
   const say = t => { msg.hidden = !t; msg.textContent = t; };
@@ -2116,7 +2278,7 @@ if (!LC.n) LC.n = LC.life.length; // saved by an older version (two players)
 if (!LC.p) LC.p = [];
 for (let i = 0; i < LC.n; i++) LC.p[i] = Object.assign(lcP(null, i), LC.p[i] || {});
 Object.assign(LC, Object.assign({t0: Date.now(), log: [], mon: -1, ini: -1, dn: '', win: -1, turn: {on: false, act: -1, num: 0, ts: 0}}, LC));
-const lcSave = () => store.set('phy.life', JSON.stringify(LC));
+const lcSave = () => { store.set('phy.life', JSON.stringify(LC)); if (TBL.code && !TBL.applying) tblPush(); };
 const lcName = i => LC.p[i].name || (LC.n === 1 ? '' : (i === LC.n - 1 && LCLAY[LC.n][i][1] === 0 ? 'You' : `Player ${i + 1}`));
 const lcCmdMax = i => Math.max(0, ...Object.values(LC.p[i].cmd));
 const lcOut = i => LC.life[i] <= 0 ? '0 life' : LC.p[i].poison >= 10 ? '10 poison' : lcCmdMax(i) >= 21 ? '21 commander damage' : '';
@@ -2147,9 +2309,177 @@ const LCI = {
   tracker: ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 0],
   exit: ['M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5', 0],
   gear: ['M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', 0],
+  group: ['M7 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM17 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 20c.5-4 2.6-6 5-6s4.5 2 5 6M12 20c.5-4 2.6-6 5-6s4.5 2 5 6', 0],
+  share: ['M18 5a3 3 0 1 1 0 .01M6 12a3 3 0 1 1 0 .01M18 19a3 3 0 1 1 0 .01M8.6 10.6l6.8-4M8.6 13.4l6.8 4', 0],
+  lose: ['M12 5v14M5 12l7 7 7-7', 0],
+  gain: ['M12 19V5M5 12l7-7 7 7', 0],
 };
 const ico = (k, cls) => { const [d, f] = LCI[k]; return `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true"${f ? ' fill="currentColor"' : ' fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'}><path d="${d}"/></svg>`; };
 const lcFx = () => SET.lcFx && SET.motion !== 'off';
+// Commander damage mode: tap the attacking player, then + or − on each player their commander hit.
+const CD = {on: false, src: -1, key: ''};
+/* ---------- shared game: every phone at the table sees and changes the same life counter ---------- */
+// The game lives on your PC's helper (its own port, opened to the internet only while sharing is on). Each change is
+// sent as small steps ("add −3 to player 2's life"), so taps on two phones at once both count.
+const TABLE = (location.search.includes('lcdebug') && new URLSearchParams(location.search).get('table')) || HELPER.replace(/:\d+$/, '') + ':10000'; // ?table= is for automated tests
+const TBL = Object.assign({code: '', seat: -1, upright: true}, (() => { try { return JSON.parse(store.get('phy.table')) || {}; } catch (e) { return {}; } })(),
+  {v: 0, base: '', pending: [], seq: 0, phones: 0, live: null, connected: false, applying: false, retry: 0, timer: 0, err: ''});
+TBL.phone = store.get('phy.phone') || (() => { const id = Math.random().toString(36).slice(2, 12); store.set('phy.phone', id); return id; })();
+const tblSaveCfg = () => store.set('phy.table', JSON.stringify({code: TBL.code, seat: TBL.seat, upright: TBL.upright}));
+const tblState = () => { const o = JSON.parse(JSON.stringify(LC)); delete o.log; return o; };
+const ADDK = new Set(['poison', 'energy', 'exp', 'rad', 'tax', 'cmd']);
+function diffOps(a, b, path = [], out = []){
+  if (a === b) return out;
+  if (typeof a === 'number' && typeof b === 'number' && (path[0] === 'life' || (path[0] === 'p' && ADDK.has(path[2])))) { out.push({t: 'add', p: path, v: b - a}); return out; }
+  if (a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b) && (!Array.isArray(a) || a.length === b.length)) {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { if (!(k in b)) out.push({t: 'del', p: [...path, k]}); else diffOps(a[k], b[k], [...path, Array.isArray(b) ? +k : k], out); }
+    return out;
+  }
+  out.push({t: 'set', p: path, v: b}); return out;
+}
+function applyOpsJS(st, ops){
+  for (const o of ops) {
+    let par = st; for (const k of o.p.slice(0, -1)) { if (par[k] == null) par[k] = {}; par = par[k]; }
+    const k = o.p[o.p.length - 1];
+    if (o.t === 'set') par[k] = o.v; else if (o.t === 'del') delete par[k]; else if (o.t === 'add') par[k] = (+par[k] || 0) + o.v;
+  }
+  return st;
+}
+function tblPush(){
+  const cur = tblState(), ops = diffOps(JSON.parse(TBL.base || '{}'), cur);
+  TBL.base = JSON.stringify(cur);
+  if (!ops.length) return;
+  TBL.pending.push({seq: ++TBL.seq, ops});
+  clearTimeout(TBL.timer); TBL.timer = setTimeout(tblFlush, 80);
+}
+async function tblFlush(){
+  if (TBL.flushing || !TBL.code) return; TBL.flushing = true;
+  try {
+    while (TBL.pending.some(b => !b.done)) {
+      const b = TBL.pending.find(x => !x.done);
+      const r = await fetch(`${TABLE}/table/${TBL.code}/ops`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({phone: TBL.phone, seq: b.seq, ops: b.ops}), signal: AbortSignal.timeout(8000)});
+      if (r.status === 404) { tblEnded(); return; }
+      if (!r.ok && r.status !== 400) throw new Error(r.status);
+      b.done = true;
+    }
+  } catch (e) { clearTimeout(TBL.timer); TBL.timer = setTimeout(tblFlush, 2000); }
+  finally { TBL.flushing = false; }
+}
+function tblApply(msg){
+  if (!msg || !msg.state || msg.v <= TBL.v) { if (msg && msg.phones != null) { TBL.phones = msg.phones; tblBadge(); } return; }
+  TBL.v = msg.v; TBL.phones = msg.phones || 0;
+  const ack = (msg.acks || {})[TBL.phone] || 0;
+  TBL.pending = TBL.pending.filter(b => b.seq > ack);
+  const st = msg.state; for (const b of TBL.pending) applyOpsJS(st, b.ops);
+  TBL.base = JSON.stringify(st);
+  const n0 = LC.n, log = LC.log;
+  LC = Object.assign(st, {log: log || []});
+  for (let i = 0; i < LC.n; i++) LC.p[i] = Object.assign(lcP(null, i), LC.p[i] || {});
+  TBL.applying = true; try { store.set('phy.life', JSON.stringify(LC)); if (n0 !== LC.n) $('#lcgrid').innerHTML = ''; if (gOn) renderLC(); } finally { TBL.applying = false; }
+  tblBadge();
+}
+async function tblConnect(){
+  if (!TBL.code || TBL.live) return;
+  const ac = new AbortController(); TBL.live = ac;
+  try {
+    const r = await fetch(`${TABLE}/table/${TBL.code}/live`, {signal: ac.signal, cache: 'no-store'});
+    if (r.status === 404) { tblEnded(); return; }
+    if (!r.ok || !r.body) throw new Error(r.status);
+    TBL.connected = true; TBL.retry = 0; TBL.err = ''; tblBadge();
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const {done, value} = await rd.read(); if (done) break;
+      buf += dec.decode(value, {stream: true}); let k;
+      while ((k = buf.indexOf('\n\n')) >= 0) { const line = buf.slice(0, k); buf = buf.slice(k + 2); if (line.startsWith('data: ')) try { tblApply(JSON.parse(line.slice(6))); } catch (e) {} }
+    }
+  } catch (e) { if (e.name !== 'AbortError') TBL.err = "Can't reach the shared game right now."; }
+  finally {
+    if (TBL.live === ac) { TBL.live = null; TBL.connected = false; tblBadge();
+      if (TBL.code && !ac.signal.aborted) setTimeout(tblConnect, Math.min(15000, 1500 * ++TBL.retry)); }
+  }
+}
+function tblEnded(){ TBL.err = 'That shared game has ended.'; tblLeave(); }
+function tblLeave(){ if (TBL.live) TBL.live.abort(); Object.assign(TBL, {code: '', live: null, connected: false, pending: [], v: 0, base: '', seat: -1}); tblSaveCfg(); $('#lcgrid').innerHTML = ''; renderLC(); tblBadge(); }
+function tblBadge(){ const m = $('#lcmenu'); if (m) m.dataset.shared = TBL.code ? (TBL.connected ? 'on' : 'off') : ''; }
+async function tblStart(){
+  const r = await fetch(`${TABLE}/table/new`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({state: tblState()}), signal: AbortSignal.timeout(10000)});
+  if (!r.ok) throw new Error(await r.text() || 'HTTP ' + r.status);
+  const j = await r.json();
+  Object.assign(TBL, {code: j.code, v: 0, base: JSON.stringify(tblState()), pending: [], upright: false, seat: -1}); tblSaveCfg();
+  tblConnect(); renderLC();
+}
+async function tblJoin(code){
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  const r = await fetch(`${TABLE}/table/${code}`, {cache: 'no-store', signal: AbortSignal.timeout(10000)});
+  if (!r.ok) throw new Error(r.status === 404 ? 'No game with that code. It may have ended.' : "Couldn't reach the game.");
+  if (TBL.live) TBL.live.abort();
+  Object.assign(TBL, {code, v: 0, base: '', pending: [], live: null, upright: true}); tblSaveCfg();
+  tblApply(await r.json()); tblConnect();
+}
+const tblLink = () => `${location.origin}${location.pathname}?join=${TBL.code}#game`;
+async function tblQR(el){
+  try {
+    if (!window.qrcode) await new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; sc.onload = ok; sc.onerror = bad; document.head.append(sc); });
+    const q = window.qrcode(0, 'M'); q.addData(tblLink()); q.make(); el.innerHTML = q.createSvgTag({cellSize: 5, margin: 2, scalable: true});
+  } catch (e) { el.innerHTML = '<p class="small mute">Couldn\'t draw the QR code; share the link instead.</p>'; }
+}
+async function tblSheet(msg){
+  $('#lcpopin').dataset.pi = '';
+  if (TBL.code) {
+    lcPop(`<h3>Shared game</h3>
+      <div class="tblcode"><span>Code</span><b>${TBL.code}</b><small>${TBL.connected ? `${TBL.phones} phone${TBL.phones === 1 ? '' : 's'} connected` : 'Reconnecting…'}</small></div>
+      <div class="tblqr" id="tblqr"></div>
+      <div class="btns"><button class="btn" data-tbl="copy">Copy link</button><button class="btn pri" data-tbl="send">Send link</button></div>
+      <p class="lcsec">On this phone</p>
+      <div class="ptchips">${LC.p.map((_, i) => `<button class="cpill${TBL.seat === i ? ' on' : ''}" data-tblseat="${i}">${esc(lcName(i) || 'Player ' + (i + 1))}</button>`).join('')}<button class="cpill${TBL.seat < 0 ? ' on' : ''}" data-tblseat="-1">Just watching</button></div>
+      <label class="lcrow"><span class="t">Upright panels<small>All numbers face you, for a phone in your hand</small></span><input type="checkbox" class="sw" data-tbl="upright"${TBL.upright ? ' checked' : ''}></label>
+      ${msg ? `<p class="small mute">${esc(msg)}</p>` : ''}
+      <div class="btns" style="margin-bottom:0"><button class="btn" data-tbl="leave">Leave shared game</button><button class="btn pri" data-lcclose>Done</button></div>`);
+    tblQR($('#tblqr'));
+    return;
+  }
+  lcPop(`<h3>Share this game</h3>
+    <p class="small" style="margin:0 0 10px">Everyone opens a link or scans a code and sees the same life totals on their own phone. Taps on any phone show up on all of them.</p>
+    <div class="lcrow"><span class="t">Join a game<small>Type the 6-letter code from another phone</small></span></div>
+    <div class="lccmd"><input class="field" id="tbljoin" placeholder="Code" maxlength="6" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px"><button class="btn" data-tbl="join">Join</button></div>
+    <p class="lcsec">Or start one from this phone</p>
+    <p class="small mute" id="tblmsg" style="margin:0 0 8px">${esc(msg || 'Your PC hosts the game. Other phones reach it over the internet through Tailscale Funnel, which opens only the game part of the helper.')}</p>
+    <div class="btns" style="margin-bottom:0"><button class="btn" data-lcclose>Cancel</button><button class="btn pri" data-tbl="start">Start sharing</button></div>`);
+}
+async function tblStartFlow(btn){
+  const msg = t => { const m = $('#tblmsg'); if (m) m.textContent = t; };
+  btn.disabled = true;
+  try {
+    // Is the game door on your PC open? (Asked over your own Tailscale link; only your devices can turn it on.)
+    let st = await fetch(HELPER + '/api/tables', {cache: 'no-store', signal: AbortSignal.timeout(8000)}).then(r => r.json());
+    if (!st.on) {
+      msg('Opening the game door on your PC…');
+      st = await fetch(HELPER + '/api/tables', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"on":true}', signal: AbortSignal.timeout(8000)}).then(r => r.json());
+      for (let k = 0; k < 40 && !st.on; k++) { await new Promise(r => setTimeout(r, 3000)); st = await fetch(HELPER + '/api/tables', {cache: 'no-store'}).then(r => r.json()); if (st.state) msg(st.state); }
+      if (!st.on) throw new Error(st.state || 'Your PC could not open the game door.');
+    }
+    await tblStart(); tblSheet();
+  } catch (e) { msg(/Failed to fetch|Load failed|abort/i.test(e.message) ? "Can't reach your PC. Sharing needs the helper running (version 0.7 or newer)." : e.message); btn.disabled = false; }
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tbl],[data-tblseat]'); if (!t) return;
+  const k = t.dataset.tbl;
+  if (t.dataset.tblseat !== undefined) { TBL.seat = +t.dataset.tblseat; tblSaveCfg(); renderLC(); tblSheet(); return; }
+  if (k === 'start') tblStartFlow(t);
+  else if (k === 'join') { t.disabled = true; try { await tblJoin($('#tbljoin').value); tblSheet(); } catch (err) { tblSheet(err.message); } }
+  else if (k === 'leave') { tblLeave(); $('#lcpop').hidden = true; }
+  else if (k === 'copy') { try { await navigator.clipboard.writeText(tblLink()); t.textContent = 'Copied ✓'; } catch (err) { t.textContent = 'Copy failed'; } }
+  else if (k === 'send') { try { await navigator.share({title: 'Join my MTG game', text: `Join my game in MTG Officiated (code ${TBL.code})`, url: tblLink()}); } catch (err) {} }
+});
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.tbl === 'upright') { TBL.upright = e.target.checked; tblSaveCfg(); renderLC(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TBL.code && !TBL.live) tblConnect(); });
+function cdSet(on, src = -1, key = ''){
+  Object.assign(CD, {on, src, key}); renderLC();
+}
+function cdApply(i, v){
+  const pl = LC.p[i], now = pl.cmd[CD.key] || 0, nv = Math.max(0, now + v); if (nv === now) return;
+  lcSnap(); pl.cmd[CD.key] = nv; lcChange(i, -(nv - now), true);
+}
 const lcK = () => 100 / (SET.spd || 100) * 100 / (SET.spdLc || 100); // effect duration multiplier from the speed sliders
 const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 // Each panel has a "player view" turned to face its player: name and ⋯ along their top edge, − and + at their
@@ -2158,14 +2488,16 @@ const lcCmdSrc = j => LC.p[j].art2 ? [[String(j), LC.p[j].art || lcName(j) || 'P
 function renderLC(){
   const g = $('#lcgrid'), lay = LCLAY[LC.n];
   document.querySelectorAll('#lcn button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lcn === LC.n));
-  if (g.childElementCount !== LC.n) {
-    g.innerHTML = lay.map(([c, rot], i) => `<div class="lp" data-lp="${i}" data-r="${rot}" style="--rot:${rot}deg;--sd:${-i * 2.3}s" role="group" aria-label="Player ${i + 1}">
+  const up = TBL.code && TBL.upright ? '1' : '';
+  if (g.childElementCount !== LC.n || g.dataset.up !== up) {
+    g.dataset.up = up;
+    g.innerHTML = lay.map(([c, r0], i) => [c, up ? 0 : r0]).map(([c, rot], i) => `<div class="lp" data-lp="${i}" data-r="${rot}" style="--rot:${rot}deg;--sd:${-i * 2.3}s" role="group" aria-label="Player ${i + 1}">
       <div class="bg"><span class="art a1"></span><span class="art a2"></span><span class="wm"></span><span class="sheen"></span><span class="vign"></span><span class="ring"></span></div>
       <span class="zone m"></span><span class="zone p"></span>
       <div class="pv">
         <div class="ptop"><span class="nm"></span><span class="tags"></span><button class="lpm" data-lpm="${i}" aria-label="Player options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
         <span class="pm m">−</span><span class="pm p">+</span>
-        <div class="pmid"><small class="dl"></small><b class="lnum"></b></div>
+        <div class="pmid"><small class="dl"></small><b class="lnum"></b><div class="cdbox"><span class="cdic"></span><b></b><small></small></div></div>
         <div class="pbot"><div class="badges2"></div><div class="tbar"><span class="tt"></span><button class="endturn" data-endturn>End turn ›</button></div>
           <div class="wbar"><span class="ws"></span><button class="endturn" data-lcnew>New game</button></div></div>
         <div class="stamp"></div>
@@ -2198,8 +2530,20 @@ function renderLC(){
     p.classList.toggle('low', !out && LC.life[i] <= Math.max(5, Math.round(LC.start / 4)) && SET.lcLow);
     p.classList.toggle('win', i === win);
     p.classList.toggle('turn', LC.turn.on && LC.turn.act === i && win < 0);
+    p.classList.toggle('me', !!TBL.code && TBL.seat === i);
     if (i === win) p.querySelector('.ws').innerHTML = `<b class="wc">${ico('crown')}Winner!</b> ${clock((LC.wonAt || Date.now()) - LC.t0)}${LC.turn.on && LC.turn.num ? ` · turn ${LC.turn.num}` : ''}`;
   });
+  // commander damage mode
+  g.classList.toggle('cdmode', CD.on);
+  const hint = $('#cdhint'); hint.hidden = !CD.on;
+  if (CD.on) {
+    const srcName = CD.src >= 0 ? (lcCmdSrc(CD.src).find(x => x[0] === CD.key) || [, ''])[1] : '';
+    hint.querySelector('span').textContent = CD.src < 0 ? 'Tap the player whose commander attacked' : `Damage from ${srcName}: tap + or − on each player it hit`;
+    g.querySelectorAll('.lp').forEach((p, i) => {
+      p.classList.toggle('cdsrc', i === CD.src); p.classList.toggle('cdtgt', CD.src >= 0 && i !== CD.src);
+      if (CD.src >= 0 && i !== CD.src) { const b = p.querySelector('.cdbox'); b.querySelector('.cdic').innerHTML = ico('cmd'); b.querySelector('b').textContent = LC.p[i].cmd[CD.key] || 0; b.querySelector('small').textContent = 'from ' + srcName.split(',')[0]; }
+    });
+  } else g.querySelectorAll('.lp').forEach(p => p.classList.remove('cdsrc', 'cdtgt'));
   lcTurnUI();
 }
 function lcTurnUI(){
@@ -2841,6 +3185,7 @@ const SPAGES = [
   ['life', 'Life counter', 'M12 21s-7-4.4-9.3-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z', '#ff6464'],
   ['judge', 'The Judge', 'M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z', '#f1e8c8'],
   ['cards', 'Cards & prices', 'M4 5h11v14H4zM15 8l5 1-2 12-5-1', '#d8b25a'],
+  ['alerts', 'Alerts', 'M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0', '#ffb347'],
   ['data', 'Backup & offline', 'M12 3v12m-4-4 4 4 4-4M5 21h14', '#8fc0ff'],
   ['about', 'About', 'M12 8h.01M11 12h1v5h1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', '#c9b39a'],
 ];
@@ -2850,8 +3195,35 @@ function settingsSummary(k){
     motion: SET.motion === 'off' ? 'Off' : (SET.motion === 'calm' ? 'Calm · ' : '') + (SET.spd / 100).toFixed(2).replace(/\.?0+$/, '') + '× speed',
     home: 'Opens on ' + ({search: 'Search', rules: 'Rules', brackets: 'Brackets', ask: 'The Judge', game: 'Game', last: 'where you left off'}[SET.start] || 'Search'),
     life: `${SET.lcPlayers} player${SET.lcPlayers > 1 ? 's' : ''} · ${SET.life} life`, judge: $('#askthink').checked ? 'Thinks it through' : 'Quick answers',
-    cards: SET.cur === 'eur' ? 'Prices in €' : 'Prices in US $', data: SET.autobak ? (bakInfo().pc ? 'Backed up ' + ago(bakInfo().pc) : 'Automatic backup on') : 'Automatic backup off', about: APPV})[k] || '';
+    cards: SET.cur === 'eur' ? 'Prices in €' : 'Prices in US $', alerts: store.get('phy.push') ? 'On' : 'Off', data: SET.autobak ? (bakInfo().pc ? 'Backed up ' + ago(bakInfo().pc) : 'Automatic backup on') : 'Automatic backup off', about: APPV})[k] || '';
 }
+// Alerts: Web Push through the helper on your PC.
+const PUSHT = [['bans', 'Commander ban list changes', ''], ['gc', 'Game Changers changes', ''], ['sld', 'Secret Lair drops', 'When one is announced, and on its release day'], ['sets', 'New sets', 'On release day'], ['rules', 'New Comprehensive Rules', '']];
+const pushTopics = () => PUSHT.map(x => x[0]).filter(k => SET['pt_' + k] !== false);
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function pushOn(){
+  if (await Notification.requestPermission() !== 'granted') throw new Error('Notifications are blocked. Allow them in iPhone Settings → Notifications → MTG Officiated.');
+  const reg = await navigator.serviceWorker.ready;
+  const kr = await fetch(HELPER + '/api/push/key', {cache: 'no-store', signal: AbortSignal.timeout(8000)});
+  if (!kr.ok) throw new Error(kr.status === 404 ? 'Your PC helper needs its update (it installs itself) before it can send alerts.' : 'The helper answered ' + kr.status);
+  const key = b64u((await kr.json()).key);
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && sub.options && sub.options.applicationServerKey && new Uint8Array(sub.options.applicationServerKey).join() !== key.join()) { await sub.unsubscribe(); sub = null; }
+  if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key});
+  await pushSend(sub);
+  store.set('phy.push', JSON.stringify({endpoint: sub.endpoint, t: Date.now()}));
+}
+async function pushSend(sub){
+  sub = sub || await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!sub) return;
+  const r = await fetch(HELPER + '/api/push/sub', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({sub: sub.toJSON(), topics: pushTopics()}), signal: AbortSignal.timeout(8000)});
+  if (!r.ok) throw new Error('The helper answered ' + r.status);
+}
+async function pushOff(){
+  const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+  if (sub) { fetch(HELPER + '/api/push/unsub', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({endpoint: sub.endpoint})}).catch(() => {}); await sub.unsubscribe(); }
+  store.set('phy.push', '');
+}
+const pushErr = e => /Failed to fetch|Load failed|timed out|abort/i.test(e.message) ? "Can't reach your PC. Alerts are set up through the helper, so your PC needs to be on." : e.message;
 function settingsView(page){
   if (!page) return ['Settings', `<div class="shead"><b>MTG Officiated™</b><span class="ver">${APPV}</span></div>
     <ul class="list slist smenu">${SPAGES.map(([k, t, ic, c]) => `<li><button class="row" data-spage="${k}"><span class="sic" style="--ic:${c}"><svg viewBox="0 0 24 24"><path d="${ic}"/></svg></span><span class="t">${t}<small>${esc(settingsSummary(k))}</small></span></button></li>`).join('')}</ul>`];
@@ -2932,6 +3304,14 @@ function settingsView(page){
     ${packRow()}
     ${swRow('packAuto', 'Keep it up to date', 'Refreshes it weekly when you are online', SET.packAuto)}
     <li class="srow"><div class="t">Stored pictures and data<small id="setstore">Kept so the app opens fast</small></div><button class="link" data-act="clrcache">Clear</button></li>`);
+  else if (page === 'alerts') {
+    const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    const on = !!store.get('phy.push'), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    h = `<p class="small" style="margin:0 4px 10px">Your PC checks for news every few hours and sends an alert to this phone.</p>`
+      + (!can || (!standalone && /iPhone|iPad/.test(navigator.userAgent)) ? `<div class="box"><p style="margin:0">On iPhone, alerts work in the app on your Home Screen: in Safari tap Share, then Add to Home Screen, and open the app from there.</p></div>` : '')
+      + sec('This phone', `<li class="srow"><div class="t">Alerts<small id="pushst">${on ? 'On' : 'Off'}${typeof Notification !== 'undefined' && Notification.permission === 'denied' ? ' · blocked in iPhone Settings → Notifications' : ''}</small></div>${on ? '<button class="link" data-act="pushtest">Send a test</button><button class="link" data-act="pushoff" style="margin-left:14px">Turn off</button>' : `<button class="btn pri" data-act="pushon"${can ? '' : ' disabled'}>Turn on</button>`}</li>`)
+      + sec('Tell me about', PUSHT.map(([k, t, d]) => swRow('pt_' + k, t, d, SET['pt_' + k] !== false)).join(''));
+  }
   else if (page === 'about') {
     const src = [
       R && [`Comprehensive Rules`, `Effective ${R.effective}, from Wizards of the Coast`, R.source],
@@ -2960,6 +3340,7 @@ document.addEventListener('change', e => {
   if (t.classList.contains('rng')) { SET[t.dataset.opt] = +t.value; saveSet(); return; }
   if (t.classList.contains('cpick')) { SET[t.dataset.opt] = t.value; SET.theme = 'custom'; saveSet(); keepScroll(renderSheet); return; }
   if (/^lc(Low|Sheen|Fx)$/.test(t.dataset.opt)) setTimeout(renderLC);
+  if (/^pt_/.test(t.dataset.opt) && store.get('phy.push')) pushSend().catch(e => { const st = $('#pushst'); if (st) st.textContent = pushErr(e); });
   if (t.dataset.opt === 'think') { $('#askthink').checked = t.checked; store.set('phy.think', t.checked ? '1' : ''); return; }
   SET[t.dataset.opt] = t.checked; saveSet();
 });
@@ -2987,6 +3368,9 @@ document.addEventListener('click', e => {
   else if (a.dataset.act === 'bakfile') bakFile();
   else if (a.dataset.act === 'bakapply') { if (BAK.remote) bakApply(BAK.remote.data); }
   else if (a.dataset.act === 'bakskip') { if (BAK.hold) { BAK.hold = false; store.set('phy.bak', JSON.stringify({skipped: Date.now()})); store.set('phy.bakhold', ''); } stack.pop(); renderSheet(); }
+  else if (a.dataset.act === 'pushon') { a.disabled = true; a.textContent = 'Turning on…'; pushOn().then(() => keepScroll(renderSheet)).catch(e => { a.disabled = false; a.textContent = 'Turn on'; $('#pushst').textContent = pushErr(e); }); }
+  else if (a.dataset.act === 'pushoff') pushOff().then(() => keepScroll(renderSheet));
+  else if (a.dataset.act === 'pushtest') { a.disabled = true; fetch(HELPER + '/api/push/test', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({endpoint: (JSON.parse(store.get('phy.push') || '{}')).endpoint})}).then(r => r.json()).then(j => { a.textContent = j.sent ? 'Sent ✓' : 'Not sent'; }).catch(e => { $('#pushst').textContent = pushErr(e); }).finally(() => { a.disabled = false; }); }
   else if (a.dataset.act === 'unpack') { if (confirmDel(a)) dropPack().then(() => renderSheet()); }
   else if (a.dataset.act === 'clrasks') { if (confirmDel(a)) { store.set('phy.asks', '[]'); renderAskHist(); renderSheet(); } }
   else if (a.dataset.act === 'clrdecks') { if (confirmDel(a)) { saveDecks([]); renderDecks(); renderSheet(); } }
@@ -3131,16 +3515,24 @@ $('#gmode').addEventListener('click', e => { const b = e.target.closest('[data-g
     const p = e.target.closest('.lp'); if (!p || e.target.closest('.lpm, .endturn')) return;
     end();
     const i = +p.dataset.lp, s = sideOf(p, e);
+    if (CD.on && CD.src < 0) { // picking the attacker
+      const src = lcCmdSrc(i);
+      if (src.length > 1) { lcPop(`<h3>Which commander attacked?</h3><div class="lcsugg">${src.map(([k, n]) => `<button data-cdkey="${esc(k)}" data-cdsrc="${i}">${cardPic(n, 'art_crop') ? `<img src="${cardPic(n, 'art_crop')}" alt="">` : ''}<span>${esc(n)}</span></button>`).join('')}</div><div class="btns" style="margin-bottom:0"><button class="btn" data-lcclose>Cancel</button></div>`); $('#lcpopin').dataset.pi = ''; }
+      else cdSet(true, i, src[0][0]);
+      return;
+    }
+    if (CD.on && i === CD.src) return;
     hold = {i, s, big: false, x: e.clientX, y: e.clientY};
     if (lcFx()) { const r = p.getBoundingClientRect(), rp = document.createElement('span'); rp.className = 'rip ' + (s > 0 ? 'up' : 'dn');
       rp.style.left = (e.clientX - r.left) + 'px'; rp.style.top = (e.clientY - r.top) + 'px'; p.append(rp); setTimeout(() => rp.remove(), 650); }
-    hold.t = setTimeout(() => { if (!hold) return; hold.big = true; lcChange(i, 10 * s); flash(p, s); navigator.vibrate && navigator.vibrate(15);
-      hold.r = setInterval(() => { lcChange(i, 10 * s); flash(p, s); }, 600); }, 450);
+    const act = (j, v) => CD.on ? cdApply(j, v) : lcChange(j, v);
+    hold.t = setTimeout(() => { if (!hold) return; hold.big = true; act(i, 10 * s); flash(p, s); navigator.vibrate && navigator.vibrate(15);
+      hold.r = setInterval(() => { act(i, 10 * s); flash(p, s); }, 600); }, 450);
   });
   $('#lcgrid').addEventListener('pointerup', e => {
     if (!hold) return;
     const p = e.target.closest('.lp');
-    if (!hold.big && p && +p.dataset.lp === hold.i) { lcChange(hold.i, hold.s); flash(p, hold.s); }
+    if (!hold.big && p && +p.dataset.lp === hold.i) { CD.on ? cdApply(hold.i, hold.s) : lcChange(hold.i, hold.s); flash(p, hold.s); }
     end();
   });
   $('#lcgrid').addEventListener('pointermove', e => { if (hold && !hold.big && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 18) end(); });
@@ -3149,7 +3541,29 @@ $('#gmode').addEventListener('click', e => { const b = e.target.closest('[data-g
 }
 $('#lcn').addEventListener('click', e => { const b = e.target.closest('[data-lcn]'); if (!b) return; LC = lcNew(+b.dataset.lcn, LC.p, LC); lcD.fill(0); lcSave(); $('#lcgrid').innerHTML = ''; renderLC(); });
 $('#lcgrid').addEventListener('click', e => { if (e.target.closest('[data-endturn]')) lcPassTurn(); else if (e.target.closest('[data-lcnew]')) $('#lcreset').click(); });
-if (location.search.includes('lcdebug')) window.lcDbg = {get LC(){ return LC; }, renderLC, lcSave}; // for automated tests only
+$('#cddone').addEventListener('click', () => cdSet(false));
+// Group life: everyone loses or gains, or one player drains each opponent.
+let GL = 1;
+function lcGroupPop(){
+  $('#lcpopin').dataset.pi = '';
+  lcPop(`<h3>Group life</h3>
+    <div class="lcrow"><span class="t">Amount</span><div class="step"><button data-gl="-1" aria-label="Less">−</button><b id="glv">${GL}</b><button data-gl="1" aria-label="More">+</button></div></div>
+    <div class="lcm-tiles" style="grid-template-columns:1fr 1fr"><button data-glact="lose"><i>${ico('lose')}</i>Everyone loses</button><button data-glact="gain"><i>${ico('gain')}</i>Everyone gains</button></div>
+    <p class="lcsec">Drain: each opponent loses, and this player gains it all</p>
+    <div class="ptchips">${LC.p.map((_, i) => lcOut(i) ? '' : `<button class="cpill" data-gldrain="${i}">${esc(lcName(i) || 'Player ' + (i + 1))}</button>`).join('')}</div>
+    <div class="btns" style="margin-bottom:0"><button class="btn pri" data-lcclose>Done</button></div>`);
+}
+$('#lcpopin').addEventListener('click', e => {
+  const st = e.target.closest('[data-gl]'); if (st) { GL = Math.max(1, Math.min(40, GL + +st.dataset.gl)); $('#glv').textContent = GL; return; }
+  const a = e.target.closest('[data-glact],[data-gldrain]'); if (!a) return;
+  lcSnap();
+  const alive = LC.life.map((_, i) => i).filter(i => !lcOut(i));
+  if (a.dataset.glact) for (const i of alive) lcChange(i, a.dataset.glact === 'lose' ? -GL : GL, true);
+  else { const d = +a.dataset.gldrain, opp = alive.filter(i => i !== d); for (const i of opp) lcChange(i, -GL, true); lcChange(d, GL * opp.length, true); }
+  $('#lcpop').hidden = true;
+});
+$('#lcpop').addEventListener('click', e => { const b = e.target.closest('[data-cdkey]'); if (!b) return; $('#lcpop').hidden = true; cdSet(true, +b.dataset.cdsrc, b.dataset.cdkey); });
+if (location.search.includes('lcdebug')) window.lcDbg = {get LC(){ return LC; }, renderLC, lcSave, lcChange, tblStart, TBL}; // for automated tests only
 setInterval(() => { if (gOn && gMode === 'life' && LC.turn.on && LC.turn.act >= 0 && !document.hidden) lcTurnUI(); }, 1000);
 $('#lcfs').addEventListener('click', () => { lcExit = false; if (!SET.lcFull) { SET.lcFull = true; saveSet(); } lcFsSync(); });
 function lcMenu(){
@@ -3161,6 +3575,7 @@ function lcMenu(){
     <div class="lcm-tiles">
       ${T('undo', ico('undo'), 'Undo', false, !LCU.length)}${T('first', ico('first'), 'Who starts?', false, !multi)}${T('dice', ico('dice'), 'Dice &amp; coin')}
       ${T('turns', ico('turns'), LC.turn.on ? 'Turns on' : 'Track turns', LC.turn.on, !multi)}${T('dn', ico(LC.dn === 'night' ? 'moon' : 'sun'), LC.dn ? (LC.dn === 'day' ? 'Day' : 'Night') : 'Day / night', !!LC.dn)}${T('hist', ico('hist'), 'History')}
+      ${T('cmd', ico('cmd'), 'Commander damage', CD.on, !multi)}${T('group', ico('group'), 'Group life', false, !multi)}${T('share', ico('share'), TBL.code ? 'Shared · ' + TBL.code : 'Share game', !!TBL.code)}
       ${T('full', ico('tracker'), 'Full tracker')}${T('exit', ico('exit'), 'Exit full screen')}${T('settings', ico('gear'), 'Settings')}
     </div>
     <div class="lcm-row"><span class="lcm-lab">New game at</span>${[20, 30, 40].map(l => `<button class="cpill${LC.start === l ? ' on' : ''}" data-lcm="new${l}">${l}</button>`).join('')}</div>
@@ -3176,6 +3591,9 @@ $('#lcpopin').addEventListener('click', e => {
   if (k === 'turns') { LC.turn.on = !LC.turn.on; if (!LC.turn.on) LC.turn.act = -1; lcSave(); renderLC(); lcMenu(); return; }
   if (k === 'dn') { LC.dn = !LC.dn ? 'day' : LC.dn === 'day' ? 'night' : ''; lcSave(); lcTurnUI(); lcMenu(); return; }
   if (k === 'undo') { lcUndo(); lcMenu(); return; }
+  if (k === 'cmd') { $('#lcpop').hidden = true; cdSet(!CD.on); return; }
+  if (k === 'group') { lcGroupPop(); return; }
+  if (k === 'share') { tblSheet(); return; }
   $('#lcpop').hidden = true;
   if (k === 'first') $('#lcfirst').click();
   else if (k === 'dice') $('#lcdice').click();
@@ -3237,13 +3655,18 @@ function dsrc(which){ document.querySelectorAll('[data-dsrc]').forEach(b => b.se
 document.querySelectorAll('[data-dsrc]').forEach(b => b.addEventListener('click', () => dsrc(b.dataset.dsrc)));
 $('#dout').addEventListener('click', e => { const b = e.target.closest('[data-dt]'); if (!b) return;
   $('#dout').querySelectorAll('[data-dt]').forEach(x => x.setAttribute('aria-pressed', x === b));
-  $('#dout').querySelectorAll('[data-dp]').forEach(x => { x.hidden = x.dataset.dp !== b.dataset.dt; }); });
+  $('#dout').querySelectorAll('[data-dp]').forEach(x => { x.hidden = x.dataset.dp !== b.dataset.dt; });
+  if (b.dataset.dt === 'play') ptOpen(); });
 $('#durl').addEventListener('keydown', e => { if (e.key === 'Enter') importDeck(); });
 renderDecks();
 $('#dclr').addEventListener('click', () => { $('#dl').value = ''; $('#dname').value = ''; $('#durl').value = ''; $('#dimpmsg').hidden = true; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; dsrc('paste'); });
 window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (!location.hash && SET.start && SET.start !== 'search') { const v = SET.start === 'last' ? store.get('phy.lastv') : SET.start; if (v && v !== 'search') history.replaceState(null, '', '#' + v); }
+// Opened from a "join my game" link: join, then show the game and ask which player this phone is.
+{ const jp = new URLSearchParams(location.search).get('join');
+  if (jp) { history.replaceState(null, '', location.pathname + '#game'); tblJoin(jp).then(() => setTimeout(() => tblSheet('Tap your name so your panel is marked.'), 600)).catch(e => setTimeout(() => alert(e.message), 300)); }
+  else if (TBL.code) tblConnect(); }
 route();
 renderEx(); renderQuiz(); renderTk('');
 loadUpcoming();
