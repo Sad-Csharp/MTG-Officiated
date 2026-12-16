@@ -264,6 +264,7 @@ type askReq struct {
 	Question string   `json:"question"`
 	Cards    []string `json:"cards"`
 	Think    bool     `json:"think"` // reason step by step first: slower, for tricky stacks
+	Deck     string   `json:"deck"`  // the deck the player has open in the app: context only, not searched for sources
 	History  []struct {
 		Q string `json:"q"`
 		A string `json:"a"`
@@ -388,7 +389,13 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request) {
 		}
 		msgs = append(msgs, chatMsg{Role: "user", Content: trim(h.Q, 1500)}, chatMsg{Role: "assistant", Content: trim(h.A, 2500)})
 	}
-	msgs = append(msgs, chatMsg{Role: "user", Content: src.String() + "\nQUESTION: " + q.Question})
+	deck := ""
+	if d := strings.TrimSpace(q.Deck); d != "" {
+		// The list is background, so it is not searched for rules or card text (that would fill the sources
+		// with cards the question isn't about); cards named in the question are looked up as usual.
+		deck = "MY DECK (background only; card text is in the SOURCES only for cards the question names):\n" + trim(d, 4000) + "\n\n"
+	}
+	msgs = append(msgs, chatMsg{Role: "user", Content: src.String() + "\n" + deck + "QUESTION: " + q.Question})
 
 	if s.AI.Status()["state"] != "running" {
 		send(map[string]any{"t": "status", "text": "Waking up the AI on your PC (a few seconds)"})

@@ -228,13 +228,17 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.5.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.6.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.6.0</b> · Dec 16, 2026</p>
+        <p><b>Added</b>: Nerd stats: the mana curve is colored by card color, and tapping a bar, a row or a box lists the cards it counts · The Judge: a Deck button gives it your open deck as background (needs helper 0.8.0, which installs itself); "Ask the Judge" from a deck, or from a card's ⋯ menu in the deck editor; with Deck on, your deck's cards come first when adding a card · The same question asked again (same cards, deck and board) is answered at once from your phone, with Ask again to send it to your PC</p>
+        <p><b>Changed</b>: The Judge wakes the AI on your PC when you open it or start typing, so the first answer doesn't wait for the model to load · The Judge's buttons scroll on small phones and the send button always stays in view</p>
+        <p><b>Fixed</b>: Fetch lands counted as tutors in Nerd stats</p>
         <p><b>v1.5.0</b> · Dec 16, 2026</p>
         <p><b>Added</b>: Decks tab in the middle of the tab bar, with everything for decks: your saved decks, the editor, the checks and alerts when a weekly update changes a saved deck · Nerd stats (the old Curve &amp; colors tab, with much more under it): mana value by card type, what the cards do (ramp, draw, removal, wipes, counters, tutors, recursion, protection, tokens), mana symbols against the cards that make each color, lands and the chance of every land drop on the play and on the draw, creatures, keywords, rarity, price spread, EDHREC popularity, other formats, text and artists, commander tax</p>
         <p><b>Changed</b>: Brackets keeps Overview, Game Changers and Banned · A card's picture shows right away (the small one, then the sharp one), instead of a drawn card with its text first; the drawn card only appears when pictures can't load · Card data and pictures start loading as soon as you touch a card · The deck library is hidden until you save a deck</p>
@@ -771,19 +775,23 @@ body.lcfs .lcgrid.n1 ~ .lcmenu{top:auto;bottom:calc(env(safe-area-inset-bottom) 
   <div class="composer">
     <textarea id="askq" rows="3" placeholder="Describe what's happening, like: I attack with a 5/5 trample, they block with a 2/2 deathtouch. How much gets through?" aria-label="Question"></textarea>
     <div class="cchips" id="askcards"></div>
+    <p class="askdk" id="askdeckinfo" hidden></p>
     <div class="addcard" id="addcard" hidden>
       <input class="field" id="askcard" type="text" enterkeyhint="done" autocomplete="off" placeholder="Card name" aria-label="Add a card">
       <ul class="sugg" id="asksugg"></ul>
     </div>
     <div class="ctools">
+      <div class="cpills">
       <button class="cpill" id="askscan" aria-label="Scan a card"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>Scan</button>
-      <button class="cpill" id="askaddbtn" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Card</button>
+      <button class="cpill" id="askaddbtn" aria-expanded="false" aria-label="Add a card"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Card</button>
+      <button class="cpill" id="askdeck" aria-pressed="false" title="Give the Judge your open deck as background" hidden><svg viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.5v12.5a2 2 0 0 0 2 2h9"/></svg>Deck</button>
       <button class="cpill" id="askstack" title="Put the stack tracker's items in the question"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Stack</button>
       <label class="cpill" title="Slower; for tricky stacks and layers"><input type="checkbox" id="askthink"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Think</label>
+      </div>
       <button class="askgo" id="askgo" aria-label="Ask the Judge"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     </div>
   </div>
-  <p class="chint">Cards you name in the question show up as chips, so the Judge reads their exact Oracle text and rulings. Tap a chip's tag to say who controls it; add others with <b>Card</b>. <b>Think</b> is slower but better for tricky stacks.</p>
+  <p class="chint">Cards you name in the question show up as chips, so the Judge reads their exact Oracle text and rulings. Tap a chip's tag to say who controls it; add others with <b>Card</b>. <b>Deck</b> gives it your open deck. <b>Think</b> is slower but better for tricky stacks.</p>
   <div class="convhead" id="convhead" hidden><span>This conversation</span><button class="link" id="asknew">New topic</button></div>
   <div id="askout"></div>
   <details class="acc" id="askhistbox" style="margin-top:18px"><summary><i>⟲</i><span>Past questions<small id="askhistn">Saved on this phone</small></span></summary><ul class="list" id="askhist"></ul></details>
@@ -1183,7 +1191,7 @@ body:not(.lcfs) .cdhint{position:fixed;top:auto;bottom:calc(84px + env(safe-area
 /* ---------- nerd stats ---------- */
 .nstats{grid-template-columns:repeat(3,1fr)}.nstats .stat b{font-size:19px}
 .nsec{margin-top:6px}.nbox{background:var(--card);border-radius:calc(14px * var(--rs,1));padding:10px 12px}
-.nb,.nb2{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 2.6em;align-items:center;gap:10px;min-height:30px}
+.nb,.nb2{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 2.6em;align-items:center;gap:10px;min-height:30px;padding:3px 0}
 .nb2{grid-template-columns:minmax(0,6.2em) 1fr 2em 1fr 2em}
 .nl{font:600 13.5px var(--bf),sans-serif;display:flex;flex-direction:column;min-width:0}.nb2 .nl{flex-direction:row;align-items:center;gap:6px}
 .nl small{font-weight:400;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1198,6 +1206,24 @@ body:not(.lcfs) .cdhint{position:fixed;top:auto;bottom:calc(84px + env(safe-area
 .ndrops span{text-align:center;padding:4px 0;border-radius:6px;background:color-mix(in srgb,var(--vc) calc(var(--a,0) * 45%),var(--card2))}
 .ndrops>div>span:first-child{text-align:left;background:none;color:var(--mute);font-weight:600}.ndrops .ndh span{background:none;color:var(--mute);font-weight:700}
 @media (max-width:370px){.nb{grid-template-columns:minmax(0,7.5em) 1fr 2.4em;gap:8px}.nb2{grid-template-columns:minmax(0,5em) 1fr 1.8em 1fr 1.8em;gap:6px}.ndrops>div{grid-template-columns:5.4em repeat(6,1fr)}.nstats .stat b{font-size:17px}}
+
+.nbtn{width:100%;border:0;background:none;color:inherit;padding:0;text-align:left;border-radius:8px;font:inherit}
+.nbtn:active,.nbtn.on{background:color-mix(in srgb,var(--vc) 10%,transparent)}.nbtn.on .nl{color:color-mix(in srgb,var(--vc) 60%,var(--ink))}
+.ngrid .ngt{border:0;text-align:left;background:var(--card2);border-radius:calc(10px * var(--rs,1));padding:7px 9px;font:inherit;font-size:11.5px;color:var(--mute);line-height:1.25;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--vc) 35%,transparent)}.ngrid .ngt b{display:block;font-size:18px;color:var(--ink)}.ngrid .ngt.on{box-shadow:inset 0 0 0 1.5px var(--vc)}
+.ncards{margin:4px 0 10px;padding:8px 10px;border-radius:12px;background:var(--card2);animation:nin .2s ease-out}.ncards .gcards{margin:0}.ncards .nsub{margin:4px 0 6px}
+@keyframes nin{from{opacity:0;transform:translateY(-4px)}}
+.ntip{margin:14px 4px 0}
+.cv{border:0;padding:0;display:flex;flex-direction:column-reverse;justify-content:flex-start;background:none!important;min-height:2px;position:relative;border-radius:calc(6px * var(--rs,1)) 6px 2px 2px;overflow:visible}
+.cv>b{display:block;width:100%;min-height:2px}.cv>b:last-child{border-radius:calc(6px * var(--rs,1)) 6px 0 0}.cv>b:first-child{border-radius:0 0 2px 2px}.cv>b:only-child{border-radius:calc(6px * var(--rs,1)) 6px 2px 2px}
+.cv>span{position:absolute;top:-18px;left:0;right:0;text-align:center;font:600 12px var(--bf),sans-serif;color:var(--ink)}
+.cv.on>span{color:var(--vc)}.cv.on{filter:brightness(1.15)}
+.cvleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin:8px 4px 0}.cvleg span{display:inline-flex;align-items:center;gap:5px}
+
+.cpills{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);padding-right:14px}.cpills::-webkit-scrollbar{display:none}.cpills .cpill{flex:none}.ctools .askgo{flex:none}
+@media (max-width:400px){.cpills .cpill{padding:0 10px}#askscan,#askaddbtn{font-size:0;gap:0;width:36px;padding:0;justify-content:center}}
+#askdeck[aria-pressed=true]{background:color-mix(in srgb,var(--R) 30%,var(--card2));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--R) 60%,transparent)}
+.askdk{margin:2px 2px 8px;font-size:12.5px;color:var(--mute)}.askdk b{color:var(--ink)}
+.savedn{font-size:13px;color:var(--mute);margin:2px 0 10px}.savedn .link{font-size:inherit;min-height:0;padding:0;margin-left:2px}
 </style>
 <script>
 {
@@ -1825,7 +1851,7 @@ async function checkDeck(){
   verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket</button><button data-dt="rules" aria-pressed="false">Rules check</button><button data-dt="cards" aria-pressed="false">Cards</button><button data-dt="curve" aria-pressed="false">Nerd stats</button><button data-dt="price" aria-pressed="false">Prices</button><button data-dt="play" aria-pressed="false">Play test</button><button data-dt="tokens" aria-pressed="false">Tokens</button></div><div id="drules" data-dp="rules" hidden></div><div data-dp="cards" hidden><div id="dlist"></div><div id="dpics" hidden></div></div><div data-dp="curve" hidden><div id="dstats"></div><div id="dnerd"></div></div><div id="dplay" data-dp="play" hidden></div><div id="dprice" data-dp="price" hidden></div><div id="dtok" data-dp="tokens" hidden></div>`);
   out.append(details);
   verdict.insertAdjacentHTML('beforeend', `<div class="dlegal" id="dlegal"></div>`);
-  verdict.insertAdjacentHTML('afterend', `<div class="dexp"><button class="cpill" data-dx="copy">${ico('copy')}Copy list</button><button class="cpill" data-dx="share">${ico('share')}Share</button>${dCur() ? `<button class="cpill" data-dx="hist">${ico('hist')}History</button>` : ''}</div>`);
+  verdict.insertAdjacentHTML('afterend', `<div class="dexp"><button class="cpill" data-dx="copy">${ico('copy')}Copy list</button><button class="cpill" data-dx="share">${ico('share')}Share</button><button class="cpill" data-dx="judge">${ico('gavel')}Ask the Judge</button>${dCur() ? `<button class="cpill" data-dx="hist">${ico('hist')}History</button>` : ''}</div>`);
   dTab(DT);
   const ok = await deckStats(parseDeck(txt), gen);
   if (gen === DGEN) dAfterStats(ok);
@@ -1848,6 +1874,10 @@ async function sfCollection(names){
 }
 const TYPES = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land'];
 const PIP = {W: '#f1e8c8', U: '#2f86d6', B: '#8a7697', R: '#e2513a', G: '#35a866'};
+// Curve colors: each color, gold for multicolored, gray for colorless.
+const CVK = ['W', 'U', 'B', 'R', 'G', 'M', 'C'], CVN = {W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green', M: 'Multicolor', C: 'Colorless'};
+const CVC = {W: '#efe6c6', U: '#2f86d6', B: '#8a7697', R: '#e2513a', G: '#35a866', M: '#d8b25a', C: '#9c958a'};
+let DCV = [];
 async function deckStats(lines, gen){
   const box = $('#dstats'); if (!box || !lines.length) return false;
   if (!canLive) { box.innerHTML = $('#dpics').innerHTML = $('#dprice').innerHTML = '<p class="small mute">The mana curve and card pictures load from Scryfall in the GitHub version.</p>'; return false; }
@@ -1856,24 +1886,27 @@ async function deckStats(lines, gen){
   try { await sfCollection(lines.map(l => l[1])); } catch (e) { box.innerHTML = $('#dpics').innerHTML = $('#dprice').innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the curve and pictures.</p>'; return false; }
   // A newer check started while this one waited: leave its boxes alone.
   if (gen != null && gen !== DGEN) return false;
-  const curve = new Array(8).fill(0), pips = {W: 0, U: 0, B: 0, R: 0, G: 0}, types = {}, cards = [];
+  const curve = new Array(8).fill(0), pips = {W: 0, U: 0, B: 0, R: 0, G: 0}, types = {}, cards = [], ccol = curve.map(() => ({})), crow = curve.map(() => []);
   let spells = 0, mvSum = 0;
   for (const [q, n] of lines) {
     const c = SFN.get(n.toLowerCase()); if (!c) continue;
     const f = (c.card_faces && !c.mana_cost ? c.card_faces[0] : c), type = (c.type_line || '').split(' // ')[0];
     const t = TYPES.find(x => type.includes(x)) || 'Other';
     types[t] = (types[t] || 0) + q;
-    if (t !== 'Land') { curve[Math.min(7, Math.floor(c.cmc || 0))] += q; spells += q; mvSum += (c.cmc || 0) * q; }
+    if (t !== 'Land') { const b = Math.min(7, Math.floor(c.cmc || 0)), cs = c.colors || (c.card_faces && c.card_faces[0].colors) || [], k = cs.length > 1 ? 'M' : cs[0] || 'C';
+      curve[b] += q; ccol[b][k] = (ccol[b][k] || 0) + q; crow[b].push([q, c]); spells += q; mvSum += (c.cmc || 0) * q; }
     for (const m of (f.mana_cost || '').matchAll(/\{([^}]+)\}/g)) for (const ch of m[1].split('/')) if (pips[ch] !== undefined) pips[ch] += q;
     const im = (c.image_uris || (c.card_faces && c.card_faces[0].image_uris) || {}).small;
     cards.push({n: c.name, t, mv: c.cmc || 0, im, q});
   }
+  DCV = crow;
   const top = Math.max(1, ...curve), pipTotal = Object.values(pips).reduce((a, b) => a + b, 0);
   const order = t => TYPES.indexOf(t) < 0 ? 99 : TYPES.indexOf(t);
   cards.sort((a, b) => order(a.t) - order(b.t) || a.mv - b.mv || a.n.localeCompare(b.n));
   box.innerHTML = `<div class="dstat-h"><b>Mana curve</b><span class="small mute">${spells} spells · average ${(spells ? mvSum / spells : 0).toFixed(2)}</span></div>
-    <div class="curve">${curve.map(v => `<i style="height:${Math.round(v / top * 100)}%"><span>${v || ''}</span></i>`).join('')}</div>
+    <div class="curve">${curve.map((v, b) => `<button class="cv" data-cv="${b}" aria-label="Mana value ${b === 7 ? '7 or more' : b}: ${v} cards" style="height:${Math.round(v / top * 100)}%">${CVK.filter(k => ccol[b][k]).map(k => `<b style="flex-grow:${ccol[b][k]};background:${CVC[k]}"></b>`).join('') || '<b style="background:var(--card2)"></b>'}<span>${v || ''}</span></button>`).join('')}</div>
     <div class="curvex">${['0', '1', '2', '3', '4', '5', '6', '7+'].map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="cvleg">${CVK.filter(k => ccol.some(o => o[k])).map(k => `<span><i class="cip" style="background:${CVC[k]}"></i>${CVN[k]}</span>`).join('')}<span style="margin-left:auto">Tap a bar for its cards</span></div><div id="cvlist"></div>
     ${pipTotal ? `<div class="dstat-h"><b>Colors</b><span class="small mute">mana symbols in costs</span></div>
     <div class="cbar">${Object.entries(pips).filter(([, v]) => v).map(([k, v]) => `<i style="width:${v / pipTotal * 100}%;background:${PIP[k]}"></i>`).join('')}</div>
     <div class="clegend">${Object.entries(pips).filter(([, v]) => v).map(([k, v]) => `<span><b>${k}</b> ${v} (${Math.round(v / pipTotal * 100)}%)</span>`).join('')}</div>` : ''}
@@ -2029,7 +2062,7 @@ $('#dout').addEventListener('click', e => {
     const c = SFN.get(n.toLowerCase()), lead = c && (canLead(c) || /Background/.test(frontType(c)));
     lcPopAt(`<h3>${esc(n)}</h3><div class="lcm-tiles" style="grid-template-columns:1fr 1fr">
       ${lead ? `<button data-de="cmd" data-n="${esc(n)}"><i>${ico('crown')}</i>Make commander</button>` : ''}
-      <button data-de="rm" data-n="${esc(n)}"><i>${ico('lose')}</i>Remove all</button><button data-de="open" data-n="${esc(n)}"><i>${ico('hist')}</i>Rulings</button></div>
+      <button data-de="rm" data-n="${esc(n)}"><i>${ico('lose')}</i>Remove all</button><button data-de="open" data-n="${esc(n)}"><i>${ico('hist')}</i>Rulings</button><button data-de="judge" data-n="${esc(n)}"><i>${ico('gavel')}</i>Ask the Judge</button></div>
       <div class="btns" style="margin-bottom:0"><button class="btn pri" data-dclose>Done</button></div>`);
   }
 });
@@ -2039,7 +2072,8 @@ function lcPopAt(html){ let p = $('#dpop'); if (!p) { p = document.createElement
       const n = t.dataset.n; p.hidden = true;
       if (t.dataset.de === 'cmd') dEdit(m => { const at = m.main.find(x => x[1] === n); if (at && --at[0] <= 0) m.main.splice(m.main.indexOf(at), 1); m.cmd = [...m.cmd, n].slice(-2); });
       else if (t.dataset.de === 'rm') dEdit(m => { m.main = m.main.filter(x => x[1] !== n); });
-      else if (t.dataset.de === 'open') openItem({k: 'card', id: n}); }); }
+      else if (t.dataset.de === 'open') openItem({k: 'card', id: n});
+      else if (t.dataset.de === 'judge') judgeWithDeck(n); }); }
   $('#dpop-in').innerHTML = html; p.hidden = false; }
 // ----- tokens and emblems the deck makes (Scryfall's related cards)
 async function dTokens(){
@@ -2067,6 +2101,7 @@ async function dExport(k, btn){
   const m = dModel(), txt = deckText(m), name = ($('#dname').value || '').trim() || 'My deck';
   if (k === 'copy') { try { await navigator.clipboard.writeText(txt); btn.lastChild.textContent = 'Copied ✓'; } catch (e) { btn.lastChild.textContent = 'Copy failed'; } setTimeout(() => { btn.lastChild.textContent = 'Copy list'; }, 1800); }
   else if (k === 'share') { try { await navigator.share({title: name, text: name + '\n\n' + txt}); } catch (e) { if (e.name !== 'AbortError') { try { await navigator.clipboard.writeText(txt); btn.lastChild.textContent = 'Copied ✓'; } catch (err) {} } } }
+  else if (k === 'judge') judgeWithDeck();
   else if (k === 'hist') {
     const x = dCur(), h = (x && x.hist) || [];
     const li = (a, sign) => a.map(([q, n]) => `<span class="${sign === '+' ? 'hadd' : 'hrem'}">${sign}${q > 1 ? q + ' ' : ''}${esc(n)}</span>`).join('');
@@ -2089,7 +2124,7 @@ const ROLES = [
   ['Removal', 'one target: destroy, exile, damage, bounce', c => /(destroy|exile) target (creature|artifact|enchantment|planeswalker|permanent|nonland|battle|attacking|tapped)|deals? (\d+|x) damage to (any target|target creature|target planeswalker|target attacking)|target creature (gets|an opponent controls gets) -|return target (creature|nonland permanent|permanent)[^.]{0,30}to (its|their) owner's hand|fights? (target|up to one target)|target (player|opponent) sacrifices/i.test(otx(c))],
   ['Board wipes', 'hits everything', c => /(destroy|exile) (all|each) (other )?(creatures|nonland permanents|permanents|artifacts|enchantments|nontoken)|deals? (\d+|x) damage to each creature|all (other )?creatures get -|return all (nonland )?(creatures|permanents)|each player sacrifices (all|a creature)/i.test(otx(c))],
   ['Counterspells', 'counter a spell or ability', c => /counter target (spell|noncreature spell|creature spell|instant|sorcery|activated|triggered|artifact|enchantment)|counter (it|that spell)/i.test(otx(c))],
-  ['Tutors', 'search for a nonland card', c => /search your library for/i.test(otx(c)) && !/search your library for (a|up to \w+|two|any number of) (basic )?(land|forest|island|swamp|mountain|plains|snow)/i.test(otx(c))],
+  ['Tutors', 'search for a nonland card', c => !/Land/.test(frontType(c)) && /search your library for/i.test(otx(c)) && !/search your library for (a|up to \w+|two|any number of) (basic )?(land|forest|island|swamp|mountain|plains|snow)/i.test(otx(c))],
   ['Recursion', 'back from the graveyard', c => /(return|put) [^.]{0,50}from (your|a|target player's|any) graveyard (to|onto)|cast [^.]{0,30}from your graveyard/i.test(otx(c))],
   ['Protection', 'hexproof, indestructible, ward…', c => /hexproof|indestructible|shroud|protection from|phases? out|\bward\b/i.test(otx(c))],
   ['Token makers', 'creates tokens', c => /\bcreates? (a|an|one|two|three|four|five|x|that many|\w+) [^.]{0,60}tokens?/i.test(otx(c))],
@@ -2110,6 +2145,10 @@ function dNerd(){
   const m = dModel(), rows = [...m.cmd.map(n => [1, n, true]), ...m.main.map(([q, n]) => [q, n, false])].map(([q, n, cmd]) => [q, SFN.get(n.toLowerCase()), cmd]).filter(x => x[1]);
   if (!rows.length) { box.innerHTML = ''; return; }
   box.dataset.key = key;
+  // Every stat that counts cards remembers which ones, so tapping it lists them.
+  const NX = []; box._nx = NX;
+  const reg = groups => { const g = groups.filter(([, l]) => l && l.length); if (!g.length) return ''; NX.push(g); return ` data-nx="${NX.length - 1}"`; };
+  const who = f => rows.filter(([, c, cmd]) => f(c, cmd));
   const sum = f => rows.reduce((a, [q, c, cmd]) => a + q * (f(c, cmd) || 0), 0), cnt = f => sum((c, cmd) => f(c, cmd) ? 1 : 0);
   const isLand = c => /Land/.test(frontType(c)) && !/\/\//.test(c.type_line || '') || /^Land/.test(frontType(c));
   const total = sum(() => 1), lands = cnt(isLand), spellsArr = [];
@@ -2121,7 +2160,8 @@ function dNerd(){
   const wordsAll = sum(words);
   const fmt = (v, d = 0) => Number(v).toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
-  const bar = (label, v, max, note, col, disp) => `<div class="nb"><span class="nl">${label}${note ? `<small>${note}</small>` : ''}</span><span class="nt"><i style="width:${max ? Math.max(v ? 3 : 0, v / max * 100) : 0}%${col ? ';background:' + col : ''}"></i></span><b>${disp != null ? disp : fmt(v)}</b></div>`;
+  const bar = (label, v, max, note, col, disp, list) => { const a = list ? reg([['', list]]) : '', tag = a ? 'button' : 'div'; return `<${tag} class="nb${a ? ' nbtn' : ''}"${a}><span class="nl">${label}${note ? `<small>${note}</small>` : ''}</span><span class="nt"><i style="width:${max ? Math.max(v ? 3 : 0, v / max * 100) : 0}%${col ? ';background:' + col : ''}"></i></span><b>${disp != null ? disp : fmt(v)}</b></${tag}>`; };
+  const gtile = (v, l, list) => { const a = list ? reg([['', list]]) : ''; return a ? `<button class="ngt"${a}><b>${v}</b>${l}</button>` : `<div><b>${v}</b>${l}</div>`; };
   const tile = (v, l) => `<div class="stat"><b>${v}</b>${l}</div>`;
   const sec = (title, sub, body) => body ? `<section class="nsec"><div class="dstat-h"><b>${title}</b>${sub ? `<span class="small mute">${sub}</span>` : ''}</div><div class="nbox">${body}</div></section>` : '';
   const top = (map, k = 6) => [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, k);
@@ -2130,17 +2170,17 @@ function dNerd(){
   // --- headline
   const priced = rows.filter(([, c]) => !/Basic Land/.test(c.type_line || '')).map(([q, c]) => [q, c, +priceOf(c, SET.cur) || 0]);
   const priceTot = priced.reduce((a, [q, , v]) => a + q * v, 0), pricedN = priced.reduce((a, [q]) => a + q, 0);
-  h += `<div class="stats nstats">${tile(fmt(avg, 2), 'average mana value')}${tile(fmt(med, 1), 'median mana value')}${tile(fmt(sum(c => isLand(c) ? 0 : c.cmc || 0)), 'total mana value')}${tile(lands, `lands · ${pct(lands, total)}`)}${tile(fmt(wordsAll), 'words of rules text')}${tile(pricedN ? money(priceTot / pricedN) : '–', 'average card price')}</div>`;
+  h += `<div class="stats nstats">${tile(fmt(avg, 2), 'average mana value')}${tile(fmt(med, 1), 'median mana value')}${tile(fmt(sum(c => isLand(c) ? 0 : c.cmc || 0)), 'total mana value')}${tile(lands, `lands · ${pct(lands, total)}`)}${tile(fmt(wordsAll), 'words of rules text')}${tile(pricedN ? money(priceTot / pricedN) : '–', 'average card price')}</div><p class="nnote ntip">Tap a row or a box to see which cards it counts.</p>`;
   // --- mana value
-  const byType = new Map(); for (const [q, c] of rows) { if (isLand(c)) continue; const t = TYPES.find(x => frontType(c).includes(x)) || 'Other'; const v = byType.get(t) || [0, 0]; v[0] += q * (c.cmc || 0); v[1] += q; byType.set(t, v); }
+  const byType = new Map(), typeRows = new Map(); for (const r of rows) { const [q, c] = r; if (isLand(c)) continue; const t = TYPES.find(x => frontType(c).includes(x)) || 'Other'; const v = byType.get(t) || [0, 0]; v[0] += q * (c.cmc || 0); v[1] += q; byType.set(t, v); typeRows.set(t, [...(typeRows.get(t) || []), r]); }
   const priciest = rows.filter(([, c]) => !isLand(c)).sort((a, b) => (b[1].cmc || 0) - (a[1].cmc || 0))[0];
   const xs = cnt(c => /\{X\}/.test(c.mana_cost || (c.card_faces || []).map(f => f.mana_cost).join(''))), free = cnt(c => !isLand(c) && !(c.cmc));
-  let mv = [...byType.entries()].sort((a, b) => TYPES.indexOf(a[0]) - TYPES.indexOf(b[0])).map(([t, [s, n]]) => bar(t === 'Sorcery' ? 'Sorceries' : t + (t === 'Other' ? '' : 's'), s / n, Math.max(...[...byType.values()].map(([s2, n2]) => s2 / n2)), `${n} card${n === 1 ? '' : 's'}`, '', fmt(s / n, 1))).join('');
-  mv += `<p class="nnote">Spread (standard deviation) ${fmt(sd, 2)} · ${xs} X spell${xs === 1 ? '' : 's'} · ${free} free spell${free === 1 ? '' : 's'}${priciest ? ` · biggest: ${named(priciest[1], ` (${priciest[1].cmc})`)}` : ''}</p>`;
+  let mv = [...byType.entries()].sort((a, b) => TYPES.indexOf(a[0]) - TYPES.indexOf(b[0])).map(([t, [s, n]]) => bar(t === 'Sorcery' ? 'Sorceries' : t + (t === 'Other' ? '' : 's'), s / n, Math.max(...[...byType.values()].map(([s2, n2]) => s2 / n2)), `${n} card${n === 1 ? '' : 's'}`, '', fmt(s / n, 1), typeRows.get(t))).join('');
+  mv += `<p class="nnote">Spread (standard deviation) ${fmt(sd, 2)} · ${xs ? `<button class="link nlink"${reg([['X spells', who(c => /\{X\}/.test(c.mana_cost || (c.card_faces || []).map(f => f.mana_cost).join('')))]])}>${xs} X spell${xs === 1 ? '' : 's'}</button>` : '0 X spells'} · ${free ? `<button class="link nlink"${reg([['Free spells', who(c => !isLand(c) && !(c.cmc))]])}>${free} free spell${free === 1 ? '' : 's'}</button>` : '0 free spells'}${priciest ? ` · biggest: ${named(priciest[1], ` (${priciest[1].cmc})`)}` : ''}</p>`;
   h += sec('Mana value by card type', 'average, lands left out', mv);
   // --- what the cards do
-  const roleN = ROLES.map(([n, d, f]) => [n, d, cnt(f)]), roleMax = Math.max(1, ...roleN.map(x => x[2]));
-  h += sec('What the cards do', 'read from card text, roughly', roleN.map(([n, d, v]) => bar(n, v, roleMax, d)).join('') + `<p class="nnote">A card can count in more than one row. Common Commander targets: about 10 ramp, 10 draw, 8–10 removal, 2–3 wipes.</p>`);
+  const roleN = ROLES.map(([n, d, f]) => [n, d, cnt(f), who(f)]), roleMax = Math.max(1, ...roleN.map(x => x[2]));
+  h += sec('What the cards do', 'read from card text, roughly', roleN.map(([n, d, v, l]) => bar(n, v, roleMax, d, '', null, l)).join('') + `<p class="nnote">A card can count in more than one row. Common Commander targets: about 10 ramp, 10 draw, 8–10 removal, 2–3 wipes.</p>`);
   // --- mana and colors
   const pips = {W: 0, U: 0, B: 0, R: 0, G: 0, C: 0}; let colored = 0, generic = 0, hybrid = 0, phy = 0;
   for (const [q, c] of rows) { const mc = c.mana_cost || (c.card_faces || []).map(f => f.mana_cost || '').join('');
@@ -2149,7 +2189,7 @@ function dNerd(){
   const pipMax = Math.max(1, ...Object.values(pips)), srcMax = Math.max(1, ...Object.values(srcs));
   const PCOL = {...PIP, C: '#b9b2a6'}, CN = {W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green', C: 'Colorless'};
   const mono = cnt(c => (c.colors || (c.card_faces && c.card_faces[0].colors) || []).length === 1), multi = cnt(c => (c.colors || (c.card_faces && c.card_faces[0].colors) || []).length > 1), colorless = cnt(c => !isLand(c) && !(c.colors || (c.card_faces && c.card_faces[0].colors) || []).length);
-  h += sec('Mana symbols and sources', '', '<div class="nb2 nhd"><span></span><span>In costs</span><span>Sources</span></div>' + Object.keys(pips).filter(k => pips[k] || srcs[k]).map(k => `<div class="nb2"><span class="nl"><i class="cip" style="background:${PCOL[k]}"></i>${CN[k]}</span><span class="nt"><i style="width:${pips[k] / pipMax * 100}%;background:${PCOL[k]}"></i></span><b>${pips[k]}</b><span class="nt"><i style="width:${srcs[k] / srcMax * 100}%;background:${PCOL[k]};opacity:.55"></i></span><b>${srcs[k]}</b></div>`).join('')
+  h += sec('Mana symbols and sources', '', '<div class="nb2 nhd"><span></span><span>In costs</span><span>Sources</span></div>' + Object.keys(pips).filter(k => pips[k] || srcs[k]).map(k => { const costRows = who(c => (c.mana_cost || (c.card_faces || []).map(f => f.mana_cost || '').join('')).match(new RegExp('\\{[^}]*' + k + '[^}]*\\}'))), srcRows = who(c => (c.produced_mana || []).includes(k)), a = reg([['In costs', costRows], ['Makes ' + CN[k].toLowerCase() + ' mana', srcRows]]); return `<${a ? 'button' : 'div'} class="nb2${a ? ' nbtn' : ''}"${a}><span class="nl"><i class="cip" style="background:${PCOL[k]}"></i>${CN[k]}</span><span class="nt"><i style="width:${pips[k] / pipMax * 100}%;background:${PCOL[k]}"></i></span><b>${pips[k]}</b><span class="nt"><i style="width:${srcs[k] / srcMax * 100}%;background:${PCOL[k]};opacity:.55"></i></span><b>${srcs[k]}</b></${a ? 'button' : 'div'}>`; }).join('')
     + `<p class="nnote">${pct(colored, colored + generic)} of the mana in costs is colored · ${mono} mono-colored, ${multi} multicolored, ${colorless} colorless spells${hybrid ? ` · ${hybrid} hybrid symbol${hybrid === 1 ? '' : 's'}` : ''}${phy ? ` · ${phy} Phyrexian` : ''}</p>`);
   // --- lands and land drops
   const landRows = rows.filter(([, c]) => isLand(c)), basics = landRows.filter(([, c]) => /Basic/.test(c.type_line)).reduce((a, [q]) => a + q, 0);
@@ -2160,7 +2200,7 @@ function dNerd(){
   const hp = k => hyper(libN, libL, 7, k);
   const good = [2, 3, 4].reduce((a, k) => a + hp(k), 0);
   const onPlay = landDrops(libN, libL, true), onDraw = landDrops(libN, libL, false);
-  h += sec('Lands and land drops', `${lands} lands in ${libN} cards`, `<div class="ngrid">${[[basics, 'basic'], [lands - basics, 'nonbasic'], [tapped, 'always tapped'], [condTapped, 'sometimes tapped'], [fetch, 'fetch or search']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
+  h += sec('Lands and land drops', `${lands} lands in ${libN} cards`, `<div class="ngrid">${gtile(basics, 'basic', landRows.filter(([, c]) => /Basic/.test(c.type_line)))}${gtile(lands - basics, 'nonbasic', landRows.filter(([, c]) => !/Basic/.test(c.type_line)))}${gtile(tapped, 'always tapped', landRows.filter(([, c]) => /enters (the battlefield )?tapped/i.test(otx(c)) && !/unless|you may pay|if you control/i.test(otx(c))))}${gtile(condTapped, 'sometimes tapped', landRows.filter(([, c]) => /enters (the battlefield )?tapped/i.test(otx(c)) && /unless|you may pay|if you control/i.test(otx(c))))}${gtile(fetch, 'fetch or search', landRows.filter(([, c]) => /search your library for/i.test(otx(c))))}</div>
     <p class="nnote">Expected lands in an opening 7: ${fmt(eHand, 1)} · 2–4 lands: ${pct(good, 1)}</p>
     <div class="ndrops"><div class="ndh"><span>Turn</span>${onPlay.map((_, i) => `<span>${i + 1}</span>`).join('')}</div>
     <div><span>On the play</span>${onPlay.map(v => `<span style="--a:${v}">${Math.round(v * 100)}%</span>`).join('')}</div>
@@ -2175,35 +2215,35 @@ function dNerd(){
     const tribes = new Map(); for (const [q, c] of cre) { const sub = (frontType(c).split('—')[1] || '').trim(); for (const t of sub.split(/\s+/).filter(Boolean)) tribes.set(t, (tribes.get(t) || 0) + q); }
     const tt = top(tribes, 6).filter(x => x[1] > 1), tMax = Math.max(1, ...tt.map(x => x[1]));
     h += sec('Creatures', `${cN} creature${cN === 1 ? '' : 's'}`, `<div class="ngrid n4">${[[fmt(pSum), 'total power'], [fmt(tSum), 'total toughness'], [fmt(cN ? pSum / cN : 0, 1), 'average power'], [fmt(cN ? tSum / cN : 0, 1), 'average toughness']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
-      <p class="nnote">Biggest: ${named(big, ` (${front(big).power}/${front(big).toughness})`)}</p>${tt.length ? '<p class="nsub">Most common creature types</p>' + tt.map(([n, v]) => bar(esc(n), v, tMax)).join('') : ''}`);
+      <p class="nnote">Biggest: ${named(big, ` (${front(big).power}/${front(big).toughness})`)}</p>${tt.length ? '<p class="nsub">Most common creature types</p>' + tt.map(([n, v]) => bar(esc(n), v, tMax, '', '', null, cre.filter(([, c]) => (frontType(c).split('—')[1] || '').split(/\s+/).includes(n)))).join('') : ''}`);
   }
   // --- keywords
   const kws = new Map(); for (const [q, c] of rows) for (const k of c.keywords || []) kws.set(k, (kws.get(k) || 0) + q);
   const kt = top(kws, 8), kMax = Math.max(1, ...kt.map(x => x[1]));
-  h += sec('Keywords', `${kws.size} different`, kt.map(([n, v]) => bar(esc(n), v, kMax)).join(''));
+  h += sec('Keywords', `${kws.size} different`, kt.map(([n, v]) => bar(esc(n), v, kMax, '', '', null, who(c => (c.keywords || []).includes(n)))).join(''));
   // --- rarity
   const RAR = [['common', 'Common', '#b9b2a6'], ['uncommon', 'Uncommon', '#a9c4d6'], ['rare', 'Rare', '#d8b25a'], ['mythic', 'Mythic', '#e2713a'], ['special', 'Special', '#b48ad8'], ['bonus', 'Bonus', '#b48ad8']];
-  const rar = RAR.map(([k, l, col]) => [l, cnt(c => c.rarity === k && !/Basic Land/.test(c.type_line || '')), col]).filter(x => x[1]), rMax = Math.max(1, ...rar.map(x => x[1]));
-  h += sec('Rarity', 'basics left out', rar.map(([l, v, col]) => bar(l, v, rMax, '', col)).join('') + (cnt(c => c.reserved) ? `<p class="nnote">${cnt(c => c.reserved)} on the Reserved List (never reprinted)</p>` : ''));
+  const rar = RAR.map(([k, l, col]) => [l, cnt(c => c.rarity === k && !/Basic Land/.test(c.type_line || '')), col, who(c => c.rarity === k && !/Basic Land/.test(c.type_line || ''))]).filter(x => x[1]), rMax = Math.max(1, ...rar.map(x => x[1]));
+  h += sec('Rarity', 'basics left out', rar.map(([l, v, col, li]) => bar(l, v, rMax, '', col, null, li)).join('') + (cnt(c => c.reserved) ? `<p class="nnote"><button class="link nlink"${reg([['Reserved List', who(c => c.reserved)]])}>${cnt(c => c.reserved)} on the Reserved List</button> (never reprinted)</p>` : ''));
   // --- prices
   if (pricedN) {
-    const tiers = [['Under $1', 0, 1], ['$1–5', 1, 5], ['$5–20', 5, 20], ['$20–50', 20, 50], ['$50+', 50, Infinity]].map(([l, a, b]) => [SET.cur === 'eur' ? l.replace(/\$/g, '€') : l, priced.filter(([, , v]) => v >= a && v < b).reduce((s2, [q]) => s2 + q, 0)]);
+    const tiers = [['Under $1', 0, 1], ['$1–5', 1, 5], ['$5–20', 5, 20], ['$20–50', 20, 50], ['$50+', 50, Infinity]].map(([l, a, b]) => [SET.cur === 'eur' ? l.replace(/\$/g, '€') : l, priced.filter(([, , v]) => v >= a && v < b).reduce((s2, [q]) => s2 + q, 0), priced.filter(([, , v]) => v >= a && v < b).sort((x, y) => y[2] - x[2]).map(([q, c]) => [q, c])]);
     const tMax2 = Math.max(1, ...tiers.map(x => x[1])), vals = priced.flatMap(([q, , v]) => Array(q).fill(v)).sort((a, b) => b - a);
     const top5 = vals.slice(0, 5).reduce((a, b) => a + b, 0), medP = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
-    h += sec('Prices', `${money(priceTot)} total`, tiers.map(([l, v]) => bar(l, v, tMax2)).join('') + `<p class="nnote">Median card ${money(medP)} · the 5 priciest cards are ${pct(top5, priceTot)} of the total</p>`);
+    h += sec('Prices', `${money(priceTot)} total`, tiers.map(([l, v, li]) => bar(l, v, tMax2, '', '', null, li)).join('') + `<p class="nnote">Median card ${money(medP)} · the 5 priciest cards are ${pct(top5, priceTot)} of the total</p>`);
   }
   // --- popularity (EDHREC rank: 1 is the most played card in Commander)
   const ranked = rows.filter(([, c, cmd]) => !cmd && c.edhrec_rank && !/Basic Land/.test(c.type_line || ''));
   if (ranked.length > 3) {
     const r = ranked.map(([, c]) => c).sort((a, b) => a.edhrec_rank - b.edhrec_rank), avgR = r.reduce((a, c) => a + c.edhrec_rank, 0) / r.length;
     const staples = r.filter(c => c.edhrec_rank <= 500).length, deep = r.filter(c => c.edhrec_rank > 10000).length;
-    h += sec('Popularity', 'EDHREC rank', `<div class="ngrid">${[[fmt(avgR), 'average rank'], [staples, 'staples (top 500)'], [deep, 'deep cuts (past 10,000)']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
+    h += sec('Popularity', 'EDHREC rank', `<div class="ngrid">${gtile(fmt(avgR), 'average rank')}${gtile(staples, 'staples (top 500)', ranked.filter(([, c]) => c.edhrec_rank <= 500))}${gtile(deep, 'deep cuts (past 10,000)', ranked.filter(([, c]) => c.edhrec_rank > 10000))}</div>
       <p class="nnote">Rank 1 is the most played card in Commander. Most played here: ${named(r[0], ` (#${fmt(r[0].edhrec_rank)})`)} · deepest cut: ${named(r[r.length - 1], ` (#${fmt(r[r.length - 1].edhrec_rank)})`)}</p>`);
   }
   // --- other formats
   const FM = [['standard', 'Standard'], ['pioneer', 'Pioneer'], ['modern', 'Modern'], ['legacy', 'Legacy'], ['vintage', 'Vintage'], ['pauper', 'Pauper']];
-  const legalN = FM.map(([k, l]) => [l, cnt(c => c.legalities && (c.legalities[k] === 'legal' || c.legalities[k] === 'restricted'))]);
-  h += sec('Legal in other formats', `of ${total} cards`, legalN.map(([l, v]) => bar(l, v, total, '', 'color-mix(in srgb,var(--vc) 70%,var(--card2))')).join(''));
+  const legalN = FM.map(([k, l]) => [l, cnt(c => c.legalities && (c.legalities[k] === 'legal' || c.legalities[k] === 'restricted')), who(c => c.legalities && (c.legalities[k] === 'legal' || c.legalities[k] === 'restricted'))]);
+  h += sec('Legal in other formats', `of ${total} cards`, legalN.map(([l, v, li]) => bar(l, v, total, '', 'color-mix(in srgb,var(--vc) 70%,var(--card2))', null, li)).join(''));
   // --- text and art
   const wordy = rows.slice().sort((a, b) => words(b[1]) - words(a[1]))[0][1];
   const artists = new Map(); for (const [, c] of rows) if (!/Basic Land/.test(c.type_line || '')) for (const a of (c.artist || '').split(/ & /).filter(Boolean)) artists.set(a, (artists.get(a) || 0) + 1);
@@ -2214,6 +2254,26 @@ function dNerd(){
     h += sec('Commander' + (cs.length > 1 ? 's' : ''), '', cs.map(c => `<p class="nnote" style="margin:4px 0">${named(c)}: mana value ${c.cmc}; casting it a third time costs ${c.cmc + 4}, a fourth time ${c.cmc + 6}.</p>`).join('')); }
   box.innerHTML = h;
 }
+// Tap a bar of the curve: list the cards at that mana value.
+$('#dout').addEventListener('click', e => {
+  const t = e.target.closest('[data-cv]'); if (!t) return;
+  const out = $('#cvlist'), b = +t.dataset.cv, l = DCV[b] || [], open = t.classList.contains('on');
+  document.querySelectorAll('.cv.on').forEach(x => x.classList.remove('on'));
+  if (open || !l.length) { out.innerHTML = ''; return; }
+  t.classList.add('on');
+  out.innerHTML = `<div class="ncards"><p class="nsub">Mana value ${b === 7 ? '7+' : b} · ${l.reduce((a, [q]) => a + q, 0)}</p><div class="gcards">${l.sort((x, y) => x[1].name.localeCompare(y[1].name)).map(([q, c]) => `<button data-card="${esc(c.name)}">${q > 1 ? q + '× ' : ''}${esc(shortName(c))}</button>`).join('')}</div></div>`;
+});
+// Tap a stat: list its cards under it (tap again to close).
+$('#dout').addEventListener('click', e => {
+  const t = e.target.closest('[data-nx]'); if (!t) return;
+  const box = $('#dnerd'), g = box && box._nx && box._nx[+t.dataset.nx]; if (!g) return;
+  const anchor = t.closest('.ngrid') || t.closest('.nnote') || t, next = anchor.nextElementSibling;
+  box.querySelectorAll('.ncards').forEach(x => { if (x !== next || x.dataset.nx !== t.dataset.nx) x.remove(); });
+  box.querySelectorAll('[data-nx].on').forEach(x => { if (x !== t) x.classList.remove('on'); });
+  if (next && next.classList.contains('ncards') && next.dataset.nx === t.dataset.nx) { next.remove(); t.classList.remove('on'); return; }
+  t.classList.add('on');
+  anchor.insertAdjacentHTML('afterend', `<div class="ncards" data-nx="${t.dataset.nx}">${g.map(([title, l]) => `${title ? `<p class="nsub">${esc(title)} · ${l.reduce((a, [q]) => a + q, 0)}</p>` : ''}<div class="gcards">${l.map(([q, c]) => `<button data-card="${esc(c.name)}">${q > 1 ? q + '× ' : ''}${esc(shortName(c))}</button>`).join('')}</div>`).join('')}</div>`);
+});
 /* ---------- play test: opening hands and draws, the odds of drawing cards, and mana sources ---------- */
 // Uses the Scryfall card data the deck check already loaded. Commander rules: in multiplayer the first mulligan is free,
 // then London mulligan (draw 7, put one card on the bottom per mulligan after the free one); no one skips their first draw.
@@ -2409,7 +2469,7 @@ async function deckAlerts(){
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-deck],[data-deckdel],[data-dack]'); if (!t) return;
   const d = decks();
-  if (t.dataset.deck) { const x = d[+t.dataset.deck]; $('#dl').value = x.list; $('#dname').value = x.name; PT.key = ''; renderDecks(); checkDeck(); $('#deckcheck .dcard').scrollIntoView({block: 'start', behavior: 'smooth'}); }
+  if (t.dataset.deck) { const x = d[+t.dataset.deck]; $('#dl').value = x.list; $('#dname').value = x.name; store.set('phy.dname', x.name); store.set('mtgr.deck', x.list); PT.key = ''; renderDecks(); checkDeck(); $('#deckcheck .dcard').scrollIntoView({block: 'start', behavior: 'smooth'}); }
   else if (t.dataset.deckdel) { if (confirmDel(t)) { d.splice(+t.dataset.deckdel, 1); saveDecks(d); renderDecks(); } }
   else if (t.dataset.dack) {
     const n = (deckAlerts.pending || []).find(p => p.name === t.dataset.dack), x = d.find(y => y.name === t.dataset.dack);
@@ -2566,7 +2626,32 @@ function askWarm(){
   if (!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)) return;
   fetch(ASK.addr + '/api/warm', {method: 'POST', cache: 'no-store'}).then(() => { if (location.hash === '#ask') askCheck(); }).catch(() => {});
 }
-function askOpen(){ if (!ASK.opened) { ASK.opened = true; renderAskHist(); renderAskCards(); } askCheck(); }
+function askOpen(){ if (!ASK.opened) { ASK.opened = true; renderAskHist(); renderAskCards(); } renderAskDeck(); askWarmSoon(); askCheck(); }
+// Wake the AI on the PC whenever the Judge comes into view or you start typing (at most once a minute),
+// so a question doesn't wait for the model to load after the PC freed the graphics card.
+function askWarmSoon(){ const now = Date.now(); if (now - (askWarmSoon.t || 0) < 60000) return; askWarmSoon.t = now; askWarm(); }
+// The deck open in Decks, written out as background for the Judge.
+function deckForJudge(){
+  const txt = store.get('mtgr.deck') || ''; if (!parseDeck(txt).length) return null;
+  const m = dModel(txt), name = ($('#dname').value || '').trim() || 'My deck';
+  return {name, cmd: m.cmd, names: [...m.cmd, ...m.main.map(l => l[1])],
+    text: `"${name}". Commander${m.cmd.length > 1 ? 's' : ''}: ${m.cmd.join(' and ') || 'not set'}. The other cards: ${m.main.map(([q, n]) => (q > 1 ? q + ' ' : '') + n).join(', ')}.`};
+}
+ASK.deck = store.get('phy.askdeck') === '1';
+function renderAskDeck(){
+  const dk = deckForJudge(), b = $('#askdeck'), info = $('#askdeckinfo');
+  b.hidden = !dk; b.setAttribute('aria-pressed', !!(dk && ASK.deck));
+  info.hidden = !(dk && ASK.deck);
+  if (dk && ASK.deck) info.innerHTML = `Using your deck <b>${esc(dk.name)}</b>${dk.cmd.length ? ` (${esc(dk.cmd.map(n => n.split(',')[0]).join(' + '))})` : ''} as background.`;
+}
+$('#askdeck').addEventListener('click', () => { ASK.deck = !ASK.deck; store.set('phy.askdeck', ASK.deck ? '1' : ''); renderAskDeck(); });
+$('#askq').addEventListener('focus', askWarmSoon);
+// Open the Judge from the deck section, with the deck as background (and a card, if one was picked).
+function judgeWithDeck(card){
+  ASK.deck = true; store.set('phy.askdeck', '1');
+  if (card) askAddCard(card);
+  location.hash = 'ask'; setTimeout(() => { renderAskDeck(); $('#askq').focus(); }, 120);
+}
 // Each card can be tagged as on your side or an opponent's side of the battlefield; untagged cards are spells or cards in question.
 const WHO = {'': 'In play?', you: 'You', opp: 'Opponent'};
 function renderAskCards(){
@@ -2583,9 +2668,13 @@ function askBoard(){
 function askSuggest(){
   const v = norm($('#askcard').value), out = $('#asksugg');
   if (!C || v.length < 2) { out.innerHTML = ''; return; }
+  // With the deck on, its cards come first.
+  const dk = ASK.deck && deckForJudge(), mine = dk ? dk.names.filter(n => norm(n).includes(v)).sort((a, b) => norm(b).startsWith(v) - norm(a).startsWith(v)).slice(0, 6) : [];
+  if (mine.length) { out.innerHTML = mine.map(n => `<li><button data-askadd="${esc(n)}">${esc(n)} <small class="mute">· in your deck</small></button></li>`).join(''); if (mine.length >= 4) return; }
   const starts = [], has = [];
   for (const c of C) { if (c[3].startsWith(v)) starts.push(c); else if (has.length < 6 && c[3].includes(v)) has.push(c); if (starts.length >= 6) break; }
-  out.innerHTML = starts.concat(has).slice(0, 6).map(c => `<li><button data-askadd="${esc(c[0])}">${esc(c[0])}</button></li>`).join('');
+  const seen = new Set(mine.map(norm));
+  out.innerHTML = (mine.length ? out.innerHTML : '') + starts.concat(has).filter(c => !seen.has(norm(c[0]))).slice(0, 6 - mine.length).map(c => `<li><button data-askadd="${esc(c[0])}">${esc(c[0])}</button></li>`).join('');
 }
 function askAddCard(n){ if (!ASK.cards.includes(n)) ASK.cards.push(n); renderAskCards(); $('#askcard').value = ''; $('#asksugg').innerHTML = ''; $('#addcard').hidden = true; $('#askaddbtn').setAttribute('aria-expanded', false); }
 function askFormat(md){
@@ -2613,9 +2702,15 @@ function askSources(box, ev){
   const cards = ev.cards.map(n => `<button data-card="${esc(n)}">${esc(n)}</button>`).join('');
   box.querySelector('.src').innerHTML = `Looked up ${ev.rules.length} rule${ev.rules.length === 1 ? '' : 's'}${ev.cards.length ? ' and these cards:' : '.'}${cards ? `<div class="gcards" style="margin-top:6px">${cards}</div>` : ''}`;
 }
-async function askGo(){
+async function askGo(fresh = false){
   const q = $('#askq').value.trim();
   if (!q || ASK.busy) return;
+  const dk = ASK.deck ? deckForJudge() : null, think = $('#askthink').checked;
+  const cardsSent = [...new Set([...ASK.cards, ...(dk ? dk.cmd : [])])];
+  const key = [norm(q), [...cardsSent].sort().join('|'), askBoard(), dk ? dk.text : '', think].join('\n');
+  // The same question asked before (same cards, deck and board, not a follow-up): answer at once from this phone.
+  const hit = fresh !== true && !ASK.thread.length && askHist().find(x => x.k === key && Date.now() - x.t < 30 * 864e5);
+  if (hit) { askShowSaved(hit, q); $('#askq').value = ''; $('#askq').style.height = ''; return; }
   ASK.busy = true; $('#askgo').disabled = true;
   const box = document.createElement('div'); box.className = 'ans';
   box.innerHTML = '<div class="q"></div><div class="st">Sending your question to your PC…</div><div class="body"></div><div class="src"></div>';
@@ -2635,7 +2730,7 @@ async function askGo(){
   const paint = () => { if (!draw) draw = requestAnimationFrame(() => { draw = 0; body.innerHTML = askFormat(text); }); };
   try {
     const r = await fetch(ASK.addr + '/api/ask', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: ac.signal,
-      body: JSON.stringify({question: askBoard() + q, cards: ASK.cards, history: ASK.thread.slice(-3), think: $('#askthink').checked})});
+      body: JSON.stringify({question: askBoard() + q, cards: cardsSent, history: ASK.thread.slice(-3), think, deck: dk ? dk.text : ''})});
     heard = true; alive();
     if (!r.ok || !r.body) throw new Error('The helper answered ' + r.status + '.');
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
@@ -2656,14 +2751,9 @@ async function askGo(){
     }
     st.textContent = ''; clearTimeout(stall); cancelAnimationFrame(draw); draw = 0; body.innerHTML = askFormat(text);
     if (!text) throw new Error('No answer came back. Try again.');
-    kwTips(body);
-    const bad = [...new Set(text.match(/\b\d{3}\.\d+[a-z]?\b/g) || [])].filter(id => !RI.has(id));
-    if (bad.length) box.insertAdjacentHTML('beforeend', `<p class="warn">Not in the rules, so don't trust these: ${bad.map(esc).join(', ')}</p>`);
-    else { const cited = new Set(text.match(/\b\d{3}\.\d+[a-z]?\b/g) || []), rul = (text.match(/\[ruling: [^\]]+\]/gi) || []).length;
-      if (cited.size || rul) box.insertAdjacentHTML('beforeend', `<p class="okc">✓ Checked: ${cited.size ? (cited.size > 1 ? `all ${cited.size} cited rules are real` : 'the cited rule is real') : ''}${cited.size && rul ? ' and ' : ''}${rul ? `${rul} card ruling${rul > 1 ? 's' : ''} cited` : ''}.</p>`);
-      else box.insertAdjacentHTML('beforeend', `<p class="warn">No rule numbers cited, so check this one yourself.</p>`); }
+    askChecks(box, body, text);
     ASK.thread.push({q, a: text}); $('#convhead').hidden = false;
-    const hist = askHist(); hist.unshift({q, a: text, cards: src.cards, t: Date.now()});
+    const hist = askHist(); hist.unshift({q, a: text, cards: src.cards, t: Date.now(), k: key});
     try { store.set('phy.asks', JSON.stringify(hist.slice(0, 20))); } catch (e) {}
     renderAskHist(); $('#askq').value = ''; $('#askq').style.height = '';
   } catch (e) {
@@ -2675,6 +2765,27 @@ async function askGo(){
   }
   clearTimeout(quiet); clearTimeout(stall);
   ASK.busy = false; $('#askgo').disabled = false;
+}
+// The rule-number check under every answer: real numbers get a ✓, made-up ones a warning.
+function askChecks(box, body, text){
+  kwTips(body);
+    const bad = [...new Set(text.match(/\b\d{3}\.\d+[a-z]?\b/g) || [])].filter(id => !RI.has(id));
+    if (bad.length) box.insertAdjacentHTML('beforeend', `<p class="warn">Not in the rules, so don't trust these: ${bad.map(esc).join(', ')}</p>`);
+    else { const cited = new Set(text.match(/\b\d{3}\.\d+[a-z]?\b/g) || []), rul = (text.match(/\[ruling: [^\]]+\]/gi) || []).length;
+      if (cited.size || rul) box.insertAdjacentHTML('beforeend', `<p class="okc">✓ Checked: ${cited.size ? (cited.size > 1 ? `all ${cited.size} cited rules are real` : 'the cited rule is real') : ''}${cited.size && rul ? ' and ' : ''}${rul ? `${rul} card ruling${rul > 1 ? 's' : ''} cited` : ''}.</p>`);
+      else box.insertAdjacentHTML('beforeend', `<p class="warn">No rule numbers cited, so check this one yourself.</p>`); }
+}
+// A saved answer to the same question, shown at once; Ask again sends it to the PC.
+function askShowSaved(x, q){
+  const box = document.createElement('div'); box.className = 'ans';
+  box.innerHTML = `<div class="q"></div><p class="savedn"></p><div class="body">${askFormat(x.a)}</div><div class="src"></div>`;
+  box.querySelector('.q').textContent = q;
+  box.querySelector('.savedn').innerHTML = `Asked before on ${new Date(x.t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}, so here's that answer. <button class="link" data-askagain>Ask again</button>`;
+  box.querySelector('[data-askagain]').addEventListener('click', () => { ASK.thread = ASK.thread.filter(t => t.a !== x.a); $('#askq').value = q; box.remove(); askGo(true); });
+  if (x.cards && x.cards.length) askSources(box, {cards: x.cards, rules: [...new Set(x.a.match(/\b\d{3}\.\d+[a-z]?\b/g) || [])]});
+  askChecks(box, box.querySelector('.body'), x.a);
+  $('#askout').prepend(box); box.scrollIntoView({block: 'start'});
+  ASK.thread.push({q, a: x.a}); $('#convhead').hidden = false;
 }
 // Rules that share the most words with the question, found on the phone at once while the PC works on the answer.
 const STOP = new Set('that this with from what when they them their have does will would could your into than then there which while about after before just also only does doing each other being been over under some more most such very much like make made because still even here were where whom whose why how can cant dont doesnt isnt the and for are but not you all any its it’s his her has had was who get got one two three four five six'.split(' '));
@@ -2761,6 +2872,7 @@ const LCI = {
   lose: ['M12 5v14M5 12l7 7 7-7', 0],
   copy: ['M9 9h11v11H9zM5 15H4V4h11v1', 0],
   plus: ['M12 5v14M5 12h14', 0],
+  gavel: ['M14.5 3.5l6 6M12 6l6 6M9.5 8.5l6 6M13 5l-6 6 4 4 6-6M9 13l-6 6', 0],
   warn: ['M12 3.5l9.5 17h-19zM12 10v5M12 17.6v.4', 0],
   ok: ['M5 12.5l4.5 4.5L19 7', 0],
   gain: ['M12 19V5M5 12l7-7 7 7', 0],
@@ -3922,7 +4034,7 @@ $('#askthink').checked = store.get('phy.think') === '1';
 $('#askthink').addEventListener('change', e => store.set('phy.think', e.target.checked ? '1' : ''));
 askWarm();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') askWarm(); });
-$('#askgo').addEventListener('click', askGo);
+$('#askgo').addEventListener('click', () => askGo());
 $('#asknew').addEventListener('click', () => { ASK.thread = []; ASK.cards = []; ASK.who = {}; ASK.auto = {}; ASK.dismissed.clear(); renderAskCards(); $('#askout').innerHTML = ''; $('#convhead').hidden = true; $('#askq').value = ''; $('#askq').focus(); });
 $('#askstack').addEventListener('click', () => {
   if (!tk.length) { $('#askq').value = 'Stack (bottom to top):\n1. \n2. \nWhat happens as it resolves?'; $('#askq').focus(); return; }
@@ -4117,7 +4229,8 @@ document.addEventListener('click', e => {
   if (e.target.closest('#dnewtile')) { $('#dclr').click(); $('#dname').focus(); return; }
   if (e.target.closest('[data-dsort]')) { SET.dsort = SET.dsort === 'name' ? 'recent' : 'name'; saveSet(); renderDecks(); }
 });
-$('#dclr').addEventListener('click', () => { $('#dl').value = ''; $('#dname').value = ''; $('#durl').value = ''; $('#dimpmsg').hidden = true; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; dsrc('paste'); });
+$('#dname').addEventListener('input', e => store.set('phy.dname', e.target.value));
+$('#dclr').addEventListener('click', () => { $('#dl').value = ''; $('#dname').value = ''; store.set('phy.dname', ''); $('#durl').value = ''; $('#dimpmsg').hidden = true; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; dsrc('paste'); });
 window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (!location.hash && SET.start && SET.start !== 'search') { const v = SET.start === 'last' ? store.get('phy.lastv') : SET.start; if (v && v !== 'search') history.replaceState(null, '', '#' + v); }
@@ -4128,7 +4241,7 @@ if (!location.hash && SET.start && SET.start !== 'search') { const v = SET.start
 route();
 renderEx(); renderQuiz(); renderTk('');
 loadUpcoming();
-$('#dl').value = store.get('mtgr.deck') || '';
+$('#dl').value = store.get('mtgr.deck') || ''; $('#dname').value = store.get('phy.dname') || '';
 
 /* ---------- boot ---------- */
 (async () => {

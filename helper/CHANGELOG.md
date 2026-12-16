@@ -2,6 +2,10 @@
 
 The helper is the local AI for MTG Officiated's Ask tab (the app was called The Phylactory). It runs on your Windows PC and is versioned on its own.
 
+## v0.8.0 · 2026-12-16
+### Added
+- The Judge can take the deck you have open in the app as background (its name, commander and card list), for questions like "can anything in my deck answer this?". The list isn't searched for sources, so it doesn't slow the answer down with card text the question doesn't need; cards the question names are still looked up.
+
 ## v0.7.1 · 2026-12-16
 ### Fixed
 - Opening the game-table port reads the PC's Tailscale name more safely (a differently written address could have stopped it).

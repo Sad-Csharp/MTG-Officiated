@@ -2,6 +2,20 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.6.0 · 2026-12-16
+### Added
+- Nerd stats: the mana curve is stacked by card color (each color, gold for multicolored, gray for colorless) with a legend. Tapping a curve bar, a stat row (roles, mana symbols, creature types, keywords, rarity, price ranges, formats, mana value by type) or a box (land kinds, staples, deep cuts, X spells, Reserved List) lists the cards it counts; tap again to close.
+- The Judge: a Deck button sends the deck open in Decks (name, commanders, card list) as background with the question. The commanders' Oracle text is looked up; the rest of the list isn't searched, so answers don't slow down. Needs helper 0.8.0, which updates itself.
+- "Ask the Judge" under a deck's result, and in the ⋯ menu of each card in the deck editor (it adds the card and turns Deck on).
+- With Deck on, adding a card to a question lists the deck's cards first.
+- Asking the same question again, with the same cards, deck, board and Think setting and outside a conversation, shows the earlier answer at once from the phone (up to 30 days old), with Ask again to get a fresh one from the PC.
+### Changed
+- The Judge wakes the AI on the PC when you open the Judge or start typing (at most once a minute), not only when the app opens, so a question rarely waits for the model to load.
+- The Judge's tool buttons scroll sideways on small phones, with Scan and Card shown as icons below 400 px, and the send button always stays visible.
+- The deck's name is remembered with the open list.
+### Fixed
+- Fetch lands (and other lands that search the library) were counted as tutors in Nerd stats.
+
 ## v1.5.0 · 2026-12-16
 ### Added
 - Decks tab, in the middle of the tab bar (Search · Rules · Decks · Brackets · The Judge). Everything for decks lives there: the saved-deck library, the editor, every result tab, and the alerts when a weekly update changes a saved deck (the dot moved to the Decks tab). Old #deck links open it, and Settings → Home can open the app on it.
