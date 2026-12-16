@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Officiated">
+<link rel="preconnect" href="https://cards.scryfall.io">
+<link rel="preconnect" href="https://api.scryfall.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -226,13 +228,17 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.4.1 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.5.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.5.0</b> · Dec 16, 2026</p>
+        <p><b>Added</b>: Decks tab in the middle of the tab bar, with everything for decks: your saved decks, the editor, the checks and alerts when a weekly update changes a saved deck · Nerd stats (the old Curve &amp; colors tab, with much more under it): mana value by card type, what the cards do (ramp, draw, removal, wipes, counters, tutors, recursion, protection, tokens), mana symbols against the cards that make each color, lands and the chance of every land drop on the play and on the draw, creatures, keywords, rarity, price spread, EDHREC popularity, other formats, text and artists, commander tax</p>
+        <p><b>Changed</b>: Brackets keeps Overview, Game Changers and Banned · A card's picture shows right away (the small one, then the sharp one), instead of a drawn card with its text first; the drawn card only appears when pictures can't load · Card data and pictures start loading as soon as you touch a card · The deck library is hidden until you save a deck</p>
+        <p><b>Removed</b>: Print proxies</p>
         <p><b>v1.4.1</b> · Dec 16, 2026</p>
         <p><b>Fixed</b>: Split cards written with both halves (Fire // Ice) weren't found, so they were missing from the curve, pictures, prices, play test and rules check · Without a connection the rules check called every card "not recognized"; it now says it couldn't check · Checking again quickly could fill the pictures and prices from the older list · Long card names in the deck editor were cut short on small phones; they now wrap, and double-faced and adventure cards show their front name and cost · Deck tiles sit two to a row on small phones · The delete confirmation on a deck tile was cramped · Enter in "Add a card" adds the top match · Print proxies is hidden where card pictures can't load</p>
         <p><b>v1.4.0</b> · Dec 16, 2026</p>
@@ -402,10 +408,30 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .gcards button.new::after{content:" new";font-size:11px;font-weight:700;color:var(--gold)}
 .defs dt{font-weight:700;margin-top:12px}.defs dd{margin:2px 0 0}
 </style>
+<section class="view" id="v-decks">
+  <h1 class="ttl">Decks</h1>
+  <div id="dalerts"></div>
+<div id="deckcheck">
+  <div id="dsaved"></div>
+  <div class="dcard">
+    <div class="dhead"><input id="dname" class="dname" type="text" autocomplete="off" placeholder="Untitled deck" aria-label="Deck name"><button class="link" id="dclr">New deck</button></div>
+    <div class="dsrc" role="group" aria-label="Add cards by"><button data-dsrc="paste" aria-pressed="true">Paste list</button><button data-dsrc="link" aria-pressed="false">Import link</button></div>
+    <div id="dpaste"><div id="deck"><textarea id="dl" aria-label="Decklist" spellcheck="false" placeholder="1 Tymna the Weaver&#10;1 Kraum, Ludevic's Opus&#10;1 Sol Ring&#10;…"></textarea></div></div>
+    <div id="dlink" hidden>
+      <div class="dimp"><input class="field" id="durl" type="url" inputmode="url" autocomplete="off" placeholder="Paste a deck link" aria-label="Deck link"><button class="btn" id="dimp">Import</button></div>
+      <p class="dsites">Archidekt, TappedOut, Deckstats, MTGGoldfish and Scryfall links import through the helper on your PC. Moxfield doesn't allow it: use its Export → Copy plain text and paste.</p>
+    </div>
+    <p class="small" id="dimpmsg" hidden></p>
+    <div class="dact"><button class="btn pri" id="dgo">Check deck</button><button class="btn" id="dsave">Save</button></div>
+  </div>
+  <p class="chint">Check shows the lowest bracket the cards allow. Saved decks warn you when a weekly update changes them.</p>
+  <div id="dout"></div>
+</div>
+</section>
+
 <section class="view" id="v-brackets">
   <h1 class="ttl">Brackets</h1>
-  <div id="dalerts"></div>
-  <div class="subtabs" data-sub="brk" role="group" aria-label="Brackets"><button data-p="overview" aria-pressed="true">Overview</button><button data-p="gc">Game Changers</button><button data-p="ban">Banned</button><button data-p="deck">Decks</button></div>
+  <div class="subtabs" data-sub="brk" role="group" aria-label="Brackets"><button data-p="overview" aria-pressed="true">Overview</button><button data-p="gc">Game Changers</button><button data-p="ban">Banned</button></div>
   <div data-pane="brk:overview">
   <p class="sec" style="margin-top:4px">At a glance</p>
   <div class="scroll"><table class="grid" id="bgrid" aria-label="Bracket limits"></table></div>
@@ -422,22 +448,6 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
   <p id="banabout" class="small" style="margin:0 4px"></p>
   <div id="banlist"><p class="empty">Loading the banned list…</p></div>
   </div>
-<div id="deckcheck" data-pane="brk:deck" hidden>
-  <div id="dsaved"></div>
-  <div class="dcard">
-    <div class="dhead"><input id="dname" class="dname" type="text" autocomplete="off" placeholder="Untitled deck" aria-label="Deck name"><button class="link" id="dclr">New deck</button></div>
-    <div class="dsrc" role="group" aria-label="Add cards by"><button data-dsrc="paste" aria-pressed="true">Paste list</button><button data-dsrc="link" aria-pressed="false">Import link</button></div>
-    <div id="dpaste"><div id="deck"><textarea id="dl" aria-label="Decklist" spellcheck="false" placeholder="1 Tymna the Weaver&#10;1 Kraum, Ludevic's Opus&#10;1 Sol Ring&#10;…"></textarea></div></div>
-    <div id="dlink" hidden>
-      <div class="dimp"><input class="field" id="durl" type="url" inputmode="url" autocomplete="off" placeholder="Paste a deck link" aria-label="Deck link"><button class="btn" id="dimp">Import</button></div>
-      <p class="dsites">Archidekt, TappedOut, Deckstats, MTGGoldfish and Scryfall links import through the helper on your PC. Moxfield doesn't allow it: use its Export → Copy plain text and paste.</p>
-    </div>
-    <p class="small" id="dimpmsg" hidden></p>
-    <div class="dact"><button class="btn pri" id="dgo">Check deck</button><button class="btn" id="dsave">Save</button></div>
-  </div>
-  <p class="chint">Check shows the lowest bracket the cards allow. Saved decks warn you when a weekly update changes them.</p>
-  <div id="dout"></div>
-</div>
   </div>
 </section>
 
@@ -477,7 +487,7 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
 .dalert{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--gold) 16%,var(--card));border-radius:calc(14px * var(--rs,1));padding:12px 14px;margin:0 0 12px}
 .dalert .t{flex:1;font-size:14px}.dalert b{display:block}
 .drow{display:flex;align-items:center}.drow .row{flex:1}.drow .x{border:0;background:none;color:var(--mute);width:44px;height:44px;font-size:20px;flex:none}
-nav a[href="#brackets"].dot::before{content:"";position:absolute;top:8px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
+nav a[href="#decks"].dot::before{content:"";position:absolute;top:8px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
 .combo{border:1px solid var(--line);border-radius:calc(12px * var(--rs,1));background:var(--card);padding:10px 12px;margin:8px 0}.combo p{margin:6px 0 0}.combo .plus{align-self:center;color:var(--mute);font-weight:700}
 </style>
 
@@ -826,7 +836,9 @@ button.rl{border:0;background:none;padding:0;color:var(--acc);text-decoration:un
 .tcgs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:10px 0}
 .tcg{flex:0 0 min(100%,340px);margin:0;scroll-snap-align:start}
 .tcg img[hidden],.tf[hidden]{display:none}
-.tcg img{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.tcg img{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;box-shadow:0 10px 28px rgba(0,0,0,.55);background:linear-gradient(110deg,var(--card) 30%,var(--card2) 50%,var(--card) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite}
+.tcg img.lo{filter:blur(.4px)}.tcg img:not(.lo){animation:none;background:none}
+@keyframes shimmer{to{background-position:-150% 0}}
 .tf{background:var(--f1);border-radius:calc(16px * var(--rs,1));padding:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),inset 0 0 0 5px rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.55);color:#16131a;border:3px solid #0b0a0d}
 .tn,.tt{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--f2);border-radius:calc(8px * var(--rs,1));padding:6px 10px;font-weight:700;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .tn span:first-child{font:700 17px var(--hf),serif;line-height:1.15}
@@ -884,9 +896,10 @@ nav .ind.go::after{animation:glint 5s ease-in-out .35s infinite}
 @keyframes glint{0%{transform:translateX(-130%)}22%,100%{transform:translateX(130%)}}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 @keyframes breathe{0%,100%{opacity:.85}50%{opacity:1}}
-nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;border-radius:999px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;gap:2px}
+nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;border-radius:999px;text-decoration:none;color:var(--mute);font-size:11px;font-weight:600;gap:2px;white-space:nowrap;letter-spacing:-.01em}
+@media (max-width:360px){nav a{font-size:10px}nav a svg{width:20px;height:20px}}
 nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav a{--c:var(--W)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#ask"]{--c:var(--M)}
+nav a{--c:var(--W)}nav a[href="#rules"]{--c:var(--B)}nav a[href="#decks"]{--c:var(--R)}nav a[href="#brackets"]{--c:var(--G)}nav a[href="#ask"]{--c:var(--M)}
 nav a[aria-current=page]{color:color-mix(in srgb,var(--c) 55%,#fff);font-weight:700}
 </style>
 <div class="botfade" aria-hidden="true"></div>
@@ -894,6 +907,7 @@ nav a[aria-current=page]{color:color-mix(in srgb,var(--c) 55%,#fff);font-weight:
   <span class="ind" aria-hidden="true"></span>
   <a href="#search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</a>
   <a href="#rules"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Rules</a>
+  <a href="#decks"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.5v12.5a2 2 0 0 0 2 2h9"/></svg>Decks</a>
   <a href="#brackets"><svg viewBox="0 0 24 24"><path d="M4 20V14M9 20V10M14 20V7M19 20V4"/></svg>Brackets</a>
   <a href="#ask"><svg viewBox="0 0 24 24"><g transform="rotate(-45 12 11)"><rect x="7" y="2.5" width="10" height="5.5" rx="1.2"/><path d="M5.5 2.5v5.5M18.5 2.5v5.5M12 8v12"/></g><path d="M13 21h8"/></svg>The Judge</a>
 </div></nav>
@@ -1165,16 +1179,25 @@ body:not(.lcfs) .cdhint{position:fixed;top:auto;bottom:calc(84px + env(safe-area
 .drow2 .step{flex:none}.drow2 .step button{width:30px;height:30px}.drow2 .step b{min-width:20px}
 .drow2 .dmore{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:var(--card2);color:var(--ink);font-weight:800}
 .dhist li{flex-wrap:wrap}.dhist small{width:100%;margin:0 0 2px!important}.hadd,.hrem{font-size:13px;margin-right:8px}.hadd{color:#6fe39b}.hrem{color:#ff8a7a}
-#pp{display:none}
-@media print{
-  @page{size:letter;margin:9mm}
-  body.printing>*:not(#pp){display:none!important}
-  body.printing{background:#fff!important}
-  body.printing #pp{display:block!important}
-  #pp .pppage{display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;gap:0;justify-content:center;page-break-after:always;break-after:page}
-  #pp img{width:63mm;height:88mm;object-fit:cover;display:block}
-  #pp.cut img{outline:.2mm dashed #999;outline-offset:-.1mm}
-}
+
+/* ---------- nerd stats ---------- */
+.nstats{grid-template-columns:repeat(3,1fr)}.nstats .stat b{font-size:19px}
+.nsec{margin-top:6px}.nbox{background:var(--card);border-radius:calc(14px * var(--rs,1));padding:10px 12px}
+.nb,.nb2{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 2.6em;align-items:center;gap:10px;min-height:30px}
+.nb2{grid-template-columns:minmax(0,6.2em) 1fr 2em 1fr 2em}
+.nl{font:600 13.5px var(--bf),sans-serif;display:flex;flex-direction:column;min-width:0}.nb2 .nl{flex-direction:row;align-items:center;gap:6px}
+.nl small{font-weight:400;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}.nt i{display:block;height:100%;border-radius:99px;background:var(--vc);transition:width .5s}
+.nb b,.nb2 b{text-align:right;font:700 14px var(--bf),sans-serif;font-variant-numeric:tabular-nums}
+.nnote{font-size:12.5px;color:var(--mute);margin:8px 0 2px;line-height:1.45}.nsub{font:700 12px var(--bf),sans-serif;color:var(--mute);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.nlink{font-size:inherit;padding:0;min-height:0}
+.ngrid.n4{grid-template-columns:repeat(2,1fr)}
+.nhd{min-height:0!important;font:700 11px var(--bf),sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.nhd span:nth-child(n+2){grid-column:span 2}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}.ngrid div{background:var(--card2);border-radius:calc(10px * var(--rs,1));padding:7px 9px;font-size:11.5px;color:var(--mute);line-height:1.25}.ngrid b{display:block;font-size:18px;color:var(--ink)}
+.ndrops{margin-top:8px;font-variant-numeric:tabular-nums}.ndrops>div{display:grid;grid-template-columns:6.2em repeat(6,1fr);gap:3px;margin-top:3px;font-size:12.5px}
+.ndrops span{text-align:center;padding:4px 0;border-radius:6px;background:color-mix(in srgb,var(--vc) calc(var(--a,0) * 45%),var(--card2))}
+.ndrops>div>span:first-child{text-align:left;background:none;color:var(--mute);font-weight:600}.ndrops .ndh span{background:none;color:var(--mute);font-weight:700}
+@media (max-width:370px){.nb{grid-template-columns:minmax(0,7.5em) 1fr 2.4em;gap:8px}.nb2{grid-template-columns:minmax(0,5em) 1fr 1.8em 1fr 1.8em;gap:6px}.ndrops>div{grid-template-columns:5.4em repeat(6,1fr)}.nstats .stat b{font-size:17px}}
 </style>
 <script>
 {
@@ -1275,10 +1298,10 @@ function snippet(text, terms){
 const row = (attr, num, title, sub) => `<li><button class="row" ${attr}>${num ? `<span class="num">${esc(num)}</span>` : ''}<span class="t">${title}${sub ? `<small>${sub}</small>` : ''}</span></button></li>`;
 
 /* ---------- views ---------- */
-const VIEWS = ['search','game','rules','stack','brackets','ask'];
+const VIEWS = ['search','game','rules','stack','decks','brackets','ask'];
 function route(){
   const h = location.hash.slice(1);
-  if (h === 'deck') { subPick('brk', 'deck'); location.replace('#brackets'); return; }
+  if (h === 'deck') { location.replace('#decks'); return; }
   if (h === 'keywords') { rulesPanel('keywords'); location.replace('#rules'); return; }
   const v = VIEWS.includes(h) ? h : 'search', tab = v === 'stack' ? 'rules' : v;
   if (v === 'ask') askOpen();
@@ -1370,6 +1393,13 @@ function cardPic(name, size = 'small'){
   const e = C && CIdx.get(norm(name)), h = e && THUMBS && THUMBS[e[4]];
   return h ? `https://cards.scryfall.io/${size}/front/${h[0]}/${h[1]}/${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}.jpg` : '';
 }
+// A finger on a card starts its data and picture before the tap finishes.
+function warmCard(name){
+  if (!C || !name) return; getCard(name).catch(() => {});
+  const u = cardPic(name, 'normal'); if (u && !warmCard.seen.has(u)) { warmCard.seen.add(u); const im = new Image(); im.decoding = 'async'; im.src = u; }
+}
+warmCard.seen = new Set();
+document.addEventListener('pointerdown', e => { const t = e.target.closest('[data-card]'); if (t) warmCard(t.dataset.card); }, {passive: true});
 function thumbHTML(i){
   if (!THUMBS) return ''; // pictures not loaded (offline, or a copy that can't load them)
   const h = THUMBS[i];
@@ -1487,8 +1517,8 @@ function awView(w){
 async function getCard(name){
   const e = CIdx.get(norm(name)); if (!e) return null;
   let s = shards.get(e[1]);
-  if (!s) { const res = await fetch('data/c/' + String(e[1]).padStart(3, '0') + '.json'); s = await res.json(); shards.set(e[1], s); }
-  return [s[e[0]], e];
+  if (!s) { s = fetch('data/c/' + String(e[1]).padStart(3, '0') + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); shards.set(e[1], s); s.catch(() => shards.delete(e[1])); }
+  return [(await s)[e[0]], e];
 }
 function faceText(o, kws){
   const awSet = new Set(R.abilityWords);
@@ -1559,8 +1589,8 @@ function frameHTML(f, c, im){
   const art = cs.length ? cs.map(x => `<i style="background:${PIPC[x]}"></i>`).join('') : `<i style="background:${f1}"></i>`;
   const pips = cs.map(x => `<b class="pip ${x}">${x}</b>`).join('');
   const pt = ptOf(f);
-  return `<figure class="tcg" style="--f1:${f1};--f2:${f2}">${im ? `<img alt="${esc(f.n)}" data-src="https://cards.scryfall.io/normal/${esc(im)}.jpg" hidden>` : ''}
-    <div class="tf"><div class="tn"><span>${esc(f.n)}</span><span>${mana(esc(f.m))}</span></div>
+  return `<figure class="tcg" style="--f1:${f1};--f2:${f2}">${im ? `<img alt="${esc(f.n)}" class="lo" src="https://cards.scryfall.io/small/${esc(im)}.jpg" data-src="https://cards.scryfall.io/normal/${esc(im)}.jpg" decoding="async" fetchpriority="high">` : ''}
+    <div class="tf"${im ? ' hidden' : ''}><div class="tn"><span>${esc(f.n)}</span><span>${mana(esc(f.m))}</span></div>
     <div class="ta">${art}<div class="tp">${pips}</div></div>
     <div class="tt">${esc(f.t)}</div>
     <div class="tx">${f.o ? faceText(f.o, c.kw) : '<p></p>'}</div>
@@ -1569,8 +1599,15 @@ function frameHTML(f, c, im){
 function loadArt(body){
   const imgs = [...body.querySelectorAll('.tcg img[data-src]')];
   for (const img of imgs) {
-    img.addEventListener('load', () => { img.hidden = false; img.nextElementSibling.hidden = true; const p = body.querySelector('.oxp'); if (p) p.hidden = false; const cr = body.querySelector('.imgcredit'); if (cr) cr.hidden = false; }, {once: true});
-    img.src = img.dataset.src;
+    // The small picture (often already cached from lists) shows at once; the sharp one swaps in when it arrives.
+    // If neither loads (offline), the drawn card with its text takes the picture's place.
+    const fail = () => { if (img.dataset.ok) return; img.hidden = true; img.nextElementSibling.hidden = false; const p = body.querySelector('.oxp'); if (p) p.hidden = true; };
+    img.addEventListener('load', () => { img.dataset.ok = 1; }, {once: true});
+    img.addEventListener('error', fail, {once: true});
+    const hi = new Image(); hi.decoding = 'async';
+    hi.onload = () => { img.dataset.ok = 1; img.hidden = false; img.nextElementSibling.hidden = true; img.src = hi.src; img.classList.remove('lo'); };
+    hi.onerror = () => { if (!img.complete || !img.naturalWidth) fail(); };
+    hi.src = img.dataset.src;
   }
 }
 async function cardView(name){
@@ -1593,7 +1630,7 @@ async function cardView(name){
   const fr = c.f.map((f, i) => frameHTML(f, c, (perFace ? ims[i] : (i === 0 ? ims[0] : '')) || '')).join('');
   h += `<div class="tcgs">${fr}</div>`;
   if (c.id) h += `<div class="arts"><div class="arthead"><button class="btn" data-arts="${esc(c.id)}">All art versions</button><span class="artnav" hidden><button class="btn" data-artstep="-1" aria-label="Previous art">‹</button><button class="btn" data-artstep="1" aria-label="Next art">›</button></span></div><div class="artstrip" hidden></div><p class="small mute artinfo" aria-live="polite"></p></div>`;
-  h += `<div class="oxp" hidden><p class="sec">Oracle text</p>${c.f.map(f => `<div class="cardface"><div class="nm"><span>${esc(f.n)}</span><span>${mana(esc(f.m))}</span></div><div class="ty">${esc(f.t)}</div><div class="ox">${faceText(f.o, c.kw)}</div>${ptOf(f) ? `<div class="pt">${esc(ptOf(f))}</div>` : ''}</div>`).join('')}</div>`;
+  h += `<div class="oxp"${ims.length ? '' : ' hidden'}><p class="sec">Oracle text</p>${c.f.map(f => `<div class="cardface"><div class="nm"><span>${esc(f.n)}</span><span>${mana(esc(f.m))}</span></div><div class="ty">${esc(f.t)}</div><div class="ox">${faceText(f.o, c.kw)}</div>${ptOf(f) ? `<div class="pt">${esc(ptOf(f))}</div>` : ''}</div>`).join('')}</div>`;
   const kwr = c.kw.map(k => [k, KW.get(k.toLowerCase())]).filter(x => x[1]);
   if (kwr.length) {
     h += '<p class="sec">How its keywords work</p>';
@@ -1606,7 +1643,7 @@ async function cardView(name){
   h += `<p class="sec">Official rulings · ${c.r.length}</p>`;
   h += c.r.length ? c.r.map(r => `<div class="ruling"><div class="d">${fmtDate(r[0])} · ${r[1] === 'wotc' ? 'Wizards of the Coast' : 'Scryfall note'}</div>${linkRules(mana(esc(r[2])))}</div>`).join('') : '<p class="mute">No rulings published for this card.</p>';
   if (c.u) h += `<p class="small" style="margin-top:14px"><a href="${esc(c.u)}" target="_blank" rel="noopener">Open on Scryfall ↗︎</a></p>`;
-  h += '<p class="small mute imgcredit" hidden>Card image via Scryfall. Card art and text © Wizards of the Coast.</p>';
+  h += '<p class="small mute imgcredit">Card image via Scryfall. Card art and text © Wizards of the Coast.</p>';
   return [c.n, h];
 }
 
@@ -1785,10 +1822,10 @@ async function checkDeck(){
   const verdict = out.querySelector('.verdict'), details = document.createElement('div');
   details.dataset.dp = 'bracket';
   while (verdict.nextSibling) details.append(verdict.nextSibling);
-  verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket</button><button data-dt="rules" aria-pressed="false">Rules check</button><button data-dt="cards" aria-pressed="false">Cards</button><button data-dt="curve" aria-pressed="false">Curve &amp; colors</button><button data-dt="price" aria-pressed="false">Prices</button><button data-dt="play" aria-pressed="false">Play test</button><button data-dt="tokens" aria-pressed="false">Tokens</button></div><div id="drules" data-dp="rules" hidden></div><div data-dp="cards" hidden><div id="dlist"></div><div id="dpics" hidden></div></div><div id="dstats" data-dp="curve" hidden></div><div id="dplay" data-dp="play" hidden></div><div id="dprice" data-dp="price" hidden></div><div id="dtok" data-dp="tokens" hidden></div>`);
+  verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket</button><button data-dt="rules" aria-pressed="false">Rules check</button><button data-dt="cards" aria-pressed="false">Cards</button><button data-dt="curve" aria-pressed="false">Nerd stats</button><button data-dt="price" aria-pressed="false">Prices</button><button data-dt="play" aria-pressed="false">Play test</button><button data-dt="tokens" aria-pressed="false">Tokens</button></div><div id="drules" data-dp="rules" hidden></div><div data-dp="cards" hidden><div id="dlist"></div><div id="dpics" hidden></div></div><div data-dp="curve" hidden><div id="dstats"></div><div id="dnerd"></div></div><div id="dplay" data-dp="play" hidden></div><div id="dprice" data-dp="price" hidden></div><div id="dtok" data-dp="tokens" hidden></div>`);
   out.append(details);
   verdict.insertAdjacentHTML('beforeend', `<div class="dlegal" id="dlegal"></div>`);
-  verdict.insertAdjacentHTML('afterend', `<div class="dexp"><button class="cpill" data-dx="copy">${ico('copy')}Copy list</button><button class="cpill" data-dx="share">${ico('share')}Share</button>${canLive ? `<button class="cpill" data-dx="print">${ico('print')}Print proxies</button>` : ''}${dCur() ? `<button class="cpill" data-dx="hist">${ico('hist')}History</button>` : ''}</div>`);
+  verdict.insertAdjacentHTML('afterend', `<div class="dexp"><button class="cpill" data-dx="copy">${ico('copy')}Copy list</button><button class="cpill" data-dx="share">${ico('share')}Share</button>${dCur() ? `<button class="cpill" data-dx="hist">${ico('hist')}History</button>` : ''}</div>`);
   dTab(DT);
   const ok = await deckStats(parseDeck(txt), gen);
   if (gen === DGEN) dAfterStats(ok);
@@ -1841,7 +1878,7 @@ async function deckStats(lines, gen){
     <div class="cbar">${Object.entries(pips).filter(([, v]) => v).map(([k, v]) => `<i style="width:${v / pipTotal * 100}%;background:${PIP[k]}"></i>`).join('')}</div>
     <div class="clegend">${Object.entries(pips).filter(([, v]) => v).map(([k, v]) => `<span><b>${k}</b> ${v} (${Math.round(v / pipTotal * 100)}%)</span>`).join('')}</div>` : ''}
     <div class="dstat-h"><b>Card types</b></div>
-    <div class="dtypes">${Object.entries(types).sort((a, b) => order(a[0]) - order(b[0])).map(([k, v]) => `<span><b>${v}</b>${k}${v === 1 || k.endsWith('y') ? '' : 's'}</span>`).join('')}</div>
+    <div class="dtypes">${Object.entries(types).sort((a, b) => order(a[0]) - order(b[0])).map(([k, v]) => `<span><b>${v}</b>${v === 1 ? k : k === 'Sorcery' ? 'Sorceries' : k + 's'}</span>`).join('')}</div>
 `;
   // Prices of each card's usual printing, in the currency chosen in Settings.
   const cur = SET.cur, priced = [];
@@ -2020,7 +2057,7 @@ async function dTokens(){
     DTOK = [...made.entries()].map(([id, x]) => ({c: cards.get(id), name: x.p.name, by: [...x.by]})).filter(x => x.c);
     // the same token from different sets only once
     const seen = new Set(); DTOK = DTOK.filter(x => { const k = x.c.name + '|' + (x.c.oracle_text || '') + '|' + (x.c.power || '') + '/' + (x.c.toughness || ''); if (seen.has(k)) return false; seen.add(k); return true; });
-    box.innerHTML = `<p class="small mute" style="margin:8px 4px 0">${DTOK.length} token${DTOK.length === 1 ? '' : 's'} and emblems your cards make. Print proxies can include them.</p>
+    box.innerHTML = `<p class="small mute" style="margin:8px 4px 0">${DTOK.length} token${DTOK.length === 1 ? '' : 's'} and emblems your cards make. </p>
       <div class="thumbs">${DTOK.map(x => `<button data-sf="${esc(x.c.id)}" title="${esc(x.c.name)}"><img src="${ptImg(x.c)}" alt="" loading="lazy"><span>${esc(x.c.name)}<small class="mute" style="display:block;font-weight:400">from ${esc(x.by.slice(0, 2).join(', '))}${x.by.length > 2 ? '…' : ''}</small></span></button>`).join('')}</div>`;
   } catch (e) { box.dataset.key = ''; box.innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the tokens.</p>'; }
 }
@@ -2036,42 +2073,146 @@ async function dExport(k, btn){
     lcPopAt(`<h3>${esc(name)} · history</h3><ul class="lclog dhist">${h.length ? h.map(e => `<li><small>${new Date(e.t).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}</small>${e.first ? `<span>Saved with ${e.n} cards</span>` : li(e.add, '+') + li(e.rem, '−')}</li>`).join('') : '<li class="mute">Changes show here each time you save.</li>'}</ul>
       <div class="btns" style="margin-bottom:0"><button class="btn pri" data-dclose>Done</button></div>`);
   }
-  else if (k === 'print') dProxies();
 }
-async function dProxies(){
-  if (!canLive) return;
-  const m = dModel(), get = n => SFN.get(n.toLowerCase());
-  const faces = c => c.card_faces && c.card_faces[0].image_uris ? c.card_faces.map(f => f.image_uris.large || f.image_uris.normal) : [(c.image_uris || {}).large || (c.image_uris || {}).normal].filter(Boolean);
-  lcPopAt(`<h3>Print proxies</h3><p class="small">Real card size (63 × 88 mm), 9 to a page, for playtesting. Print at 100% / actual size.</p>
-    <label class="lcrow"><span class="t">Commander${m.cmd.length > 1 ? 's' : ''}</span><input type="checkbox" class="sw" id="ppcmd" checked></label>
-    <label class="lcrow"><span class="t">The other cards<small>Basic lands left out</small></span><input type="checkbox" class="sw" id="ppmain" checked></label>
-    <label class="lcrow"><span class="t">Tokens and emblems</span><input type="checkbox" class="sw" id="pptok"${DTOK && DTOK.length ? ' checked' : ''}></label>
-    <label class="lcrow"><span class="t">Back faces of double-faced cards</span><input type="checkbox" class="sw" id="ppback" checked></label>
-    <label class="lcrow"><span class="t">Cut lines</span><input type="checkbox" class="sw" id="ppcut" checked></label>
-    <div class="btns" style="margin-bottom:0"><button class="btn" data-dclose>Cancel</button><button class="btn pri" id="ppgo">Print</button></div>`);
-  $('#ppgo').onclick = async () => {
-    const urls = [], add = (c, q) => { const f = faces(c); for (let i = 0; i < q; i++) urls.push(...($('#ppback').checked ? f : f.slice(0, 1))); };
-    if ($('#ppcmd').checked) for (const n of m.cmd) { const c = get(n); if (c) add(c, 1); }
-    if ($('#ppmain').checked) for (const [q, n] of m.main) { const c = get(n); if (c && !/Basic Land/.test(c.type_line || '')) add(c, q); }
-    if ($('#pptok').checked) { if (!DTOK) await dTokens(); for (const x of DTOK || []) add(x.c, 1); }
-    $('#dpop').hidden = true;
-    if (!urls.length) return;
-    let pp = $('#pp'); if (!pp) { pp = document.createElement('div'); pp.id = 'pp'; document.body.append(pp); }
-    pp.className = $('#ppcut').checked ? 'cut' : '';
-    const pages = []; for (let i = 0; i < urls.length; i += 9) pages.push(urls.slice(i, i + 9));
-    pp.innerHTML = pages.map(pg => `<div class="pppage">${pg.map(u => `<img src="${u}" alt="">`).join('')}</div>`).join('');
-    await Promise.all([...pp.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
-    document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); }, 100);
-  };
-}
-window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
 // After the Scryfall data for the list has loaded: rules check, the editor, and the saved deck's details.
 function dAfterStats(ok){
   if (!ok) { const r = $('#drules'); if (r) r.innerHTML = `<p class="small mute" style="margin:10px 4px">${canLive ? "Couldn't reach Scryfall, so the rules weren't checked. Check again when you're online." : 'The rules check uses card data from Scryfall: use the GitHub version.'}</p>`;
     const t = $('#dtok'); if (t) t.innerHTML = r ? r.innerHTML : ''; dList(); return; }
-  dRulesRender(); dList(); if (DT === 'tokens') dTokens();
+  dRulesRender(); dList(); if (DT === 'tokens') dTokens(); dNerd();
   const x = dCur(); if (x) { const meta = dMeta(dModel()), all = decks(), y = all.find(z => z.name === x.name);
     if (y && (y.list === $('#dl').value) && JSON.stringify([y.ci, y.count, y.price, y.cmd]) !== JSON.stringify([meta.ci, meta.count, meta.price, meta.cmd])) { Object.assign(y, meta); saveDecks(all); renderDecks(); } }
+}
+/* ---------- nerd stats: everything countable about the deck (from Scryfall's data) ---------- */
+const ROLES = [
+  ['Ramp', 'mana rocks, dorks, land search', c => !/Land/.test(frontType(c)) && (/\badd (\{|one mana|two mana|three mana|mana of any|an amount of)/i.test(otx(c)) || /search your library for (a|up to \w+|two) (basic )?(land|forest|island|swamp|mountain|plains)/i.test(otx(c)) || /put (a|up to \w+) lands? cards? .{0,40}onto the battlefield|create (a|two|three|x) treasure/i.test(otx(c)))],
+  ['Card draw', 'draws or makes you draw', c => /\bdraws? (a|an|one|two|three|four|five|six|seven|x|that many|cards equal)\b[^.]{0,30}cards?/i.test(otx(c)) && !/each opponent draws|target opponent draws/i.test(otx(c))],
+  ['Removal', 'one target: destroy, exile, damage, bounce', c => /(destroy|exile) target (creature|artifact|enchantment|planeswalker|permanent|nonland|battle|attacking|tapped)|deals? (\d+|x) damage to (any target|target creature|target planeswalker|target attacking)|target creature (gets|an opponent controls gets) -|return target (creature|nonland permanent|permanent)[^.]{0,30}to (its|their) owner's hand|fights? (target|up to one target)|target (player|opponent) sacrifices/i.test(otx(c))],
+  ['Board wipes', 'hits everything', c => /(destroy|exile) (all|each) (other )?(creatures|nonland permanents|permanents|artifacts|enchantments|nontoken)|deals? (\d+|x) damage to each creature|all (other )?creatures get -|return all (nonland )?(creatures|permanents)|each player sacrifices (all|a creature)/i.test(otx(c))],
+  ['Counterspells', 'counter a spell or ability', c => /counter target (spell|noncreature spell|creature spell|instant|sorcery|activated|triggered|artifact|enchantment)|counter (it|that spell)/i.test(otx(c))],
+  ['Tutors', 'search for a nonland card', c => /search your library for/i.test(otx(c)) && !/search your library for (a|up to \w+|two|any number of) (basic )?(land|forest|island|swamp|mountain|plains|snow)/i.test(otx(c))],
+  ['Recursion', 'back from the graveyard', c => /(return|put) [^.]{0,50}from (your|a|target player's|any) graveyard (to|onto)|cast [^.]{0,30}from your graveyard/i.test(otx(c))],
+  ['Protection', 'hexproof, indestructible, ward…', c => /hexproof|indestructible|shroud|protection from|phases? out|\bward\b/i.test(otx(c))],
+  ['Token makers', 'creates tokens', c => /\bcreates? (a|an|one|two|three|four|five|x|that many|\w+) [^.]{0,60}tokens?/i.test(otx(c))],
+];
+const hyper = (N, K, n, k) => k < 0 || k > n || k > K || n - k > N - K ? 0 : choose(K, k) * choose(N - K, n - k) / choose(N, n);
+const otx = c => c.oracle_text || (c.card_faces || []).map(f => f.oracle_text || '').join('\n');
+// Chance of making every land drop through each turn (no mulligans), from the exact draws: library L lands of N cards.
+function landDrops(N, L, play, turns = 6){
+  let d = new Map([[0, 1]]), n = 0; const out = [];
+  const draw = () => { const nd = new Map(); for (const [l, p] of d) { const pl = (L - l) / (N - n); if (pl > 0) nd.set(l + 1, (nd.get(l + 1) || 0) + p * pl); if (pl < 1) nd.set(l, (nd.get(l) || 0) + p * (1 - pl)); } d = nd; n++; };
+  for (let i = 0; i < 7; i++) draw();
+  for (let t = 1; t <= turns; t++) { if (t > 1 || !play) draw(); for (const l of [...d.keys()]) if (l < t) d.delete(l); out.push([...d.values()].reduce((a, b) => a + b, 0)); }
+  return out;
+}
+function dNerd(){
+  const box = $('#dnerd'); if (!box) return;
+  const key = $('#dl').value; if (box.dataset.key === key && box.innerHTML) return;
+  const m = dModel(), rows = [...m.cmd.map(n => [1, n, true]), ...m.main.map(([q, n]) => [q, n, false])].map(([q, n, cmd]) => [q, SFN.get(n.toLowerCase()), cmd]).filter(x => x[1]);
+  if (!rows.length) { box.innerHTML = ''; return; }
+  box.dataset.key = key;
+  const sum = f => rows.reduce((a, [q, c, cmd]) => a + q * (f(c, cmd) || 0), 0), cnt = f => sum((c, cmd) => f(c, cmd) ? 1 : 0);
+  const isLand = c => /Land/.test(frontType(c)) && !/\/\//.test(c.type_line || '') || /^Land/.test(frontType(c));
+  const total = sum(() => 1), lands = cnt(isLand), spellsArr = [];
+  for (const [q, c] of rows) if (!isLand(c)) for (let i = 0; i < q; i++) spellsArr.push(c.cmc || 0);
+  spellsArr.sort((a, b) => a - b);
+  const sp = spellsArr.length, avg = sp ? spellsArr.reduce((a, b) => a + b, 0) / sp : 0, med = sp ? (sp % 2 ? spellsArr[(sp - 1) / 2] : (spellsArr[sp / 2 - 1] + spellsArr[sp / 2]) / 2) : 0;
+  const sd = sp ? Math.sqrt(spellsArr.reduce((a, b) => a + (b - avg) ** 2, 0) / sp) : 0;
+  const words = c => (otx(c).replace(/\([^)]*\)/g, '').match(/[A-Za-z0-9'’+\-\/]+/g) || []).length;
+  const wordsAll = sum(words);
+  const fmt = (v, d = 0) => Number(v).toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+  const bar = (label, v, max, note, col, disp) => `<div class="nb"><span class="nl">${label}${note ? `<small>${note}</small>` : ''}</span><span class="nt"><i style="width:${max ? Math.max(v ? 3 : 0, v / max * 100) : 0}%${col ? ';background:' + col : ''}"></i></span><b>${disp != null ? disp : fmt(v)}</b></div>`;
+  const tile = (v, l) => `<div class="stat"><b>${v}</b>${l}</div>`;
+  const sec = (title, sub, body) => body ? `<section class="nsec"><div class="dstat-h"><b>${title}</b>${sub ? `<span class="small mute">${sub}</span>` : ''}</div><div class="nbox">${body}</div></section>` : '';
+  const top = (map, k = 6) => [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, k);
+  const named = (c, extra = '') => `<button class="link nlink" data-card="${esc(c.name)}">${esc(shortName(c))}</button>${extra}`;
+  let h = '<p class="sec" style="margin-top:22px">Nerd stats</p>';
+  // --- headline
+  const priced = rows.filter(([, c]) => !/Basic Land/.test(c.type_line || '')).map(([q, c]) => [q, c, +priceOf(c, SET.cur) || 0]);
+  const priceTot = priced.reduce((a, [q, , v]) => a + q * v, 0), pricedN = priced.reduce((a, [q]) => a + q, 0);
+  h += `<div class="stats nstats">${tile(fmt(avg, 2), 'average mana value')}${tile(fmt(med, 1), 'median mana value')}${tile(fmt(sum(c => isLand(c) ? 0 : c.cmc || 0)), 'total mana value')}${tile(lands, `lands · ${pct(lands, total)}`)}${tile(fmt(wordsAll), 'words of rules text')}${tile(pricedN ? money(priceTot / pricedN) : '–', 'average card price')}</div>`;
+  // --- mana value
+  const byType = new Map(); for (const [q, c] of rows) { if (isLand(c)) continue; const t = TYPES.find(x => frontType(c).includes(x)) || 'Other'; const v = byType.get(t) || [0, 0]; v[0] += q * (c.cmc || 0); v[1] += q; byType.set(t, v); }
+  const priciest = rows.filter(([, c]) => !isLand(c)).sort((a, b) => (b[1].cmc || 0) - (a[1].cmc || 0))[0];
+  const xs = cnt(c => /\{X\}/.test(c.mana_cost || (c.card_faces || []).map(f => f.mana_cost).join(''))), free = cnt(c => !isLand(c) && !(c.cmc));
+  let mv = [...byType.entries()].sort((a, b) => TYPES.indexOf(a[0]) - TYPES.indexOf(b[0])).map(([t, [s, n]]) => bar(t === 'Sorcery' ? 'Sorceries' : t + (t === 'Other' ? '' : 's'), s / n, Math.max(...[...byType.values()].map(([s2, n2]) => s2 / n2)), `${n} card${n === 1 ? '' : 's'}`, '', fmt(s / n, 1))).join('');
+  mv += `<p class="nnote">Spread (standard deviation) ${fmt(sd, 2)} · ${xs} X spell${xs === 1 ? '' : 's'} · ${free} free spell${free === 1 ? '' : 's'}${priciest ? ` · biggest: ${named(priciest[1], ` (${priciest[1].cmc})`)}` : ''}</p>`;
+  h += sec('Mana value by card type', 'average, lands left out', mv);
+  // --- what the cards do
+  const roleN = ROLES.map(([n, d, f]) => [n, d, cnt(f)]), roleMax = Math.max(1, ...roleN.map(x => x[2]));
+  h += sec('What the cards do', 'read from card text, roughly', roleN.map(([n, d, v]) => bar(n, v, roleMax, d)).join('') + `<p class="nnote">A card can count in more than one row. Common Commander targets: about 10 ramp, 10 draw, 8–10 removal, 2–3 wipes.</p>`);
+  // --- mana and colors
+  const pips = {W: 0, U: 0, B: 0, R: 0, G: 0, C: 0}; let colored = 0, generic = 0, hybrid = 0, phy = 0;
+  for (const [q, c] of rows) { const mc = c.mana_cost || (c.card_faces || []).map(f => f.mana_cost || '').join('');
+    for (const [, sym] of mc.matchAll(/\{([^}]+)\}/g)) { if (/^\d+$/.test(sym)) generic += q * +sym; else if (sym.includes('/')) { if (/P/.test(sym)) phy += q; else hybrid += q; for (const ch of sym.split('/')) if (pips[ch] != null) { pips[ch] += q; colored += q; } } else if (pips[sym] != null) { pips[sym] += q; colored += q; } } }
+  const srcs = {W: 0, U: 0, B: 0, R: 0, G: 0, C: 0}; for (const [q, c] of rows) for (const x of new Set(c.produced_mana || [])) if (srcs[x] != null) srcs[x] += q;
+  const pipMax = Math.max(1, ...Object.values(pips)), srcMax = Math.max(1, ...Object.values(srcs));
+  const PCOL = {...PIP, C: '#b9b2a6'}, CN = {W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green', C: 'Colorless'};
+  const mono = cnt(c => (c.colors || (c.card_faces && c.card_faces[0].colors) || []).length === 1), multi = cnt(c => (c.colors || (c.card_faces && c.card_faces[0].colors) || []).length > 1), colorless = cnt(c => !isLand(c) && !(c.colors || (c.card_faces && c.card_faces[0].colors) || []).length);
+  h += sec('Mana symbols and sources', '', '<div class="nb2 nhd"><span></span><span>In costs</span><span>Sources</span></div>' + Object.keys(pips).filter(k => pips[k] || srcs[k]).map(k => `<div class="nb2"><span class="nl"><i class="cip" style="background:${PCOL[k]}"></i>${CN[k]}</span><span class="nt"><i style="width:${pips[k] / pipMax * 100}%;background:${PCOL[k]}"></i></span><b>${pips[k]}</b><span class="nt"><i style="width:${srcs[k] / srcMax * 100}%;background:${PCOL[k]};opacity:.55"></i></span><b>${srcs[k]}</b></div>`).join('')
+    + `<p class="nnote">${pct(colored, colored + generic)} of the mana in costs is colored · ${mono} mono-colored, ${multi} multicolored, ${colorless} colorless spells${hybrid ? ` · ${hybrid} hybrid symbol${hybrid === 1 ? '' : 's'}` : ''}${phy ? ` · ${phy} Phyrexian` : ''}</p>`);
+  // --- lands and land drops
+  const landRows = rows.filter(([, c]) => isLand(c)), basics = landRows.filter(([, c]) => /Basic/.test(c.type_line)).reduce((a, [q]) => a + q, 0);
+  const tapped = landRows.filter(([, c]) => /enters (the battlefield )?tapped/i.test(otx(c)) && !/unless|you may pay|if you control/i.test(otx(c))).reduce((a, [q]) => a + q, 0);
+  const condTapped = landRows.filter(([, c]) => /enters (the battlefield )?tapped/i.test(otx(c)) && /unless|you may pay|if you control/i.test(otx(c))).reduce((a, [q]) => a + q, 0);
+  const fetch = landRows.filter(([, c]) => /search your library for/i.test(otx(c))).reduce((a, [q]) => a + q, 0);
+  const libN = total - m.cmd.length, libL = lands, eHand = libN ? 7 * libL / libN : 0;
+  const hp = k => hyper(libN, libL, 7, k);
+  const good = [2, 3, 4].reduce((a, k) => a + hp(k), 0);
+  const onPlay = landDrops(libN, libL, true), onDraw = landDrops(libN, libL, false);
+  h += sec('Lands and land drops', `${lands} lands in ${libN} cards`, `<div class="ngrid">${[[basics, 'basic'], [lands - basics, 'nonbasic'], [tapped, 'always tapped'], [condTapped, 'sometimes tapped'], [fetch, 'fetch or search']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
+    <p class="nnote">Expected lands in an opening 7: ${fmt(eHand, 1)} · 2–4 lands: ${pct(good, 1)}</p>
+    <div class="ndrops"><div class="ndh"><span>Turn</span>${onPlay.map((_, i) => `<span>${i + 1}</span>`).join('')}</div>
+    <div><span>On the play</span>${onPlay.map(v => `<span style="--a:${v}">${Math.round(v * 100)}%</span>`).join('')}</div>
+    <div><span>On the draw</span>${onDraw.map(v => `<span style="--a:${v}">${Math.round(v * 100)}%</span>`).join('')}</div></div>
+    <p class="nnote">Chance of playing a land every turn up to that turn, from the opening 7, before mulligans and ramp.</p>`);
+  // --- creatures
+  const cre = rows.filter(([, c]) => /Creature/.test(frontType(c)));
+  if (cre.length) {
+    const num = v => /^\d+$/.test(v || '') ? +v : null, pw = c => num(front(c).power), tg = c => num(front(c).toughness);
+    const cN = cre.reduce((a, [q]) => a + q, 0), pSum = cre.reduce((a, [q, c]) => a + q * (pw(c) || 0), 0), tSum = cre.reduce((a, [q, c]) => a + q * (tg(c) || 0), 0);
+    const big = cre.slice().sort((a, b) => ((pw(b[1]) || 0) + (tg(b[1]) || 0)) - ((pw(a[1]) || 0) + (tg(a[1]) || 0)))[0][1];
+    const tribes = new Map(); for (const [q, c] of cre) { const sub = (frontType(c).split('—')[1] || '').trim(); for (const t of sub.split(/\s+/).filter(Boolean)) tribes.set(t, (tribes.get(t) || 0) + q); }
+    const tt = top(tribes, 6).filter(x => x[1] > 1), tMax = Math.max(1, ...tt.map(x => x[1]));
+    h += sec('Creatures', `${cN} creature${cN === 1 ? '' : 's'}`, `<div class="ngrid n4">${[[fmt(pSum), 'total power'], [fmt(tSum), 'total toughness'], [fmt(cN ? pSum / cN : 0, 1), 'average power'], [fmt(cN ? tSum / cN : 0, 1), 'average toughness']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
+      <p class="nnote">Biggest: ${named(big, ` (${front(big).power}/${front(big).toughness})`)}</p>${tt.length ? '<p class="nsub">Most common creature types</p>' + tt.map(([n, v]) => bar(esc(n), v, tMax)).join('') : ''}`);
+  }
+  // --- keywords
+  const kws = new Map(); for (const [q, c] of rows) for (const k of c.keywords || []) kws.set(k, (kws.get(k) || 0) + q);
+  const kt = top(kws, 8), kMax = Math.max(1, ...kt.map(x => x[1]));
+  h += sec('Keywords', `${kws.size} different`, kt.map(([n, v]) => bar(esc(n), v, kMax)).join(''));
+  // --- rarity
+  const RAR = [['common', 'Common', '#b9b2a6'], ['uncommon', 'Uncommon', '#a9c4d6'], ['rare', 'Rare', '#d8b25a'], ['mythic', 'Mythic', '#e2713a'], ['special', 'Special', '#b48ad8'], ['bonus', 'Bonus', '#b48ad8']];
+  const rar = RAR.map(([k, l, col]) => [l, cnt(c => c.rarity === k && !/Basic Land/.test(c.type_line || '')), col]).filter(x => x[1]), rMax = Math.max(1, ...rar.map(x => x[1]));
+  h += sec('Rarity', 'basics left out', rar.map(([l, v, col]) => bar(l, v, rMax, '', col)).join('') + (cnt(c => c.reserved) ? `<p class="nnote">${cnt(c => c.reserved)} on the Reserved List (never reprinted)</p>` : ''));
+  // --- prices
+  if (pricedN) {
+    const tiers = [['Under $1', 0, 1], ['$1–5', 1, 5], ['$5–20', 5, 20], ['$20–50', 20, 50], ['$50+', 50, Infinity]].map(([l, a, b]) => [SET.cur === 'eur' ? l.replace(/\$/g, '€') : l, priced.filter(([, , v]) => v >= a && v < b).reduce((s2, [q]) => s2 + q, 0)]);
+    const tMax2 = Math.max(1, ...tiers.map(x => x[1])), vals = priced.flatMap(([q, , v]) => Array(q).fill(v)).sort((a, b) => b - a);
+    const top5 = vals.slice(0, 5).reduce((a, b) => a + b, 0), medP = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
+    h += sec('Prices', `${money(priceTot)} total`, tiers.map(([l, v]) => bar(l, v, tMax2)).join('') + `<p class="nnote">Median card ${money(medP)} · the 5 priciest cards are ${pct(top5, priceTot)} of the total</p>`);
+  }
+  // --- popularity (EDHREC rank: 1 is the most played card in Commander)
+  const ranked = rows.filter(([, c, cmd]) => !cmd && c.edhrec_rank && !/Basic Land/.test(c.type_line || ''));
+  if (ranked.length > 3) {
+    const r = ranked.map(([, c]) => c).sort((a, b) => a.edhrec_rank - b.edhrec_rank), avgR = r.reduce((a, c) => a + c.edhrec_rank, 0) / r.length;
+    const staples = r.filter(c => c.edhrec_rank <= 500).length, deep = r.filter(c => c.edhrec_rank > 10000).length;
+    h += sec('Popularity', 'EDHREC rank', `<div class="ngrid">${[[fmt(avgR), 'average rank'], [staples, 'staples (top 500)'], [deep, 'deep cuts (past 10,000)']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
+      <p class="nnote">Rank 1 is the most played card in Commander. Most played here: ${named(r[0], ` (#${fmt(r[0].edhrec_rank)})`)} · deepest cut: ${named(r[r.length - 1], ` (#${fmt(r[r.length - 1].edhrec_rank)})`)}</p>`);
+  }
+  // --- other formats
+  const FM = [['standard', 'Standard'], ['pioneer', 'Pioneer'], ['modern', 'Modern'], ['legacy', 'Legacy'], ['vintage', 'Vintage'], ['pauper', 'Pauper']];
+  const legalN = FM.map(([k, l]) => [l, cnt(c => c.legalities && (c.legalities[k] === 'legal' || c.legalities[k] === 'restricted'))]);
+  h += sec('Legal in other formats', `of ${total} cards`, legalN.map(([l, v]) => bar(l, v, total, '', 'color-mix(in srgb,var(--vc) 70%,var(--card2))')).join(''));
+  // --- text and art
+  const wordy = rows.slice().sort((a, b) => words(b[1]) - words(a[1]))[0][1];
+  const artists = new Map(); for (const [, c] of rows) if (!/Basic Land/.test(c.type_line || '')) for (const a of (c.artist || '').split(/ & /).filter(Boolean)) artists.set(a, (artists.get(a) || 0) + 1);
+  const at = top(artists, 3);
+  h += sec('Text and art', '', `<div class="ngrid">${[[fmt(wordsAll / Math.max(1, total), 1), 'words per card'], [Math.max(1, Math.round(wordsAll / 200)) + ' min', 'to read every card'], [artists.size, 'different artists']].map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>
+    <p class="nnote">Wordiest card: ${named(wordy, ` (${words(wordy)} words)`)}${at.length ? ` · most featured artist${at.length > 1 && at[1][1] === at[0][1] ? 's' : ''}: ${esc(at.filter(x => x[1] === at[0][1]).map(x => x[0]).slice(0, 3).join(', '))} (${at[0][1]} card${at[0][1] === 1 ? '' : 's'})` : ''}</p>`);
+  if (m.cmd.length) { const cs = m.cmd.map(n => SFN.get(n.toLowerCase())).filter(Boolean);
+    h += sec('Commander' + (cs.length > 1 ? 's' : ''), '', cs.map(c => `<p class="nnote" style="margin:4px 0">${named(c)}: mana value ${c.cmc}; casting it a third time costs ${c.cmc + 4}, a fourth time ${c.cmc + 6}.</p>`).join('')); }
+  box.innerHTML = h;
 }
 /* ---------- play test: opening hands and draws, the odds of drawing cards, and mana sources ---------- */
 // Uses the Scryfall card data the deck check already loaded. Commander rules: in multiplayer the first mulligan is free,
@@ -2220,6 +2361,7 @@ const saveDecks = d => store.set('phy.decks', JSON.stringify(d));
 const snapOf = a => ({gc: a.g.gc.slice().sort(), ban: a.g.ban.slice().sort(), br: a.label});
 function renderDecks(){
   const d = decks(), cur = dCur();
+  if (!d.length) { $('#dsaved').innerHTML = ''; return; } // nothing saved yet: the editor alone
   const pips = ci => (ci && ci.length ? ci : ['C']).map(c => `<i class="cip" style="background:${PIP[c] || '#b9b2a6'}"></i>`).join('');
   $('#dsaved').innerHTML = `<div class="dlibh"><p class="sec" style="margin:4px 0">Your decks${d.length ? ' · ' + d.length : ''}</p>${d.length > 1 ? `<button class="link" data-dsort>${SET.dsort === 'name' ? 'A–Z' : 'Recent'}</button>` : ''}</div>
     <div class="dlib">${(SET.dsort === 'name' ? d.map((x, i) => [x, i]).sort((p, q) => p[0].name.localeCompare(q[0].name)) : d.map((x, i) => [x, i])).map(([x, i]) => { const art = x.cmd && x.cmd[0] ? cardPic(x.cmd[0], 'art_crop') : '';
@@ -2261,7 +2403,7 @@ async function deckAlerts(){
     if (msg.length) notes.push({name: x.name, msg, now});
   }
   $('#dalerts').innerHTML = notes.map((n, i) => `<div class="dalert"><span class="t"><b>${esc(n.name)} changed</b>${esc(n.msg.join(' · '))}</span><button class="link" data-dack="${esc(n.name)}">Got it</button></div>`).join('');
-  $('nav a[href="#brackets"]').classList.toggle('dot', notes.length > 0);
+  $('nav a[href="#decks"]').classList.toggle('dot', notes.length > 0);
   deckAlerts.pending = notes;
 }
 document.addEventListener('click', e => {
@@ -2272,7 +2414,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.dack) {
     const n = (deckAlerts.pending || []).find(p => p.name === t.dataset.dack), x = d.find(y => y.name === t.dataset.dack);
     if (n && x) { x.snap = n.now; saveDecks(d); renderDecks(); }
-    t.closest('.dalert').remove(); if (!$('#dalerts').children.length) $('nav a[href="#brackets"]').classList.remove('dot');
+    t.closest('.dalert').remove(); if (!$('#dalerts').children.length) $('nav a[href="#decks"]').classList.remove('dot');
   }
 });
 // A second tap within 3 seconds deletes; no pop-up dialogs.
@@ -2618,7 +2760,6 @@ const LCI = {
   share: ['M18 5a3 3 0 1 1 0 .01M6 12a3 3 0 1 1 0 .01M18 19a3 3 0 1 1 0 .01M8.6 10.6l6.8-4M8.6 13.4l6.8 4', 0],
   lose: ['M12 5v14M5 12l7 7 7-7', 0],
   copy: ['M9 9h11v11H9zM5 15H4V4h11v1', 0],
-  print: ['M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', 0],
   plus: ['M12 5v14M5 12h14', 0],
   warn: ['M12 3.5l9.5 17h-19zM12 10v5M12 17.6v.4', 0],
   ok: ['M5 12.5l4.5 4.5L19 7', 0],
@@ -3504,7 +3645,7 @@ function settingsSummary(k){
   const T = THEMES[SET.theme];
   return ({look: (T ? T.t : 'Custom') + ' theme', text: {90: 'Small', 100: 'Medium', 112: 'Large', 125: 'Extra large'}[SET.tsize] + ' text',
     motion: SET.motion === 'off' ? 'Off' : (SET.motion === 'calm' ? 'Calm · ' : '') + (SET.spd / 100).toFixed(2).replace(/\.?0+$/, '') + '× speed',
-    home: 'Opens on ' + ({search: 'Search', rules: 'Rules', brackets: 'Brackets', ask: 'The Judge', game: 'Game', last: 'where you left off'}[SET.start] || 'Search'),
+    home: 'Opens on ' + ({search: 'Search', rules: 'Rules', decks: 'Decks', brackets: 'Brackets', ask: 'The Judge', game: 'Game', last: 'where you left off'}[SET.start] || 'Search'),
     life: `${SET.lcPlayers} player${SET.lcPlayers > 1 ? 's' : ''} · ${SET.life} life`, judge: $('#askthink').checked ? 'Thinks it through' : 'Quick answers',
     cards: SET.cur === 'eur' ? 'Prices in €' : 'Prices in US $', alerts: store.get('phy.push') ? 'On' : 'Off', data: SET.autobak ? (bakInfo().pc ? 'Backed up ' + ago(bakInfo().pc) : 'Automatic backup on') : 'Automatic backup off', about: APPV})[k] || '';
 }
@@ -3581,7 +3722,7 @@ function settingsView(page){
     + sec('Life counter', `${rangeRow('spdLc', 'Effects speed', 25, 400, 5, 'x')}`)
     + '<datalist id="rng1x"><option value="100"></option></datalist><p class="small mute" style="margin:10px 4px">1× is normal speed; higher is faster. Overall speed multiplies the others.</p>';
   else if (page === 'home') h = sec('When the app opens', `
-    ${wideRow('start', 'Open on', [['search', 'Search'], ['rules', 'Rules'], ['brackets', 'Brackets'], ['ask', 'The Judge'], ['game', 'Game'], ['last', 'Where I left off']])}`)
+    ${wideRow('start', 'Open on', [['search', 'Search'], ['rules', 'Rules'], ['decks', 'Decks'], ['brackets', 'Brackets'], ['ask', 'The Judge'], ['game', 'Game'], ['last', 'Where I left off']])}`)
     + sec('Search page', `
     ${segRow('kwn', 'Keyword tiles', [[0, 'None'], [4, '4'], [6, '6'], [8, '8']])}
     ${swRow('homesl', 'Secret Lair drops', '', SET.homesl)}

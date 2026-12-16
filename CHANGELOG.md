@@ -2,6 +2,25 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.5.0 · 2026-12-16
+### Added
+- Decks tab, in the middle of the tab bar (Search · Rules · Decks · Brackets · The Judge). Everything for decks lives there: the saved-deck library, the editor, every result tab, and the alerts when a weekly update changes a saved deck (the dot moved to the Decks tab). Old #deck links open it, and Settings → Home can open the app on it.
+- Nerd stats tab (it replaces Curve & colors and keeps the curve, colors and card types at the top):
+  - Average, median and total mana value, lands, words of rules text, average card price.
+  - Average mana value for each card type, spread, X spells, free spells, the biggest spell.
+  - What the cards do, read roughly from their text: ramp, card draw, removal, board wipes, counterspells, tutors, recursion, protection, token makers.
+  - Mana symbols in costs next to the number of cards that make each color; share of colored mana; mono-colored, multicolored and colorless spells; hybrid and Phyrexian symbols.
+  - Basics, nonbasics, tapped lands, fetches; expected lands in the opening 7; the exact chance of making every land drop through turns 1–6, on the play and on the draw.
+  - Creatures: total and average power and toughness, the biggest one, creature types that appear more than once.
+  - Keywords, rarity (with Reserved List cards), price spread with the median card, EDHREC popularity (staples and deep cuts), how many cards are legal in Standard, Pioneer, Modern, Legacy, Vintage and Pauper, words per card, reading time, artists, and commander tax.
+### Changed
+- Brackets now has Overview, Game Changers and Banned.
+- Card pictures: a card's sheet shows the small picture at once (usually already saved from lists) and swaps in the sharp one when it arrives, with a soft shimmer while nothing has loaded yet. The drawn card with its text only shows when pictures can't load (offline). Its Oracle text shows right away.
+- Touching a card starts loading its data and picture before the tap finishes, and two requests for the same card data share one download. The app connects to Scryfall early.
+- The deck library is hidden until a deck is saved; the Card types row says "Sorceries".
+### Removed
+- Print proxies.
+
 ## v1.4.1 · 2026-12-16
 ### Fixed
 - Split cards written with both halves (for example "Fire // Ice") weren't found on Scryfall, which looks them up by the first half only, so they were left out of the curve, pictures, prices, play test and rules check. Lists that write a card as "Fire/Ice" are matched too.
