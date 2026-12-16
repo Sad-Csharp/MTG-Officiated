@@ -226,13 +226,16 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.3.1 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.4.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.4.0</b> · Dec 16, 2026</p>
+        <p><b>Added</b>: Saved decks show as tiles with the commander's art, colors, bracket, card count and price, plus a New deck tile and A–Z or recent order · Rules check tab: 100 cards, one of each (basics and "any number" cards allowed), commander colors, banned and not-legal cards, whether the commander can lead (legendary creatures, legendary Vehicles and Spacecraft with power and toughness, "can be your commander") and whether two commanders can pair; a chip on the result jumps to it · Cards tab edits the list: grouped by type with pictures, −/+ for each card, add a card by name, make a card the commander or move it back, switch to pictures · Tokens tab: the tokens and emblems your cards make · Copy list, Share and Print proxies (real card size, 9 to a page, with back faces and tokens) · History of each saved deck: what was added and cut at every save</p>
+        <p><b>Changed</b>: The result tabs stay on the one you were looking at when you check again</p>
         <p><b>v1.3.1</b> · Dec 16, 2026</p>
         <p><b>Fixed</b>: Undo in a shared game could also undo other players' changes made since; it now undoes only your change · Commander damage mode could point at a player who was gone after changing the number of players · Play test missed commanders listed without a number under a "Commander" heading · Backups no longer carry this phone's own alert sign-up, shared-game seat and device id to another phone.</p>
         <p><b>v1.3.0</b> · Dec 15, 2026</p>
@@ -1126,6 +1129,48 @@ body:not(.lcfs) .cdhint{position:fixed;top:auto;bottom:calc(84px + env(safe-area
 .lcmenu[data-shared=on]{box-shadow:0 0 0 3px #3df59a,0 0 18px rgba(61,245,154,.5)}.lcmenu[data-shared=off]{box-shadow:0 0 0 3px #ffb347}
 .lp.me{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}
 .lp.me .pv .nm::after{content:" · You";opacity:.8}
+
+/* ---------- decks (v1.4) ---------- */
+.dlibh{display:flex;align-items:center;justify-content:space-between}
+.dlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:6px 0 16px}
+.dtile{position:relative;border-radius:calc(16px * var(--rs,1));overflow:hidden;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.dtile.on{box-shadow:0 0 0 2px var(--vc),0 2px 10px rgba(0,0,0,.25)}
+.dtb{display:block;width:100%;border:0;padding:0;background:none;color:var(--ink);text-align:left;position:relative}
+.dta{display:block;height:92px;background:var(--art) center 25%/cover,linear-gradient(135deg,var(--card2),var(--card));position:relative}
+.dta.none{background:linear-gradient(135deg,color-mix(in srgb,var(--vc) 25%,var(--card2)),var(--card))}
+.dta::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--card))}
+.dtbr{position:absolute;top:8px;left:8px;min-width:28px;height:28px;padding:0 6px;border-radius:9px;display:grid;place-items:center;font:800 15px var(--hf),serif;background:rgba(0,0,0,.6);color:#fff;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dtt{display:block;padding:2px 12px 12px}.dtt b{display:block;font:700 15px var(--bf),sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtt small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 6px}
+.dtm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 11.5px var(--bf),sans-serif;color:var(--mute)}
+.cips{display:inline-flex;gap:2px}.cip{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.dtile .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;line-height:1}
+.dnew{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:2px dashed var(--line);background:transparent;color:var(--mute);font:700 14px var(--bf),sans-serif;box-shadow:none}
+.dnew span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--ink)}.dnew .ic{width:22px;height:22px}
+.dlegal{margin-top:10px}.dlchip{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;font:800 13px var(--bf),sans-serif;background:rgba(0,0,0,.22);color:inherit}
+.dlchip .ic{width:16px;height:16px}.dlchip.bad{background:#b3261e;color:#fff}.dlchip.warn{background:rgba(0,0,0,.3)}
+.dexp{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 6px}.dexp .cpill{display:inline-flex;align-items:center;gap:6px}.dexp .ic{width:16px;height:16px}
+.rok{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--G) 18%,var(--card));border-radius:calc(14px * var(--rs,1));padding:14px;margin-top:12px}.rok>.ic{width:28px;height:28px;color:var(--G)}.rok b{display:block}.rok small{color:var(--mute)}
+.rissue{background:var(--card);border-radius:calc(14px * var(--rs,1));padding:12px 14px;margin-top:10px;border-left:4px solid var(--line)}
+.rissue.bad{border-left-color:#e2513a}.rissue.warn{border-left-color:#d8b25a}.rissue p{margin:4px 0 8px;font-size:14px;color:var(--mute)}
+.dadd{position:relative;margin:12px 0 6px}.dadd .lcsugg{margin-top:6px}
+.dview{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 2px}.dview .dsrc{width:180px}
+.dl2 li.drow2{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px}
+.drow2 .dth{flex:none;width:44px;height:32px;border:0;padding:0;border-radius:6px;overflow:hidden;background:var(--card2)}.drow2 .dth img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.drow2 .dnm{flex:1;min-width:0;border:0;background:none;text-align:left;color:var(--ink);padding:0}.drow2 .dnm b{display:block;font:600 14.5px var(--bf),sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drow2 .dnm small .ms{transform:scale(.85)}
+.drow2 .step{flex:none}.drow2 .step button{width:30px;height:30px}.drow2 .step b{min-width:20px}
+.drow2 .dmore{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:var(--card2);color:var(--ink);font-weight:800}
+.dhist li{flex-wrap:wrap}.dhist small{width:100%;margin:0 0 2px!important}.hadd,.hrem{font-size:13px;margin-right:8px}.hadd{color:#6fe39b}.hrem{color:#ff8a7a}
+#pp{display:none}
+@media print{
+  @page{size:letter;margin:9mm}
+  body.printing>*:not(#pp){display:none!important}
+  body.printing{background:#fff!important}
+  body.printing #pp{display:block!important}
+  #pp .pppage{display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;gap:0;justify-content:center;page-break-after:always;break-after:page}
+  #pp img{width:63mm;height:88mm;object-fit:cover;display:block}
+  #pp.cut img{outline:.2mm dashed #999;outline-offset:-.1mm}
+}
 </style>
 <script>
 {
@@ -1735,9 +1780,13 @@ async function checkDeck(){
   const verdict = out.querySelector('.verdict'), details = document.createElement('div');
   details.dataset.dp = 'bracket';
   while (verdict.nextSibling) details.append(verdict.nextSibling);
-  verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket details</button><button data-dt="curve" aria-pressed="false">Curve &amp; colors</button><button data-dt="cards" aria-pressed="false">Cards</button><button data-dt="price" aria-pressed="false">Prices</button><button data-dt="play" aria-pressed="false">Play test</button></div><div id="dstats" data-dp="curve" hidden></div><div id="dplay" data-dp="play" hidden></div><div id="dpics" data-dp="cards" hidden></div><div id="dprice" data-dp="price" hidden></div>`);
+  verdict.insertAdjacentHTML('afterend', `<div class="dtabs" role="group" aria-label="Results"><button data-dt="bracket" aria-pressed="true">Bracket</button><button data-dt="rules" aria-pressed="false">Rules check</button><button data-dt="cards" aria-pressed="false">Cards</button><button data-dt="curve" aria-pressed="false">Curve &amp; colors</button><button data-dt="price" aria-pressed="false">Prices</button><button data-dt="play" aria-pressed="false">Play test</button><button data-dt="tokens" aria-pressed="false">Tokens</button></div><div id="drules" data-dp="rules" hidden></div><div data-dp="cards" hidden><div id="dlist"></div><div id="dpics" hidden></div></div><div id="dstats" data-dp="curve" hidden></div><div id="dplay" data-dp="play" hidden></div><div id="dprice" data-dp="price" hidden></div><div id="dtok" data-dp="tokens" hidden></div>`);
   out.append(details);
-  deckStats(parseDeck(txt));
+  verdict.insertAdjacentHTML('beforeend', `<div class="dlegal" id="dlegal"></div>`);
+  verdict.insertAdjacentHTML('afterend', `<div class="dexp"><button class="cpill" data-dx="copy">${ico('copy')}Copy list</button><button class="cpill" data-dx="share">${ico('share')}Share</button><button class="cpill" data-dx="print">${ico('print')}Print proxies</button>${dCur() ? `<button class="cpill" data-dx="hist">${ico('hist')}History</button>` : ''}</div>`);
+  dTab(DT);
+  await deckStats(parseDeck(txt));
+  dAfterStats();
 }
 
 /* ---------- deck stats: curve, colors, types and pictures, from Scryfall ---------- */
@@ -1793,6 +1842,218 @@ async function deckStats(lines){
     <p class="small mute" style="margin:8px 4px">Each card's usual printing on ${cur === 'eur' ? 'Cardmarket' : 'TCGplayer'}, via Scryfall. Basic lands left out.</p>
     <p class="sec">Most valuable</p><ul class="list">${priced.slice(0, 12).map(([n, q, v]) => `<li><button class="row" data-card="${esc(n)}"><span class="t">${q > 1 ? q + '× ' : ''}${esc(n)}</span><b class="pv">${money(v * q, cur)}</b></button></li>`).join('')}</ul>`;
   $('#dpics').innerHTML = `<p class="small mute" style="margin:8px 4px 0">${cards.reduce((a, c) => a + c.q, 0)} cards, by type and mana value. Tap one for its rulings.</p><div class="thumbs">${cards.map(c => `<button data-card="${esc(c.n)}">${c.im ? `<img src="${esc(c.im)}" alt="" loading="lazy" decoding="async">` : ''}<span>${c.q > 1 ? c.q + '× ' : ''}${esc(c.n)}</span></button>`).join('')}</div>`;
+}
+/* ---------- deck workspace: rules check, card list editor, tokens, export, proxies, history ---------- */
+let DT = 'bracket';
+function dTab(k){ const out = $('#dout'); if (!out.querySelector(`[data-dt="${k}"]`)) k = 'bracket';
+  out.querySelectorAll('[data-dt]').forEach(x => x.setAttribute('aria-pressed', x.dataset.dt === k));
+  out.querySelectorAll('[data-dp]').forEach(x => { x.hidden = x.dataset.dp !== k; });
+  if (k === 'play') ptOpen(); }
+// The list as commander(s) + the rest; written back in one tidy format when you edit it in the app.
+function dModel(txt = $('#dl').value){
+  const lines = parseDeck(txt), cmd = ptCommanders(txt, lines), left = new Map(cmd.map(n => [n.toLowerCase(), 1])), main = [];
+  for (const [q, n] of lines) { const k = n.toLowerCase(); let qq = q; if (left.get(k)) { left.delete(k); qq--; } if (qq > 0) { const at = main.find(x => x[1].toLowerCase() === k); at ? at[0] += qq : main.push([qq, n]); } }
+  return {cmd, main};
+}
+const deckText = m => (m.cmd.length ? 'Commander\n' + m.cmd.map(n => '1 ' + n).join('\n') + '\n\nDeck\n' : '') + m.main.map(([q, n]) => `${q} ${n}`).join('\n');
+function dMeta(m){
+  const cs = m.cmd.map(n => SFN.get(n.toLowerCase())).filter(Boolean);
+  const ci = [...new Set(cs.flatMap(c => c.color_identity || []))].sort((a, b) => 'WUBRG'.indexOf(a) - 'WUBRG'.indexOf(b));
+  const count = m.cmd.length + m.main.reduce((s, l) => s + l[0], 0);
+  let price = 0; for (const [q, n] of [...m.cmd.map(n => [1, n]), ...m.main]) { const c = SFN.get(n.toLowerCase()); if (c && !/Basic Land/.test(c.type_line || '')) price += q * (+priceOf(c, SET.cur) || 0); }
+  return {cmd: m.cmd, ci, count, price: Math.round(price * 100) / 100, cur: SET.cur};
+}
+function dDiff(a, b){
+  const tally = t => { const m = new Map(); for (const [q, n] of parseDeck(t)) m.set(n, (m.get(n) || 0) + q); return m; };
+  const A = tally(a), Bm = tally(b), add = [], rem = [];
+  for (const [n, q] of Bm) { const d = q - (A.get(n) || 0); if (d > 0) add.push([d, n]); }
+  for (const [n, q] of A) { const d = q - (Bm.get(n) || 0); if (d > 0) rem.push([d, n]); }
+  return {add, rem};
+}
+// Edits made in the app: write the list back, refresh the editor at once and re-check shortly after.
+function dEdit(fn){
+  const m = dModel(); fn(m); $('#dl').value = deckText(m); store.set('mtgr.deck', $('#dl').value);
+  dList(); clearTimeout(dEdit.t); dEdit.t = setTimeout(() => { const y = scrollY; checkDeck().then(() => scrollTo(0, y)); }, 900);
+}
+// ----- rules check (Commander deck construction)
+const WORDN = {two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10};
+function copiesAllowed(c){
+  if (/Basic/.test(c.type_line || '')) return Infinity;
+  const t = (c.oracle_text || (c.card_faces || []).map(f => f.oracle_text || '').join('\n')).toLowerCase();
+  if (/a deck can have any number of cards named/.test(t)) return Infinity;
+  const m = t.match(/a deck can have up to (\w+) cards named/); if (m) return WORDN[m[1]] || +m[1] || 1;
+  return 1;
+}
+const frontType = c => (c.type_line || '').split(' // ')[0], front = c => c.card_faces && c.card_faces[0] && !c.power ? c.card_faces[0] : c;
+function canLead(c){
+  const t = frontType(c), f = front(c), txt = (c.oracle_text || (c.card_faces || []).map(x => x.oracle_text || '').join('\n'));
+  if (/can be your commander/i.test(txt)) return true;
+  if (!/Legendary/.test(t)) return false;
+  // Legendary creatures, and since Edge of Eternities legendary Vehicles and Spacecraft with a power/toughness box.
+  return /Creature/.test(t) || (/(Vehicle|Spacecraft)/.test(t) && f.power != null);
+}
+function pairOK(a, b){
+  const kw = c => (c.keywords || []).join('|').toLowerCase(), tx = c => (c.oracle_text || (c.card_faces || []).map(x => x.oracle_text || '').join('\n')).toLowerCase();
+  const pw = (c, o) => kw(c).includes('partner with') ? tx(c).includes('partner with ' + o.name.toLowerCase()) : false;
+  if (pw(a, b) && pw(b, a)) return true;
+  if (/\bpartner\b/.test(kw(a)) && /\bpartner\b/.test(kw(b)) && !kw(a).includes('partner with') && !kw(b).includes('partner with')) return true;
+  if (kw(a).includes('friends forever') && kw(b).includes('friends forever')) return true;
+  const bg = (x, y) => /choose a background/.test(tx(x)) && /Background/.test(frontType(y));
+  if (bg(a, b) || bg(b, a)) return true;
+  const doc = (x, y) => kw(x).includes("doctor's companion") && /Time Lord Doctor/.test(frontType(y));
+  return doc(a, b) || doc(b, a);
+}
+function dRules(m){
+  const get = n => SFN.get(n.toLowerCase()), out = [];
+  const total = m.cmd.length + m.main.reduce((s, l) => s + l[0], 0), cmds = m.cmd.map(get).filter(Boolean);
+  if (!m.cmd.length) out.push({k: 'warn', t: 'No commander found', d: 'Put your commander under a "Commander" heading at the top, or tap ⋯ on it in Cards and choose Make commander.'});
+  if (m.cmd.length > 2) out.push({k: 'bad', t: 'More than two commanders', d: 'A deck has one commander, or two with Partner, Friends forever, a Background or a Doctor\'s companion.', cards: m.cmd});
+  const solo = cmds.filter(c => !canLead(c) && !(cmds.length === 2 && /Background/.test(frontType(c))));
+  if (solo.length) out.push({k: 'bad', t: "Can't be a commander", d: 'A commander is a legendary creature, a legendary Vehicle or Spacecraft with power and toughness, or a card that says it can be your commander.', cards: solo.map(c => c.name)});
+  if (cmds.length === 2 && !pairOK(cmds[0], cmds[1])) out.push({k: 'bad', t: "These two can't lead together", d: 'Two commanders need Partner on both, Partner with each other, Friends forever on both, "Choose a Background" with a Background, or a Doctor\'s companion with a Time Lord Doctor.', cards: cmds.map(c => c.name)});
+  if (total !== 100) out.push({k: total < 100 ? 'warn' : 'bad', t: `${total} cards`, d: `A Commander deck has exactly 100 cards, counting the commander${m.cmd.length > 1 ? 's' : ''}: ${total < 100 ? 'add ' + (100 - total) : 'cut ' + (total - 100)}.`});
+  if (cmds.length) {
+    const ci = new Set(cmds.flatMap(c => c.color_identity || []));
+    const off = m.main.map(([, n]) => get(n)).filter(c => c && (c.color_identity || []).some(x => !ci.has(x)));
+    if (off.length) out.push({k: 'bad', t: "Outside your commander's colors", d: `Your color identity is ${ci.size ? 'WUBRG'.split('').filter(x => ci.has(x)).join('') : 'colorless'}. Mana symbols anywhere on a card (not reminder text) count.`, cards: off.map(c => c.name)});
+  }
+  const dup = [];
+  for (const [q, n] of m.main) { const c = get(n); if (!c) continue; const cnt = q + (m.cmd.some(x => x.toLowerCase() === n.toLowerCase()) ? 1 : 0); if (cnt > copiesAllowed(c)) dup.push(`${cnt}× ${c.name}`); }
+  if (dup.length) out.push({k: 'bad', t: 'More copies than allowed', d: 'Commander is singleton: one copy of each card, apart from basic lands and cards that say a deck can have more.', cards: dup});
+  const all = [...cmds, ...m.main.map(([, n]) => get(n)).filter(Boolean)];
+  const ban = all.filter(c => c.legalities && c.legalities.commander === 'banned').map(c => c.name), nl = all.filter(c => c.legalities && c.legalities.commander === 'not_legal').map(c => c.name);
+  if (ban.length) out.push({k: 'bad', t: 'Banned in Commander', d: 'See Brackets → Banned for the whole list.', cards: ban});
+  if (nl.length) out.push({k: 'bad', t: 'Not legal in Commander', d: 'For example un-cards, Alchemy cards or cards from outside the main game.', cards: nl});
+  const unk = [...m.cmd, ...m.main.map(l => l[1])].filter(n => !get(n));
+  if (unk.length) out.push({k: 'warn', t: 'Not recognized', d: 'Check the spelling; these were not checked.', cards: unk});
+  return out;
+}
+function dRulesRender(){
+  const box = $('#drules'); if (!box) return;
+  const m = dModel(), r = dRules(m), bad = r.filter(x => x.k === 'bad').length;
+  const chip = $('#dlegal'); if (chip) chip.innerHTML = `<button class="dlchip ${bad ? 'bad' : r.length ? 'warn' : 'ok'}" data-dgo="rules">${ico(bad || r.length ? 'warn' : 'ok')}${bad ? `${bad} rules problem${bad > 1 ? 's' : ''}` : r.length ? 'Check the notes' : 'Commander-legal'}</button>`;
+  box.innerHTML = !r.length ? `<div class="rok">${ico('ok')}<div><b>Commander-legal</b><small>100 cards, one of each, all in your commander's colors, none banned.</small></div></div>`
+    : r.map(x => `<div class="rissue ${x.k}"><b>${esc(x.t)}</b><p>${esc(x.d)}</p>${x.cards ? `<div class="gcards">${x.cards.map(n => `<button data-card="${esc(n.replace(/^\d+× /, ''))}">${esc(n)}</button>`).join('')}</div>` : ''}</div>`).join('');
+}
+// ----- card list editor
+let DVIEW = 'list';
+function dList(){
+  const box = $('#dlist'); if (!box) return;
+  const m = dModel(), get = n => SFN.get(n.toLowerCase()), groups = {};
+  const typeOf = n => { const c = get(n); if (!c) return 'Not recognized'; const t = frontType(c); return TYPES.find(x => t.includes(x)) || 'Other'; };
+  for (const [q, n] of m.main) (groups[typeOf(n)] = groups[typeOf(n)] || []).push([q, n]);
+  const row = (q, n, isCmd) => { const c = get(n), im = c ? ptImg(c) : '', mc = c ? (front(c).mana_cost || c.mana_cost || '') : '';
+    return `<li class="drow2"><button class="dth" data-card="${esc(n)}">${im ? `<img src="${im}" alt="" loading="lazy">` : ''}</button>
+      <button class="dnm" data-card="${esc(n)}"><b>${esc(c ? c.name : n)}</b><small>${mc ? mana(esc(mc)) : ''}</small></button>
+      ${isCmd ? `<button class="link" data-de="uncmd" data-n="${esc(n)}">Move to deck</button>` : `<div class="step"><button data-de="dec" data-n="${esc(n)}" aria-label="One fewer">−</button><b>${q}</b><button data-de="inc" data-n="${esc(n)}" aria-label="One more">+</button></div><button class="dmore" data-de="more" data-n="${esc(n)}" aria-label="More">⋯</button>`}</li>`; };
+  const order = [...TYPES, 'Other', 'Not recognized'].filter(t => groups[t]);
+  const total = m.cmd.length + m.main.reduce((s, l) => s + l[0], 0);
+  box.innerHTML = `<div class="dadd"><input class="field" id="daddq" placeholder="Add a card" autocomplete="off" autocapitalize="words" aria-label="Add a card"><div class="lcsugg" id="daddsug"></div></div>
+    <div class="dview"><span class="small mute">${total} card${total === 1 ? '' : 's'}</span><div class="dsrc" style="margin:0"><button data-dv="list" aria-pressed="${DVIEW === 'list'}">List</button><button data-dv="pics" aria-pressed="${DVIEW === 'pics'}">Pictures</button></div></div>
+    <div id="dlistrows"${DVIEW === 'pics' ? ' hidden' : ''}>
+    ${m.cmd.length ? `<p class="sec">Commander${m.cmd.length > 1 ? 's' : ''}</p><ul class="list dl2">${m.cmd.map(n => row(1, n, true)).join('')}</ul>` : ''}
+    ${order.map(t => `<p class="sec">${t === 'Sorcery' ? 'Sorceries' : t === 'Other' || t === 'Not recognized' ? t : t + 's'} · ${groups[t].reduce((s, l) => s + l[0], 0)}</p><ul class="list dl2">${groups[t].sort((a, b) => ((get(a[1]) || {}).cmc || 0) - ((get(b[1]) || {}).cmc || 0) || a[1].localeCompare(b[1])).map(([q, n]) => row(q, n)).join('')}</ul>`).join('')}</div>`;
+  const pics = $('#dpics'); if (pics) pics.hidden = DVIEW !== 'pics';
+}
+function dAddSugg(q){
+  q = norm(q); const box = $('#daddsug'); if (!box) return;
+  if (!C || q.length < 2) { box.innerHTML = ''; return; }
+  const a = [], b = []; for (const c of C) { const n = norm(c[0]); if (n.startsWith(q)) a.push(c[0]); else if (b.length < 8 && n.includes(q)) b.push(c[0]); if (a.length >= 8) break; }
+  box.innerHTML = [...a, ...b].slice(0, 8).map(n => { const u = cardPic(n); return `<button data-dadd="${esc(n)}">${u ? `<img src="${u}" alt="" loading="lazy" style="object-fit:cover;object-position:top">` : ''}<span>${esc(n)}</span></button>`; }).join('');
+}
+$('#dout').addEventListener('input', e => { if (e.target.id === 'daddq') dAddSugg(e.target.value); });
+$('#dout').addEventListener('click', e => {
+  const t = e.target.closest('[data-de],[data-dadd],[data-dv],[data-dgo],[data-dx]'); if (!t) return;
+  const d = t.dataset, n = d.n;
+  if (d.dgo) { DT = d.dgo; dTab(d.dgo); return; }
+  if (d.dx) { dExport(d.dx, t); return; }
+  if (d.dv) { DVIEW = d.dv; dList(); return; }
+  if (d.dadd) { dEdit(m => { const at = m.main.find(x => x[1].toLowerCase() === d.dadd.toLowerCase()); at ? at[0]++ : m.main.push([1, d.dadd]); }); const q = $('#daddq'); if (q) { q.value = ''; q.focus(); } return; }
+  if (d.de === 'inc') dEdit(m => { const at = m.main.find(x => x[1] === n); if (at) at[0]++; });
+  else if (d.de === 'dec') dEdit(m => { const at = m.main.find(x => x[1] === n); if (at && --at[0] <= 0) m.main.splice(m.main.indexOf(at), 1); });
+  else if (d.de === 'uncmd') dEdit(m => { m.cmd = m.cmd.filter(x => x !== n); m.main.unshift([1, n]); });
+  else if (d.de === 'more') {
+    const c = SFN.get(n.toLowerCase()), lead = c && (canLead(c) || /Background/.test(frontType(c)));
+    lcPopAt(`<h3>${esc(n)}</h3><div class="lcm-tiles" style="grid-template-columns:1fr 1fr">
+      ${lead ? `<button data-de="cmd" data-n="${esc(n)}"><i>${ico('crown')}</i>Make commander</button>` : ''}
+      <button data-de="rm" data-n="${esc(n)}"><i>${ico('lose')}</i>Remove all</button><button data-de="open" data-n="${esc(n)}"><i>${ico('hist')}</i>Rulings</button></div>
+      <div class="btns" style="margin-bottom:0"><button class="btn pri" data-dclose>Done</button></div>`);
+  }
+});
+// A small pop-up sheet for the deck section (shares the life counter's pop-up look).
+function lcPopAt(html){ let p = $('#dpop'); if (!p) { p = document.createElement('div'); p.id = 'dpop'; p.className = 'lcpop'; p.innerHTML = '<div class="lcpop-in" id="dpop-in"></div>'; document.body.append(p);
+    p.addEventListener('click', e => { const t = e.target.closest('[data-de],[data-dclose]'); if (e.target === p || (t && t.dataset.dclose !== undefined)) { p.hidden = true; return; } if (!t) return;
+      const n = t.dataset.n; p.hidden = true;
+      if (t.dataset.de === 'cmd') dEdit(m => { const at = m.main.find(x => x[1] === n); if (at && --at[0] <= 0) m.main.splice(m.main.indexOf(at), 1); m.cmd = [...m.cmd, n].slice(-2); });
+      else if (t.dataset.de === 'rm') dEdit(m => { m.main = m.main.filter(x => x[1] !== n); });
+      else if (t.dataset.de === 'open') openItem({k: 'card', id: n}); }); }
+  $('#dpop-in').innerHTML = html; p.hidden = false; }
+// ----- tokens and emblems the deck makes (Scryfall's related cards)
+async function dTokens(){
+  const box = $('#dtok'); if (!box) return;
+  if (!canLive) { box.innerHTML = '<p class="small mute">Tokens load from Scryfall in the GitHub version.</p>'; return; }
+  const m = dModel(), key = $('#dl').value; if (box.dataset.key === key || !SFN.size) return; box.dataset.key = key;
+  const made = new Map();
+  for (const n of [...m.cmd, ...m.main.map(l => l[1])]) { const c = SFN.get(n.toLowerCase()); if (!c) continue;
+    for (const pt of c.all_parts || []) if (pt.component === 'token' || /Emblem/.test(pt.type_line || '')) { const k = pt.id; if (!made.has(k)) made.set(k, {p: pt, by: new Set()}); made.get(k).by.add(c.name); } }
+  if (!made.size) { box.innerHTML = '<p class="empty">This deck makes no tokens or emblems (by Scryfall\'s list).</p>'; return; }
+  box.innerHTML = '<p class="small mute" style="margin:10px 4px">Loading tokens…</p>';
+  try {
+    const ids = [...made.keys()], cards = new Map();
+    for (let i = 0; i < ids.length; i += 75) { const r = await fetch('https://api.scryfall.com/cards/collection', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({identifiers: ids.slice(i, i + 75).map(id => ({id}))})}); if (r.ok) for (const c of (await r.json()).data) cards.set(c.id, c); }
+    DTOK = [...made.entries()].map(([id, x]) => ({c: cards.get(id), name: x.p.name, by: [...x.by]})).filter(x => x.c);
+    // the same token from different sets only once
+    const seen = new Set(); DTOK = DTOK.filter(x => { const k = x.c.name + '|' + (x.c.oracle_text || '') + '|' + (x.c.power || '') + '/' + (x.c.toughness || ''); if (seen.has(k)) return false; seen.add(k); return true; });
+    box.innerHTML = `<p class="small mute" style="margin:8px 4px 0">${DTOK.length} token${DTOK.length === 1 ? '' : 's'} and emblems your cards make. Print proxies can include them.</p>
+      <div class="thumbs">${DTOK.map(x => `<button data-sf="${esc(x.c.id)}" title="${esc(x.c.name)}"><img src="${ptImg(x.c)}" alt="" loading="lazy"><span>${esc(x.c.name)}<small class="mute" style="display:block;font-weight:400">from ${esc(x.by.slice(0, 2).join(', '))}${x.by.length > 2 ? '…' : ''}</small></span></button>`).join('')}</div>`;
+  } catch (e) { box.dataset.key = ''; box.innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the tokens.</p>'; }
+}
+let DTOK = null;
+// ----- export, history, proxies
+async function dExport(k, btn){
+  const m = dModel(), txt = deckText(m), name = ($('#dname').value || '').trim() || 'My deck';
+  if (k === 'copy') { try { await navigator.clipboard.writeText(txt); btn.lastChild.textContent = 'Copied ✓'; } catch (e) { btn.lastChild.textContent = 'Copy failed'; } setTimeout(() => { btn.lastChild.textContent = 'Copy list'; }, 1800); }
+  else if (k === 'share') { try { await navigator.share({title: name, text: name + '\n\n' + txt}); } catch (e) { if (e.name !== 'AbortError') { try { await navigator.clipboard.writeText(txt); btn.lastChild.textContent = 'Copied ✓'; } catch (err) {} } } }
+  else if (k === 'hist') {
+    const x = dCur(), h = (x && x.hist) || [];
+    const li = (a, sign) => a.map(([q, n]) => `<span class="${sign === '+' ? 'hadd' : 'hrem'}">${sign}${q > 1 ? q + ' ' : ''}${esc(n)}</span>`).join('');
+    lcPopAt(`<h3>${esc(name)} · history</h3><ul class="lclog dhist">${h.length ? h.map(e => `<li><small>${new Date(e.t).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}</small>${e.first ? `<span>Saved with ${e.n} cards</span>` : li(e.add, '+') + li(e.rem, '−')}</li>`).join('') : '<li class="mute">Changes show here each time you save.</li>'}</ul>
+      <div class="btns" style="margin-bottom:0"><button class="btn pri" data-dclose>Done</button></div>`);
+  }
+  else if (k === 'print') dProxies();
+}
+async function dProxies(){
+  if (!canLive) return;
+  const m = dModel(), get = n => SFN.get(n.toLowerCase());
+  const faces = c => c.card_faces && c.card_faces[0].image_uris ? c.card_faces.map(f => f.image_uris.large || f.image_uris.normal) : [(c.image_uris || {}).large || (c.image_uris || {}).normal].filter(Boolean);
+  lcPopAt(`<h3>Print proxies</h3><p class="small">Real card size (63 × 88 mm), 9 to a page, for playtesting. Print at 100% / actual size.</p>
+    <label class="lcrow"><span class="t">Commander${m.cmd.length > 1 ? 's' : ''}</span><input type="checkbox" class="sw" id="ppcmd" checked></label>
+    <label class="lcrow"><span class="t">The other cards<small>Basic lands left out</small></span><input type="checkbox" class="sw" id="ppmain" checked></label>
+    <label class="lcrow"><span class="t">Tokens and emblems</span><input type="checkbox" class="sw" id="pptok"${DTOK && DTOK.length ? ' checked' : ''}></label>
+    <label class="lcrow"><span class="t">Back faces of double-faced cards</span><input type="checkbox" class="sw" id="ppback" checked></label>
+    <label class="lcrow"><span class="t">Cut lines</span><input type="checkbox" class="sw" id="ppcut" checked></label>
+    <div class="btns" style="margin-bottom:0"><button class="btn" data-dclose>Cancel</button><button class="btn pri" id="ppgo">Print</button></div>`);
+  $('#ppgo').onclick = async () => {
+    const urls = [], add = (c, q) => { const f = faces(c); for (let i = 0; i < q; i++) urls.push(...($('#ppback').checked ? f : f.slice(0, 1))); };
+    if ($('#ppcmd').checked) for (const n of m.cmd) { const c = get(n); if (c) add(c, 1); }
+    if ($('#ppmain').checked) for (const [q, n] of m.main) { const c = get(n); if (c && !/Basic Land/.test(c.type_line || '')) add(c, q); }
+    if ($('#pptok').checked) { if (!DTOK) await dTokens(); for (const x of DTOK || []) add(x.c, 1); }
+    $('#dpop').hidden = true;
+    if (!urls.length) return;
+    let pp = $('#pp'); if (!pp) { pp = document.createElement('div'); pp.id = 'pp'; document.body.append(pp); }
+    pp.className = $('#ppcut').checked ? 'cut' : '';
+    const pages = []; for (let i = 0; i < urls.length; i += 9) pages.push(urls.slice(i, i + 9));
+    pp.innerHTML = pages.map(pg => `<div class="pppage">${pg.map(u => `<img src="${u}" alt="">`).join('')}</div>`).join('');
+    await Promise.all([...pp.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); }, 100);
+  };
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
+// After the Scryfall data for the list has loaded: rules check, the editor, and the saved deck's details.
+function dAfterStats(){
+  dRulesRender(); dList(); if (DT === 'tokens') dTokens();
+  const x = dCur(); if (x) { const meta = dMeta(dModel()), all = decks(), y = all.find(z => z.name === x.name);
+    if (y && (y.list === $('#dl').value) && JSON.stringify([y.ci, y.count, y.price, y.cmd]) !== JSON.stringify([meta.ci, meta.count, meta.price, meta.cmd])) { Object.assign(y, meta); saveDecks(all); renderDecks(); } }
 }
 /* ---------- play test: opening hands and draws, the odds of drawing cards, and mana sources ---------- */
 // Uses the Scryfall card data the deck check already loaded. Commander rules: in multiplayer the first mulligan is free,
@@ -1940,16 +2201,31 @@ const decks = () => { try { return JSON.parse(store.get('phy.decks') || '[]'); }
 const saveDecks = d => store.set('phy.decks', JSON.stringify(d));
 const snapOf = a => ({gc: a.g.gc.slice().sort(), ban: a.g.ban.slice().sort(), br: a.label});
 function renderDecks(){
-  const d = decks();
-  $('#dsaved').innerHTML = d.length ? `<p class="sec" style="margin-top:4px">Your decks</p><ul class="list" style="margin-bottom:14px">${d.map((x, i) => `<li class="drow"><button class="row" data-deck="${i}"><span class="dbadge" title="Bracket">${esc(x.snap ? x.snap.br.replace('1–2', '1·2') : '?')}</span><span class="t">${esc(x.name)}<small>${x.snap ? x.snap.gc.length : 0} Game Changer${x.snap && x.snap.gc.length === 1 ? '' : 's'}${x.snap && x.snap.ban.length ? ` · ${x.snap.ban.length} banned` : ''} · saved ${new Date(x.t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}</small></span></button><button class="x" data-deckdel="${i}" aria-label="Delete ${esc(x.name)}">×</button></li>`).join('')}</ul>` : '';
+  const d = decks(), cur = dCur();
+  const pips = ci => (ci && ci.length ? ci : ['C']).map(c => `<i class="cip" style="background:${PIP[c] || '#b9b2a6'}"></i>`).join('');
+  $('#dsaved').innerHTML = `<div class="dlibh"><p class="sec" style="margin:4px 0">Your decks${d.length ? ' · ' + d.length : ''}</p>${d.length > 1 ? `<button class="link" data-dsort>${SET.dsort === 'name' ? 'A–Z' : 'Recent'}</button>` : ''}</div>
+    <div class="dlib">${(SET.dsort === 'name' ? d.map((x, i) => [x, i]).sort((p, q) => p[0].name.localeCompare(q[0].name)) : d.map((x, i) => [x, i])).map(([x, i]) => { const art = x.cmd && x.cmd[0] ? cardPic(x.cmd[0], 'art_crop') : '';
+      return `<div class="dtile${cur && cur.name === x.name ? ' on' : ''}"><button class="dtb" data-deck="${i}" style="${art ? `--art:url('${art}')` : ''}"><span class="dta${art ? '' : ' none'}"></span>
+        <span class="dtbr" title="Bracket">${esc(x.snap ? x.snap.br.replace('1–2', '1·2') : '?')}</span>
+        <span class="dtt"><b>${esc(x.name)}</b><small>${x.cmd && x.cmd.length ? esc(x.cmd.map(n => n.split(',')[0]).join(' + ')) : 'No commander set'}</small>
+        <span class="dtm"><span class="cips">${pips(x.ci)}</span>${x.count ? `<span>${x.count} cards</span>` : ''}${x.price ? `<span>${money(x.price, x.cur || 'usd')}</span>` : ''}</span></span></button>
+        <button class="x" data-deckdel="${i}" aria-label="Delete ${esc(x.name)}">×</button></div>`; }).join('')}
+      <button class="dtile dnew" id="dnewtile"><span>${ico('plus')}</span>New deck</button></div>`;
 }
+// The saved deck now open (same name as the name box), if any.
+const dCur = () => { const n = ($('#dname').value || '').trim(); return n ? decks().find(x => x.name === n) : null; };
 async function saveDeck(){
   const list = $('#dl').value.trim(); if (!list) { $('#dl').focus(); return; }
   if (!C) return;
   const name = $('#dname').value.trim() || 'My deck';
   const a = await analyzeDeck(list); if (!a) return;
-  const d = decks().filter(x => x.name !== name);
-  d.unshift({name, list, snap: snapOf(a), t: Date.now()}); saveDecks(d); renderDecks(); checkDeck();
+  const all = decks(), old = all.find(x => x.name === name), d = all.filter(x => x.name !== name);
+  // History: what changed since the last save (kept for the last 30 saves).
+  const hist = (old && old.hist) || [];
+  if (old && old.list !== list) { const ch = dDiff(old.list, list); if (ch.add.length || ch.rem.length) hist.unshift({t: Date.now(), ...ch}); }
+  else if (!old) hist.unshift({t: Date.now(), first: true, n: parseDeck(list).reduce((s, l) => s + l[0], 0)});
+  const m = dModel(list), meta = dMeta(m);
+  d.unshift({name, list, snap: snapOf(a), t: Date.now(), hist: hist.slice(0, 30), ...meta}); saveDecks(d); renderDecks(); checkDeck();
   $('#dsave').textContent = 'Saved ✓'; setTimeout(() => { $('#dsave').textContent = 'Save'; }, 1500);
 }
 // After the data loads: compare each saved deck with today's lists and flag what changed.
@@ -1973,7 +2249,7 @@ async function deckAlerts(){
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-deck],[data-deckdel],[data-dack]'); if (!t) return;
   const d = decks();
-  if (t.dataset.deck) { const x = d[+t.dataset.deck]; $('#dl').value = x.list; $('#dname').value = x.name; checkDeck(); $('#dout').scrollIntoView({block: 'start'}); }
+  if (t.dataset.deck) { const x = d[+t.dataset.deck]; $('#dl').value = x.list; $('#dname').value = x.name; PT.key = ''; renderDecks(); checkDeck(); $('#deckcheck .dcard').scrollIntoView({block: 'start', behavior: 'smooth'}); }
   else if (t.dataset.deckdel) { if (confirmDel(t)) { d.splice(+t.dataset.deckdel, 1); saveDecks(d); renderDecks(); } }
   else if (t.dataset.dack) {
     const n = (deckAlerts.pending || []).find(p => p.name === t.dataset.dack), x = d.find(y => y.name === t.dataset.dack);
@@ -2323,6 +2599,11 @@ const LCI = {
   group: ['M7 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM17 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 20c.5-4 2.6-6 5-6s4.5 2 5 6M12 20c.5-4 2.6-6 5-6s4.5 2 5 6', 0],
   share: ['M18 5a3 3 0 1 1 0 .01M6 12a3 3 0 1 1 0 .01M18 19a3 3 0 1 1 0 .01M8.6 10.6l6.8-4M8.6 13.4l6.8 4', 0],
   lose: ['M12 5v14M5 12l7 7 7-7', 0],
+  copy: ['M9 9h11v11H9zM5 15H4V4h11v1', 0],
+  print: ['M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', 0],
+  plus: ['M12 5v14M5 12h14', 0],
+  warn: ['M12 3.5l9.5 17h-19zM12 10v5M12 17.6v.4', 0],
+  ok: ['M5 12.5l4.5 4.5L19 7', 0],
   gain: ['M12 19V5M5 12l7-7 7 7', 0],
 };
 const ico = (k, cls) => { const [d, f] = LCI[k]; return `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true"${f ? ' fill="currentColor"' : ' fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'}><path d="${d}"/></svg>`; };
@@ -3668,9 +3949,15 @@ document.querySelectorAll('[data-dsrc]').forEach(b => b.addEventListener('click'
 $('#dout').addEventListener('click', e => { const b = e.target.closest('[data-dt]'); if (!b) return;
   $('#dout').querySelectorAll('[data-dt]').forEach(x => x.setAttribute('aria-pressed', x === b));
   $('#dout').querySelectorAll('[data-dp]').forEach(x => { x.hidden = x.dataset.dp !== b.dataset.dt; });
-  if (b.dataset.dt === 'play') ptOpen(); });
+  DT = b.dataset.dt;
+  if (b.dataset.dt === 'play') ptOpen();
+  if (b.dataset.dt === 'tokens') dTokens(); });
 $('#durl').addEventListener('keydown', e => { if (e.key === 'Enter') importDeck(); });
 renderDecks();
+document.addEventListener('click', e => {
+  if (e.target.closest('#dnewtile')) { $('#dclr').click(); $('#dname').focus(); return; }
+  if (e.target.closest('[data-dsort]')) { SET.dsort = SET.dsort === 'name' ? 'recent' : 'name'; saveSet(); renderDecks(); }
+});
 $('#dclr').addEventListener('click', () => { $('#dl').value = ''; $('#dname').value = ''; $('#durl').value = ''; $('#dimpmsg').hidden = true; store.set('mtgr.deck', ''); $('#dout').innerHTML = ''; dsrc('paste'); });
 window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});

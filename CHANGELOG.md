@@ -2,6 +2,17 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.4.0 · 2026-12-16
+### Added
+- Deck library: saved decks are tiles with the commander's art, color identity, lowest bracket, card count and price, and the deck that's open is outlined. A New deck tile clears the editor; decks sort by recent or A–Z.
+- Rules check (Deck check → Rules check): exactly 100 cards counting the commander(s); singleton, except basic lands and cards that say a deck can have any number or up to N; every card inside the commanders' color identity; banned and not-legal cards; whether the commander can lead (a legendary creature, a legendary Vehicle or Spacecraft with a power/toughness box, or a card that says it can be your commander); and whether two commanders can lead together (Partner, Partner with, Friends forever, Choose a Background, Doctor's companion). A chip on the result shows the count and opens the tab.
+- Card list editor (Cards tab): cards grouped by type and sorted by mana value, with a picture, mana cost and −/+ buttons; add a card by name; ⋯ to make a card the commander, remove it or see its rulings; a List/Pictures switch. Edits rewrite the list in Commander/Deck form and check it again after a short pause.
+- Tokens tab: the tokens and emblems the deck's cards make (from Scryfall), each with the cards that make it.
+- Copy list, Share and Print proxies under the result. Proxies print at real card size (63 × 88 mm), 9 to a letter page, with options for the commander, the other cards (basics left out), tokens, back faces and cut lines.
+- Deck history: each save records what was added and cut since the last save (last 30 saves), shown from History.
+### Changed
+- Checking a deck again stays on the result tab you had open.
+
 ## v1.3.1 · 2026-12-16
 ### Fixed
 - Life counter Undo reverses only the change it belongs to (the difference before and after it), instead of putting back the whole earlier game. In a shared game, an Undo no longer wipes out what other phones changed in the meantime; undoing a change of player count still goes back to that game.
