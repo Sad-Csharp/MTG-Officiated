@@ -2,6 +2,13 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.3.1 · 2026-12-16
+### Fixed
+- Life counter Undo reverses only the change it belongs to (the difference before and after it), instead of putting back the whole earlier game. In a shared game, an Undo no longer wipes out what other phones changed in the meantime; undoing a change of player count still goes back to that game.
+- Commander damage mode turns itself off if its attacking player no longer exists (fewer players, or a shared game changed the count).
+- Play test: commanders under a "Commander" heading are found even without a number in front of them; the section ends at a blank line or the next section name (Deck, Sideboard, Creatures…).
+- Backups leave out what belongs to one phone only: the alert sign-up, the shared-game code and seat, and the phone's id for shared games (restoring them on another phone made two phones look like one in a shared game). Changing these no longer starts a backup.
+
 ## v1.3.0 · 2026-12-15
 ### Added
 - Commander damage mode (life counter menu): tap the attacking player, choose which commander for partners and backgrounds, then tap + or − on each player it hit. Each panel shows the damage from that commander, and life goes down with it; holding adds 10. Done ends the mode.

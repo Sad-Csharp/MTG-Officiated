@@ -226,13 +226,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.3.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.3.1 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.3.1</b> · Dec 16, 2026</p>
+        <p><b>Fixed</b>: Undo in a shared game could also undo other players' changes made since; it now undoes only your change · Commander damage mode could point at a player who was gone after changing the number of players · Play test missed commanders listed without a number under a "Commander" heading · Backups no longer carry this phone's own alert sign-up, shared-game seat and device id to another phone.</p>
         <p><b>v1.3.0</b> · Dec 15, 2026</p>
         <p><b>Added</b>: Commander damage mode in the life counter: tap the attacking player (and which commander, for partners), then + or − on each player it hit; life goes down with it · Group life: everyone loses or gains, or one player drains each opponent · Shared games: start one from the life counter menu and other phones join by link, QR code or a 6-letter code; everyone sees the same life totals live, with their own panel marked and numbers upright · Play test in Deck check: draw opening hands with free-first-then-London mulligans and goldfish turns, the odds of drawing lands, ramp, card draw, tutors or any cards you pick by each turn, the lands you can expect in your opening 7, and whether each color has enough mana sources · Alerts (Settings → Alerts): your PC sends this phone an alert when the ban list or Game Changers change, a Secret Lair drop is announced or comes out, a new set comes out, or new rules take effect.</p>
         <p><b>v1.2.1</b> · Dec 15, 2026</p>
@@ -1810,7 +1812,8 @@ function ptCommanders(txt, lines){
   // A "Commander" section in the list, or else a legendary creature (or a partner pair) at the top of a 100-card list.
   const out = [], rows = txt.split(/\r?\n/);
   const at = rows.findIndex(r => /^\s*(commanders?|command zone)\b\s*:?\s*$/i.test(r));
-  if (at >= 0) for (const r of rows.slice(at + 1)) { if (!r.trim() || /^\s*[a-z ]+:?\s*$/i.test(r) && !/^\d/.test(r.trim())) break; const l = parseDeck(r)[0]; if (l) out.push(l[1]); }
+  const HEAD = /^\s*(deck|main ?deck|mainboard|main|sideboard|maybeboard|considering|companion|lands?|creatures?|instants?|sorcer(y|ies)|artifacts?|enchantments?|planeswalkers?|battles?|other|tokens?)\s*(\(\d+\))?:?\s*$/i;
+  if (at >= 0) for (const r of rows.slice(at + 1)) { if (!r.trim() || HEAD.test(r)) break; const l = parseDeck(r)[0]; if (l) out.push(l[1]); }
   if (!out.length && lines.reduce((a, l) => a + l[0], 0) >= 99) {
     const leg = n => { const c = SFN.get(n.toLowerCase()); return c && /Legendary/.test(c.type_line || '') && /(Creature|Planeswalker|Background)/.test(c.type_line || ''); };
     const pair = n => /partner|background|friends forever|doctor's companion/i.test(((SFN.get(n.toLowerCase()) || {}).oracle_text || '') + ((SFN.get(n.toLowerCase()) || {}).keywords || []).join(' '));
@@ -2283,8 +2286,16 @@ const lcName = i => LC.p[i].name || (LC.n === 1 ? '' : (i === LC.n - 1 && LCLAY[
 const lcCmdMax = i => Math.max(0, ...Object.values(LC.p[i].cmd));
 const lcOut = i => LC.life[i] <= 0 ? '0 life' : LC.p[i].poison >= 10 ? '10 poison' : lcCmdMax(i) >= 21 ? '21 commander damage' : '';
 const lcD = [0, 0, 0, 0], lcT = [0, 0, 0, 0], LCU = [];
-const lcSnap = () => { LCU.push(JSON.stringify(LC)); if (LCU.length > 60) LCU.shift(); };
-function lcUndo(){ if (!LCU.length) return; LC = JSON.parse(LCU.pop()); lcD.fill(0); lcT.forEach(clearTimeout); lcSave(); $('#lcgrid').innerHTML = ''; renderLC(); }
+// Undo keeps, for each change, the game before and right after it, and later reverses just that difference,
+// so changes made since (on other phones in a shared game) stay.
+const lcSnap = () => { const e = {b: JSON.stringify(LC), a: null}; LCU.push(e); if (LCU.length > 60) LCU.shift(); setTimeout(() => { if (!e.a) e.a = JSON.stringify(LC); }); };
+function lcUndo(){
+  const e = LCU.pop(); if (!e) return;
+  const before = JSON.parse(e.b), after = JSON.parse(e.a || JSON.stringify(LC)), log = LC.log;
+  if (before.n !== after.n) LC = before; // the number of players changed: go back to that game
+  else { delete before.log; delete after.log; applyOpsJS(LC, diffOps(after, before)); }
+  LC.log = log; lcD.fill(0); lcT.forEach(clearTimeout); lcSave(); $('#lcgrid').innerHTML = ''; renderLC();
+}
 // Panels: color, and which way the number faces (the player across or beside you). TURN lists seats clockwise.
 const LCLAY = {1: [['R', 0]], 2: [['U', 180], ['R', 0]], 3: [['U', 180], ['G', 90], ['R', 270]], 4: [['U', 90], ['B', 270], ['G', 90], ['R', 270]]};
 const LCTURN = {1: [0], 2: [0, 1], 3: [0, 2, 1], 4: [0, 1, 3, 2]};
@@ -2534,6 +2545,7 @@ function renderLC(){
     if (i === win) p.querySelector('.ws').innerHTML = `<b class="wc">${ico('crown')}Winner!</b> ${clock((LC.wonAt || Date.now()) - LC.t0)}${LC.turn.on && LC.turn.num ? ` · turn ${LC.turn.num}` : ''}`;
   });
   // commander damage mode
+  if (CD.src >= LC.n || (CD.on && LC.n < 2)) Object.assign(CD, {on: false, src: -1, key: ''});
   g.classList.toggle('cdmode', CD.on);
   const hint = $('#cdhint'); hint.hidden = !CD.on;
   if (CD.on) {
@@ -3094,7 +3106,7 @@ const segRow = (key, title, opts) => `<li class="srow"><div class="t">${title}</
 // backup file brings it all back: settings, decks, life counter, game tracker, the Judge's past questions and board.
 // hold: a backup on the PC hasn't been restored or turned down yet, so it must not be replaced (kept across launches).
 const BAK = {timer: 0, busy: false, failAt: 0, dirty: false, hold: FRESH || !!store.get('phy.bakhold'), offered: false, err: '', remote: null};
-const BAK_SKIP = new Set(['phy.pack', 'phy.bak', 'phy.bakhold']), BAK_QUIET = /^phy\.(lastv|sub\.|bak|pack)/;
+const BAK_SKIP = new Set(['phy.pack', 'phy.bak', 'phy.bakhold', 'phy.phone', 'phy.push', 'phy.table']), /* the last three belong to this phone only */ BAK_QUIET = /^phy\.(lastv|sub\.|bak|pack|phone|push|table)/;
 const APPV = (document.querySelector('.appver') || {}).textContent?.match(/v\d+\.\d+\.\d+/)?.[0] || '';
 function bakKeys(){ const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if ((k.startsWith('phy.') || k.startsWith('mtgr.')) && !BAK_SKIP.has(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; }
 const bakDoc = () => ({v: 1, app: APPV, t: Date.now(), keys: bakKeys()});

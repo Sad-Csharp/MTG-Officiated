@@ -84,7 +84,7 @@ func funnelEnsure() bool {
 		fnSet("", "Waiting for Tailscale")
 		return false
 	}
-	host := strings.TrimPrefix(strings.Split(name, ":")[1], "//")
+	host := strings.Split(strings.TrimPrefix(name, "https://"), ":")[0]
 	link := "https://" + host + ":" + strconv.Itoa(helper.TableHTTPSPort)
 	target := "127.0.0.1:" + strconv.Itoa(helper.TablePort)
 	open := func() bool {
