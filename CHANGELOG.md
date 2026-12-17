@@ -2,6 +2,15 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.9.0 · 2026-12-17
+### Added
+- Sort by in a deck's Cards tab: Type (the default, as before), Mana value, Color, Rarity, Price or Name. Commanders stay on top. Price shows each card's price in place of its mana cost, most expensive first.
+- Pictures use the same groups and order as the list, with a 2× badge on extra copies. They load only when Pictures is showing.
+- The sort choice is remembered.
+- A close button (×) next to the full-screen life counter's menu button. One tap leaves the life counter and goes back to the page you came from; the game is kept and opens full screen again next time.
+### Fixed
+- A Scryfall request that never answered left the deck on "Loading the mana curve…" with no end. It now gives up after 20 seconds and says it couldn't reach Scryfall.
+
 ## v1.8.0 · 2026-12-16
 ### Added
 - The counts in a deck's Bracket tab (cards read, Game Changers, fast-mana GCs, two-card combos, banned) open a page of those cards as pictures. Tap a card for its rulings; back returns to the list. Two-card combos show as pairs with what each does and a link to how it works. A count of 0 isn't tappable, so nothing opens empty.

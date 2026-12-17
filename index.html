@@ -228,13 +228,16 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets">New and upcoming sets</p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.8.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.9.0 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.9.0</b> · Dec 17, 2026</p>
+        <p><b>Added</b>: Sort by in a deck's Cards tab: type (as before), mana value, color, rarity, price or name. Pictures use the same groups and order as the list, with a 2× badge for extra copies. Your choice is remembered · An × next to the life counter's menu button closes it in one tap and takes you back to where you were. The game is kept</p>
+        <p><b>Fixed</b>: If Scryfall stopped answering, a deck could sit on "Loading…" forever; it now gives up after 20 seconds</p>
         <p><b>v1.8.0</b> · Dec 16, 2026</p>
         <p><b>Fixed</b>: Card picture grids (tokens, banned list, Game Changers, set lists) no longer shift up and down when names wrap to different lengths · <b>Added</b>: In a deck's Bracket tab, tap Cards read, Game Changers, fast-mana GCs, two-card combos or banned to see those cards as pictures; tap one for its rulings. Combos show in pairs with what they do. A count of 0 can't be tapped</p>
         <p><b>v1.7.0</b> · Dec 16, 2026</p>
@@ -699,6 +702,7 @@ body.lcfs .lcgrid.n1 ~ .lcmenu{top:auto;bottom:calc(env(safe-area-inset-bottom) 
     <div class="lcgrid" id="lcgrid"></div>
     <div class="cdhint" id="cdhint" hidden><span></span><button class="endturn" id="cddone">Done</button></div>
     <button class="lcmenu" id="lcmenu" aria-label="Life counter menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="lcclose" id="lcclose" aria-label="Close the life counter"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
     <p class="chint" style="text-align:center">Tap right to gain, left to lose. Hold for 10. ⋯ has poison, commander damage, name and color.</p>
   </div>
@@ -1280,6 +1284,22 @@ button.stat.stbtn{border:0;text-align:left;font:inherit;font-size:12px;color:var
 button.stat.stbtn::after{content:"›";position:absolute;top:6px;right:10px;font-size:16px;color:var(--mute)}
 button.stat.stbtn:active{transform:scale(.97)}
 .combo2{background:var(--card);border-radius:calc(14px * var(--rs,1));padding:2px 10px 10px;margin-top:12px}.combo2 .thumbs{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 6px}
+
+.dview{gap:8px!important}.dview .dsrc{width:auto!important;flex:none}.dview .dsrc button{padding:0 14px}
+.dsortsel{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;color:var(--mute);font-weight:600}
+.dsortsel select{appearance:none;-webkit-appearance:none;height:36px;padding:0 28px 0 12px;border:0;border-radius:999px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9b39a' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--ink);font:600 13.5px var(--bf),sans-serif;min-width:0}
+@media (max-width:360px){.dsortsel>span{display:none}}
+.dpr{font:600 12.5px var(--bf),sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+#dpics .thumbs button{position:relative}
+.dq{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font:700 12px var(--bf),sans-serif;font-style:normal}
+
+/* Close: one tap out of the full-screen life counter, back to where you were. The game is kept. */
+.lcclose{display:none}
+body.lcfs .lcclose{display:grid;place-items:center;position:absolute;z-index:2;width:44px;height:44px;border-radius:50%;border:4px solid #0c0805;background:#2b2017;color:#fff;-webkit-tap-highlight-color:transparent;left:calc(50% + 34px);top:50%;transform:translateY(-50%)}
+body.lcfs .lcclose svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round}
+body.lcfs .lcgrid.n1 ~ .lcclose{top:auto;bottom:calc(env(safe-area-inset-bottom) + 23px);transform:none;left:calc(50% + 6px)}
+body.lcfs .lcgrid.n1 ~ .lcmenu{transform:translateX(calc(-100% - 6px))}
+body.lcfs .lcclose:active{transform:translateY(-50%) scale(.92)}body.lcfs .lcgrid.n1 ~ .lcclose:active{transform:scale(.92)}
 </style>
 <script>
 {
@@ -1381,6 +1401,7 @@ const row = (attr, num, title, sub) => `<li><button class="row" ${attr}>${num ? 
 
 /* ---------- views ---------- */
 const VIEWS = ['search','game','rules','stack','decks','brackets','ask'];
+let PREVV = 'search';
 function route(){
   const h = location.hash.slice(1);
   if (h === 'deck') { location.replace('#decks'); return; }
@@ -1391,6 +1412,7 @@ function route(){
   gameVisible(v === 'game');
   if (document.body.dataset.v && document.body.dataset.v !== v) window.scrollTo(0, 0);
   for (const x of VIEWS) $('#v-' + x).classList.toggle('on', x === v);
+  if (v !== 'game' && v !== 'stack') PREVV = v; // where the life counter's close button goes back to
   document.body.dataset.v = v; store.set('phy.lastv', v);
   document.querySelectorAll('nav a, .qa a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   moveInd();
@@ -1939,7 +1961,8 @@ const FACESEP = /\s*\/\/?\s*/;
 async function sfCollection(names){
   const need = [...new Set(names.map(n => n.toLowerCase()))].filter(n => !SFN.has(n));
   for (let i = 0; i < need.length; i += 75) {
-    const r = await fetch('https://api.scryfall.com/cards/collection', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+    // A request that hangs (bad signal) gives up after 20 s instead of leaving the deck on "Loading…".
+    const r = await fetch('https://api.scryfall.com/cards/collection', {method: 'POST', signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
       // Scryfall finds split, adventure and double-faced cards by their first name only ("Fire", not "Fire // Ice").
       body: JSON.stringify({identifiers: need.slice(i, i + 75).map(n => ({name: n.split(FACESEP)[0]}))})});
     if (!r.ok) throw new Error('Scryfall ' + r.status);
@@ -1956,10 +1979,9 @@ const CVC = {W: '#efe6c6', U: '#2f86d6', B: '#8a7697', R: '#e2513a', G: '#35a866
 let DCV = [];
 async function deckStats(lines, gen){
   const box = $('#dstats'); if (!box || !lines.length) return false;
-  if (!canLive) { $('#dprice').innerHTML = ''; box.innerHTML = $('#dpics').innerHTML = '<p class="small mute">The mana curve and card pictures load from Scryfall in the GitHub version.</p>'; return false; }
+  if (!canLive) { $('#dprice').innerHTML = ''; box.innerHTML = '<p class="small mute">The mana curve loads from Scryfall in the GitHub version.</p>'; return false; }
   box.innerHTML = '<p class="small mute" style="margin:10px 4px">Loading the mana curve…</p>';
-  $('#dpics').innerHTML = '<p class="small mute" style="margin:10px 4px">Loading card pictures…</p>';
-  try { await sfCollection(lines.map(l => l[1])); } catch (e) { $('#dprice').innerHTML = ''; box.innerHTML = $('#dpics').innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the curve and pictures.</p>'; return false; }
+  try { await sfCollection(lines.map(l => l[1])); } catch (e) { $('#dprice').innerHTML = ''; box.innerHTML = '<p class="small mute">Couldn\'t reach Scryfall for the curve.</p>'; return false; }
   // A newer check started while this one waited: leave its boxes alone.
   if (gen != null && gen !== DGEN) return false;
   const curve = new Array(8).fill(0), pips = {W: 0, U: 0, B: 0, R: 0, G: 0}, types = {}, cards = [], ccol = curve.map(() => ({})), crow = curve.map(() => []);
@@ -1997,7 +2019,6 @@ async function deckStats(lines, gen){
   $('#dprice').innerHTML = `<p class="sec" style="margin-top:22px">Prices</p><div class="pgrid" style="margin-top:10px"><div><b>${money(total, cur)}</b>deck total</div><div><b>${priced.length}</b>cards priced</div>${missing ? `<div><b>${missing}</b>no price</div>` : ''}</div>
     <p class="small mute" style="margin:8px 4px">Each card's usual printing on ${cur === 'eur' ? 'Cardmarket' : 'TCGplayer'}, via Scryfall. Basic lands left out.</p>
     <p class="sec">Most valuable</p><ul class="list">${priced.slice(0, 12).map(([n, q, v]) => `<li><button class="row" data-card="${esc(n)}"><span class="t">${q > 1 ? q + '× ' : ''}${esc(n)}</span><b class="pv">${money(v * q, cur)}</b></button></li>`).join('')}</ul>`;
-  $('#dpics').innerHTML = `<p class="small mute" style="margin:8px 4px 0">${cards.reduce((a, c) => a + c.q, 0)} cards, by type and mana value. Tap one for its rulings.</p><div class="thumbs">${cards.map(c => `<button data-card="${esc(c.n)}">${c.im ? `<img src="${esc(c.im)}" alt="" loading="lazy" decoding="async">` : ''}<span>${c.q > 1 ? c.q + '× ' : ''}${esc(c.n)}</span></button>`).join('')}</div>`;
   return true;
 }
 /* ---------- deck workspace: rules check, card list editor, tokens, export, proxies, history ---------- */
@@ -2096,26 +2117,56 @@ function dRulesRender(){
 }
 // ----- card list editor
 let DVIEW = 'list';
+// How the Cards tab groups the deck. List and Pictures use the same groups and order.
+const DSORTS = [['type', 'Type'], ['mv', 'Mana value'], ['color', 'Color'], ['rarity', 'Rarity'], ['price', 'Price'], ['name', 'Name']];
+const RARO = ['mythic', 'rare', 'uncommon', 'common', 'special'], RARN = {mythic: 'Mythic', rare: 'Rare', uncommon: 'Uncommon', common: 'Common', special: 'Special'};
+const COLO = ['W', 'U', 'B', 'R', 'G', 'M', 'C', 'L'], COLN = {W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green', M: 'Multicolor', C: 'Colorless', L: 'Lands'};
+const PTIERS = [[50, '$50 and up'], [20, '$20–50'], [5, '$5–20'], [1, '$1–5'], [0, 'Under $1']];
+function dGroups(m, by){
+  const get = n => SFN.get(n.toLowerCase()), isLand = c => /^Land|\bLand\b/.test(frontType(c)) && !/Creature/.test(frontType(c));
+  const price = c => +priceOf(c, SET.cur) || 0, cmc = c => c.cmc || 0, byName = (a, b) => a[1].localeCompare(b[1]);
+  const key = c => {
+    if (by === 'mv') return isLand(c) ? 'L' : String(Math.min(7, Math.floor(cmc(c))));
+    if (by === 'color') { if (isLand(c)) return 'L'; const cs = c.colors || (c.card_faces && c.card_faces[0].colors) || []; return cs.length > 1 ? 'M' : cs[0] || 'C'; }
+    if (by === 'rarity') return /Basic Land/.test(c.type_line || '') ? 'basic' : RARN[c.rarity] ? c.rarity : 'special';
+    if (by === 'price') return String(PTIERS.find(([lo]) => price(c) >= lo)[0]);
+    if (by === 'name') return 'all';
+    return TYPES.find(x => frontType(c).includes(x)) || 'Other';
+  };
+  const g = new Map(), unknown = [];
+  for (const [q, n] of m.main) { const c = get(n); if (!c) { unknown.push([q, n, null]); continue; } const k = key(c); if (!g.has(k)) g.set(k, []); g.get(k).push([q, n, c]); }
+  const order = by === 'mv' ? ['0', '1', '2', '3', '4', '5', '6', '7', 'L'] : by === 'color' ? COLO : by === 'rarity' ? [...RARO, 'basic'] : by === 'price' ? PTIERS.map(t => String(t[0])) : by === 'name' ? ['all'] : [...TYPES, 'Other'];
+  const title = k => by === 'mv' ? (k === 'L' ? 'Lands' : `Mana value ${k === '7' ? '7+' : k}`) : by === 'color' ? COLN[k] : by === 'rarity' ? (k === 'basic' ? 'Basic lands' : RARN[k]) : by === 'price' ? (SET.cur === 'eur' ? PTIERS.find(t => String(t[0]) === k)[1].replace(/\$/g, '€') : PTIERS.find(t => String(t[0]) === k)[1]) : by === 'name' ? 'A–Z' : k === 'Sorcery' ? 'Sorceries' : k === 'Other' ? k : k + 's';
+  const sortIn = by === 'price' ? (a, b) => price(b[2]) - price(a[2]) || byName(a, b) : by === 'type' || by === 'color' ? (a, b) => cmc(a[2]) - cmc(b[2]) || byName(a, b) : byName;
+  const out = order.filter(k => g.has(k)).map(k => [title(k), g.get(k).sort(sortIn)]);
+  // Without card data (offline) nothing is known: one plain list instead of "Not recognized".
+  if (unknown.length) out.push([out.length ? 'Not recognized' : 'Cards', unknown.sort(byName)]);
+  return out;
+}
 function dList(){
   const box = $('#dlist'); if (!box) return;
-  const m = dModel(), get = n => SFN.get(n.toLowerCase()), groups = {};
-  const typeOf = n => { const c = get(n); if (!c) return 'Not recognized'; const t = frontType(c); return TYPES.find(x => t.includes(x)) || 'Other'; };
-  for (const [q, n] of m.main) (groups[typeOf(n)] = groups[typeOf(n)] || []).push([q, n]);
-  const row = (q, n, isCmd) => { const c = get(n), im = c ? ptImg(c) : '', mc = c ? ((c.card_faces && c.card_faces[0].mana_cost) || c.mana_cost || '') : '';
+  const m = dModel(), get = n => SFN.get(n.toLowerCase()), by = DSORTS.some(x => x[0] === SET.dgroup) ? SET.dgroup : 'type';
+  const groups = dGroups(m, by), cnt = l => l.reduce((s, r) => s + r[0], 0);
+  const side = c => { if (!c) return ''; if (by === 'price') { const v = +priceOf(c, SET.cur) || 0; return v ? `<span class="dpr">${money(v, SET.cur)}</span>` : ''; } const mc = (c.card_faces && c.card_faces[0].mana_cost) || c.mana_cost || ''; return mc ? mana(esc(mc)) : ''; };
+  const row = (q, n, isCmd) => { const c = get(n), im = c ? ptImg(c) : '';
     return `<li class="drow2"><button class="dth" data-card="${esc(n)}">${im ? `<img src="${im}" alt="" loading="lazy">` : ''}</button>
-      <button class="dnm" data-card="${esc(n)}"><b>${esc(c ? shortName(c) : n)}</b><small>${mc ? mana(esc(mc)) : ''}</small></button>
+      <button class="dnm" data-card="${esc(n)}"><b>${esc(c ? shortName(c) : n)}</b><small>${side(c)}</small></button>
       ${isCmd ? `<button class="link" data-de="uncmd" data-n="${esc(n)}">Move to deck</button>` : `<div class="step"><button data-de="dec" data-n="${esc(n)}" aria-label="One fewer">−</button><b>${q}</b><button data-de="inc" data-n="${esc(n)}" aria-label="One more">+</button></div><button class="dmore" data-de="more" data-n="${esc(n)}" aria-label="More">⋯</button>`}</li>`; };
-  // Without card data (offline) everything would read "Not recognized": show one plain list instead.
-  if (!m.main.some(([, n]) => get(n)) && groups['Not recognized']) { groups.Cards = groups['Not recognized']; delete groups['Not recognized']; }
-  const order = [...TYPES, 'Other', 'Not recognized', 'Cards'].filter(t => groups[t]);
-  const total = m.cmd.length + m.main.reduce((s, l) => s + l[0], 0);
+  const big = (c, n) => { const u = c ? (c.image_uris || (c.card_faces && c.card_faces[0].image_uris) || {}).normal : cardPic(n, 'normal'); return u || cardPic(n) || ''; };
+  const pic = (q, n) => { const c = get(n), u = big(c, n), v = by === 'price' && c ? +priceOf(c, SET.cur) || 0 : 0;
+    return `<button data-card="${esc(n)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async" onerror="this.removeAttribute('src')">` : '<img alt="">'}${q > 1 ? `<i class="dq">${q}×</i>` : ''}<span>${esc(c ? shortName(c) : n)}${v ? ` <small class="mute">${money(v, SET.cur)}</small>` : ''}</span></button>`; };
+  const cmdHead = m.cmd.length ? `<p class="sec">Commander${m.cmd.length > 1 ? 's' : ''}</p>` : '';
   box.innerHTML = `<div class="dadd"><input class="field" id="daddq" placeholder="Add a card" autocomplete="off" autocapitalize="words" aria-label="Add a card"><div class="lcsugg" id="daddsug"></div></div>
-    <div class="dview"><span class="small mute">${total} card${total === 1 ? '' : 's'}</span><div class="dsrc" style="margin:0"><button data-dv="list" aria-pressed="${DVIEW === 'list'}">List</button><button data-dv="pics" aria-pressed="${DVIEW === 'pics'}">Pictures</button></div></div>
+    <div class="dview"><label class="dsortsel"><span>Sort by</span><select id="dgroup" aria-label="Sort cards by">${DSORTS.map(([k, l]) => `<option value="${k}"${k === by ? ' selected' : ''}>${l}</option>`).join('')}</select></label><div class="dsrc" style="margin:0"><button data-dv="list" aria-pressed="${DVIEW === 'list'}">List</button><button data-dv="pics" aria-pressed="${DVIEW === 'pics'}">Pictures</button></div></div>
     <div id="dlistrows"${DVIEW === 'pics' ? ' hidden' : ''}>
-    ${m.cmd.length ? `<p class="sec">Commander${m.cmd.length > 1 ? 's' : ''}</p><ul class="list dl2">${m.cmd.map(n => row(1, n, true)).join('')}</ul>` : ''}
-    ${order.map(t => `<p class="sec">${t === 'Sorcery' ? 'Sorceries' : t === 'Other' || t === 'Not recognized' || t === 'Cards' ? t : t + 's'} · ${groups[t].reduce((s, l) => s + l[0], 0)}</p><ul class="list dl2">${groups[t].sort((a, b) => ((get(a[1]) || {}).cmc || 0) - ((get(b[1]) || {}).cmc || 0) || a[1].localeCompare(b[1])).map(([q, n]) => row(q, n)).join('')}</ul>`).join('')}</div>`;
-  const pics = $('#dpics'); if (pics) pics.hidden = DVIEW !== 'pics';
+    ${cmdHead ? cmdHead + `<ul class="list dl2">${m.cmd.map(n => row(1, n, true)).join('')}</ul>` : ''}
+    ${groups.map(([t, l]) => `<p class="sec">${esc(t)} · ${cnt(l)}</p><ul class="list dl2">${l.map(([q, n]) => row(q, n)).join('')}</ul>`).join('')}</div>`;
+  const pics = $('#dpics'); if (!pics) return;
+  pics.hidden = DVIEW !== 'pics';
+  // Pictures are drawn only when they're shown, so a long list doesn't load a hundred images for nothing.
+  pics.innerHTML = DVIEW !== 'pics' ? '' : `${cmdHead ? cmdHead + `<div class="thumbs">${m.cmd.map(n => pic(1, n)).join('')}</div>` : ''}${groups.map(([t, l]) => `<p class="sec">${esc(t)} · ${cnt(l)}</p><div class="thumbs">${l.map(([q, n]) => pic(q, n)).join('')}</div>`).join('')}`;
 }
+$('#dout').addEventListener('change', e => { if (e.target.id === 'dgroup') { SET.dgroup = e.target.value; saveSet(); dList(); } });
 function dAddSugg(q){
   q = norm(q); const box = $('#daddsug'); if (!box) return;
   if (!C || q.length < 2) { box.innerHTML = ''; return; }
@@ -4299,6 +4350,7 @@ function lcMenu(){
     <div class="btns" style="margin-bottom:0"><button class="btn pri" data-lcclose>Done</button></div>`);
 }
 $('#lcmenu').addEventListener('click', lcMenu);
+$('#lcclose').addEventListener('click', () => { location.hash = PREVV === 'game' ? 'search' : PREVV; });
 $('#lcpopin').addEventListener('click', e => {
   const n = e.target.closest('[data-lcmn]'), a = e.target.closest('[data-lcm]');
   if (n) { $(`#lcn [data-lcn="${n.dataset.lcmn}"]`).click(); lcMenu(); return; }
