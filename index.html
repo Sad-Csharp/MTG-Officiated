@@ -228,13 +228,15 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <p class="small mute foot h-sl" id="slnote"></p>
     <p class="sec h-sets"><span class="sti sti-sets" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5M3 17.5l9 5 9-5"/></svg></span><span class="st">New and upcoming sets</span></p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.9.1 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.9.2 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.9.2</b> · Dec 19, 2026</p>
+        <p><b>Changed</b>: Secret Lair and new sets are smaller overall: tighter rows, smaller text, dates, set symbols, card fans and section titles, and descriptions stop at two lines</p>
         <p><b>v1.9.1</b> · Dec 19, 2026</p>
         <p><b>Changed</b>: Secret Lair and new sets have color: each row gets its own color, the calendar dates have colored month bands, set symbols sit on colored tiles, coming drops and sets glow, and Secret Lair drops show a small fan of their cards</p>
         <p><b>v1.9.0</b> · Dec 17, 2026</p>
@@ -1322,6 +1324,21 @@ body.lcfs .lcclose:active{transform:translateY(-50%) scale(.92)}body.lcfs .lcgri
 .fan.n2 img:nth-child(2){transform:rotate(8deg) translateX(7px)}
 .fan.n3 img:nth-child(3){transform:rotate(10deg) translateX(9px)}
 @media (max-width:340px){.fan{display:none}}
+
+/* A little more compact */
+.xrow.acc{min-height:54px;padding:7px 12px;gap:10px}
+.xrow.acc .t b{font-size:15px}.xrow.acc .t small{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xrow.acc .cal{width:38px;height:40px}.xrow.acc .cal small{font-size:9px;padding:3px 0 2px}.xrow.acc .cal b{font-size:16px}.xrow.acc .cal.tba b{font-size:11px}
+.xrow.acc .seticon{width:38px;height:38px}.xrow.acc .seticon img{width:22px;height:22px}
+.xrow.acc .fan{width:44px;height:38px}.xrow.acc .fan img{left:11px;width:23px;height:32px}
+.xrow.acc .pill{font-size:10.5px;padding:0 7px}
+
+.xrow.acc{min-height:50px;padding:6px 12px}.xrow.acc .t b{font-size:14.5px;line-height:1.25}.xrow.acc .t small{font-size:12px;margin-top:1px}
+.xrow.acc .cal{width:34px;height:36px;border-radius:8px}.xrow.acc .cal small{font-size:8.5px}.xrow.acc .cal b{font-size:15px}
+.xrow.acc .seticon{width:34px;height:34px;border-radius:8px}.xrow.acc .seticon img{width:20px;height:20px}
+.xrow.acc .fan{width:40px;height:34px}.xrow.acc .fan img{left:10px;width:21px;height:29px}
+.xrow.acc::after{font-size:17px}
+.h-sl.sec,.h-sets.sec{margin-top:20px;font-size:12.5px}.sti{width:20px;height:20px;border-radius:6px}.sti svg{width:13px;height:13px}
 </style>
 <script>
 {

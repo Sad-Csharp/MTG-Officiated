@@ -2,6 +2,10 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.9.2 · 2026-12-19
+### Changed
+- Secret Lair and New and upcoming sets are smaller overall: less padding, smaller calendar dates and set tiles (34 px), smaller card fans, slightly smaller text and section titles, and each row's description stops at two lines.
+
 ## v1.9.1 · 2026-12-19
 ### Changed
 - Secret Lair and New and upcoming sets on the Search tab have color. Each row has its own color pair: the calendar dates get a colored month band, set symbols are white on a colored tile, and drops and sets that are still coming glow in their color. Secret Lair drops show a fan of up to three of their cards (hidden on phones narrower than 340 px). Both section titles have a small colored icon.
