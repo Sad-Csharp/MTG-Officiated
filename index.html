@@ -223,18 +223,20 @@ mark{background:color-mix(in srgb,var(--vc) 35%,transparent);color:inherit;borde
     <div class="sec h-kw"><span class="st">Keywords to know</span><button class="link" id="kwshuf">Shuffle</button></div>
     <div class="tiles h-kw" id="popular"></div>
     <button class="more h-kw" data-tab="keywords" id="allkw">All keywords ›</button>
-    <div class="sec h-sl"><span class="st">Secret Lair</span><a class="link" href="https://secretlair.wizards.com/us" target="_blank" rel="noopener">Store ↗︎</a></div>
+    <div class="sec h-sl"><span class="sti sti-sl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/></svg></span><span class="st">Secret Lair</span><a class="link" href="https://secretlair.wizards.com/us" target="_blank" rel="noopener">Store ↗︎</a></div>
     <ul class="list h-sl" id="sllist"><li><p class="empty">Loading drops…</p></li></ul>
     <p class="small mute foot h-sl" id="slnote"></p>
-    <p class="sec h-sets">New and upcoming sets</p>
+    <p class="sec h-sets"><span class="sti sti-sets" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5M3 17.5l9 5 9-5"/></svg></span><span class="st">New and upcoming sets</span></p>
     <ul class="list h-sets" id="setlist"><li><p class="empty">Loading sets…</p></li></ul>
-    <p class="appver">MTG Officiated™ v1.9.0 · <button class="link" id="aboutlink">Settings</button></p>
+    <p class="appver">MTG Officiated™ v1.9.1 · <button class="link" id="aboutlink">Settings</button></p>
   </div>
   <div id="aboutsrc" hidden>
     <p class="sec">Data in this version</p>
     <ul class="list" id="about"></ul>
     <details style="margin-top:16px"><summary class="small" style="min-height:44px;display:flex;align-items:center">Changelog</summary>
       <div class="small">
+        <p><b>v1.9.1</b> · Dec 19, 2026</p>
+        <p><b>Changed</b>: Secret Lair and new sets have color: each row gets its own color, the calendar dates have colored month bands, set symbols sit on colored tiles, coming drops and sets glow, and Secret Lair drops show a small fan of their cards</p>
         <p><b>v1.9.0</b> · Dec 17, 2026</p>
         <p><b>Added</b>: Sort by in a deck's Cards tab: type (as before), mana value, color, rarity, price or name. Pictures use the same groups and order as the list, with a 2× badge for extra copies. Your choice is remembered · An × next to the life counter's menu button closes it in one tap and takes you back to where you were. The game is kept</p>
         <p><b>Fixed</b>: If Scryfall stopped answering, a deck could sit on "Loading…" forever; it now gives up after 20 seconds</p>
@@ -1300,6 +1302,26 @@ body.lcfs .lcclose svg{width:18px;height:18px;stroke:currentColor;fill:none;stro
 body.lcfs .lcgrid.n1 ~ .lcclose{top:auto;bottom:calc(env(safe-area-inset-bottom) + 23px);transform:none;left:calc(50% + 6px)}
 body.lcfs .lcgrid.n1 ~ .lcmenu{transform:translateX(calc(-100% - 6px))}
 body.lcfs .lcclose:active{transform:translateY(-50%) scale(.92)}body.lcfs .lcgrid.n1 ~ .lcclose:active{transform:scale(.92)}
+
+/* ---------- Secret Lair and sets: color ---------- */
+.sti{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.sti svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sti-sl{background:linear-gradient(135deg,#b8336a,#7b4fd6)}.sti-sets{background:linear-gradient(135deg,#2f86d6,#35a866)}
+.h-sl .st,.h-sets .st{color:var(--ink);font-weight:700}
+.xrow.acc .cal{overflow:hidden;justify-content:flex-start;background:var(--card2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a1) 45%,transparent)}
+.xrow.acc .cal small{display:block;width:100%;text-align:center;padding:4px 0 3px;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.xrow.acc .cal b{margin:auto 0;color:var(--ink)}
+.xrow.acc.soon .cal{box-shadow:inset 0 0 0 1.5px var(--a2),0 0 14px color-mix(in srgb,var(--a1) 45%,transparent)}
+.xrow.acc .seticon{background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 3px 10px color-mix(in srgb,var(--a1) 35%,transparent)}
+.xrow.acc .seticon img{filter:brightness(0) invert(1) drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.xrow.acc.soon .seticon{box-shadow:0 0 0 1.5px var(--a2),0 0 14px color-mix(in srgb,var(--a1) 50%,transparent)}
+.xrow.acc .pill.soon{background:color-mix(in srgb,var(--a1) 28%,transparent);color:var(--a2)}
+.fan{flex:none;position:relative;width:52px;height:46px;margin-right:-2px}
+.fan img{position:absolute;top:2px;left:13px;width:28px;height:39px;object-fit:cover;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.fan.n2 img:nth-child(1),.fan.n3 img:nth-child(1){transform:rotate(-10deg) translateX(-9px)}
+.fan.n2 img:nth-child(2){transform:rotate(8deg) translateX(7px)}
+.fan.n3 img:nth-child(3){transform:rotate(10deg) translateX(9px)}
+@media (max-width:340px){.fan{display:none}}
 </style>
 <script>
 {
@@ -3563,18 +3585,22 @@ function buildGroups(){
   g.sort((a, b) => soon(b) - soon(a) || (soon(a) ? key(a).localeCompare(key(b)) : key(b).localeCompare(key(a))));
   UP.groups = g.slice(0, 5).map(x => ({...x, soon: soon(x)}));
 }
+// Each row gets its own color pair, so the lists read as five colors instead of five gray boxes.
+const ACC = [['#2f86d6', '#7cc0ff'], ['#e2513a', '#ffa36c'], ['#35a866', '#8fe3ae'], ['#8a5fd6', '#c7a4ff'], ['#c9962f', '#ffd97a']];
+const acc = i => `--a1:${ACC[i % ACC.length][0]};--a2:${ACC[i % ACC.length][1]}`;
 function renderUpcoming(){
   buildGroups();
   const gl = UP.groups;
   $('#sllist').innerHTML = gl.length ? gl.map((g, i) => {
     const nm = g.info ? g.info.name : (g.cards[0].s === 'slp' ? 'Secret Lair promo' : 'Secret Lair drop'), when = g.d.length < 10 ? `Coming ${g.d}` : `${g.soon ? 'Coming' : 'Released'} ${fmtDate(g.d)}`;
     const sub = g.cards.length ? `${g.cards.length} card${g.cards.length > 1 ? 's' : ''} · ${esc([...new Set(g.cards.map(c => c.n))].slice(0, 3).join(', '))}${g.cards.length > 3 ? '…' : ''}` : esc(g.info?.note || 'Cards not revealed yet');
-    return `<li><button class="xrow" data-drop="${i}">${calBox(g.d)}<span class="t"><b>${esc(nm)}${g.soon ? '<span class="pill soon">Soon</span>' : ''}</b><small>${esc(when)} · ${sub}</small></span></button></li>`;
+    const fan = g.cards.filter(c => c.img).slice(0, 3);
+    return `<li><button class="xrow acc${g.soon ? ' soon' : ''}" style="${acc(i)}" data-drop="${i}">${calBox(g.d)}<span class="t"><b>${esc(nm)}${g.soon ? '<span class="pill soon">Soon</span>' : ''}</b><small>${esc(when)} · ${sub}</small></span>${fan.length ? `<span class="fan n${fan.length}" aria-hidden="true">${fan.map(c => `<img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.remove()">`).join('')}</span>` : ''}</button></li>`;
   }).join('') : '<li><p class="empty">No Secret Lair drops in the last three weeks or coming up.</p></li>';
   $('#slnote').textContent = UP.updated && !UP.live ? `Saved ${fmtDate(UP.updated)}` : '';
   const today = localDay();
   const sets = UP.sets.slice().sort((a, b) => (b.d > today) - (a.d > today) || (a.d > today ? a.d.localeCompare(b.d) : b.d.localeCompare(a.d))).slice(0, 5);
-  $('#setlist').innerHTML = sets.length ? sets.map(x => `<li><button class="xrow" data-set="${esc(x.code)}" data-setname="${esc(x.n)}"><span class="seticon">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="t"><b>${esc(x.n)}${x.d > today ? '<span class="pill soon">Upcoming</span>' : ''}</b><small>${x.d > today ? 'Releases' : 'Released'} ${fmtDate(x.d)} · ${x.k.toLocaleString()} card${x.k === 1 ? '' : 's'}${x.d > today ? ' revealed' : ''}</small></span></button></li>`).join('') : '<li><p class="empty">No new sets right now.</p></li>';
+  $('#setlist').innerHTML = sets.length ? sets.map((x, i) => `<li><button class="xrow acc${x.d > today ? ' soon' : ''}" style="${acc(i + 2)}" data-set="${esc(x.code)}" data-setname="${esc(x.n)}"><span class="seticon">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="t"><b>${esc(x.n)}${x.d > today ? '<span class="pill soon">Upcoming</span>' : ''}</b><small>${x.d > today ? 'Releases' : 'Released'} ${fmtDate(x.d)} · ${x.k.toLocaleString()} card${x.k === 1 ? '' : 's'}${x.d > today ? ' revealed' : ''}</small></span></button></li>`).join('') : '<li><p class="empty">No new sets right now.</p></li>';
 }
 async function loadUpcoming(){
   try { const u = await (await fetch('data/upcoming.json')).json(); Object.assign(UP, {cards: u.slCards, drops: u.slDrops, sets: u.sets, updated: u.updated}); renderUpcoming(); }

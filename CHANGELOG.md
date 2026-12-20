@@ -2,6 +2,10 @@
 
 All notable changes to MTG Officiated (formerly The Phylactory) are listed here. Versions follow semantic versioning.
 
+## v1.9.1 · 2026-12-19
+### Changed
+- Secret Lair and New and upcoming sets on the Search tab have color. Each row has its own color pair: the calendar dates get a colored month band, set symbols are white on a colored tile, and drops and sets that are still coming glow in their color. Secret Lair drops show a fan of up to three of their cards (hidden on phones narrower than 340 px). Both section titles have a small colored icon.
+
 ## v1.9.0 · 2026-12-17
 ### Added
 - Sort by in a deck's Cards tab: Type (the default, as before), Mana value, Color, Rarity, Price or Name. Commanders stay on top. Price shows each card's price in place of its mana cost, most expensive first.
